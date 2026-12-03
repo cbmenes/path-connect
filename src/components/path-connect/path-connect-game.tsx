@@ -17,6 +17,7 @@ import {
   CircleHelp,
   Lightbulb,
   MoreHorizontal,
+  RefreshCw,
   RotateCcw,
   Shield,
   RotateCw,
@@ -64,6 +65,7 @@ import { interstitialAds } from "@/lib/path-connect/interstitial-ad";
 import { shouldShowInterstitial } from "@/lib/path-connect/interstitial";
 import { ALL_LEVELS_OPEN, captureDevUnlock, devUnlockAll, readProgress, writeProgress, type Progress } from "@/lib/path-connect/progress";
 import { markOnboarded, markSourceTipSeen, needsOnboarding, needsSourceTip } from "@/lib/path-connect/onboarding";
+import { isIosApp } from "@/lib/path-connect/admob";
 import { REMOVE_ADS_PRICE, purchaseRemoveAds, readAdsRemoved, restoreRemoveAds } from "@/lib/path-connect/remove-ads";
 import {
   HINT_NUDGE_SECONDS,
@@ -677,6 +679,27 @@ export function PathConnectGame() {
     follow?.();
   }
 
+  async function restorePurchases() {
+    const owned = await restoreRemoveAds();
+    if (!owned) {
+      setNote("No previous purchase found.");
+      return;
+    }
+    adsRemovedRef.current = true;
+    setAdsRemoved(true);
+    setRemoveOffer(false);
+    setNote("Purchase restored, ads are off.");
+    if (interstitialLevelRef.current !== null) return;
+    if (interstitialTimerRef.current !== null) {
+      window.clearTimeout(interstitialTimerRef.current);
+      interstitialTimerRef.current = null;
+    }
+    interstitialPendingRef.current = false;
+    const follow = afterInterstitialRef.current;
+    afterInterstitialRef.current = null;
+    follow?.();
+  }
+
   const clockKey = `${mode}:${levelId}`;
   if (clockKeyRef.current !== clockKey) {
     clockKeyRef.current = clockKey;
@@ -873,6 +896,7 @@ export function PathConnectGame() {
               }}
               adsRemoved={adsRemoved}
               onRemoveAds={() => setRemoveOffer(true)}
+              onRestorePurchases={isIosApp() ? restorePurchases : undefined}
               onClose={() => setMenuOpen(false)}
             />
           )}
@@ -1141,7 +1165,13 @@ export function PathConnectGame() {
       {interstitialLevel !== null && (
         <InterstitialPlaceholder levelId={interstitialLevel} onClose={finishInterstitial} />
       )}
-      {removeOffer && <RemoveAdsOffer onBuy={buyRemoveAds} onClose={() => setRemoveOffer(false)} />}
+      {removeOffer && (
+        <RemoveAdsOffer
+          onBuy={buyRemoveAds}
+          onRestore={isIosApp() ? restorePurchases : undefined}
+          onClose={() => setRemoveOffer(false)}
+        />
+      )}
     </div>
   );
 }
@@ -1374,7 +1404,15 @@ function InterstitialPlaceholder({ levelId, onClose }: { levelId: number; onClos
   );
 }
 
-function RemoveAdsOffer({ onBuy, onClose }: { onBuy: () => void; onClose: () => void }) {
+function RemoveAdsOffer({
+  onBuy,
+  onRestore,
+  onClose,
+}: {
+  onBuy: () => void;
+  onRestore?: () => void;
+  onClose: () => void;
+}) {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
@@ -1400,6 +1438,13 @@ function RemoveAdsOffer({ onBuy, onClose }: { onBuy: () => void; onClose: () => 
             Remove ads · {REMOVE_ADS_PRICE}
           </Button>
         </div>
+        {onRestore && (
+          <div className="pc-ad-actions">
+            <Button type="button" variant="ghost" onClick={onRestore}>
+              Restore purchases
+            </Button>
+          </div>
+        )}
       </section>
     </div>
   );
@@ -1731,6 +1776,7 @@ function GameMenu({
   onGuide,
   adsRemoved,
   onRemoveAds,
+  onRestorePurchases,
   onClose,
 }: {
   offer: ReturnType<typeof hintOffer>;
@@ -1743,6 +1789,7 @@ function GameMenu({
   onGuide: () => void;
   adsRemoved: boolean;
   onRemoveAds: () => void;
+  onRestorePurchases?: () => void;
   onClose: () => void;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
@@ -1827,6 +1874,12 @@ function GameMenu({
           <Ban aria-hidden="true" />
           Remove ads
           <span className="pc-hint-tag">{REMOVE_ADS_PRICE}</span>
+        </button>
+      )}
+      {onRestorePurchases && (
+        <button type="button" role="menuitem" onClick={pick(onRestorePurchases)}>
+          <RefreshCw aria-hidden="true" />
+          Restore purchases
         </button>
       )}
       <button type="button" role="menuitem" onClick={pick(onGuide)}>
