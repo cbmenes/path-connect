@@ -13,21 +13,36 @@ class PathConnectViewController: CAPBridgeViewController {
 
     private var appliedTop: CGFloat = -1
 
-    /// Seconds the launch artwork stays up before it fades, matching
-    /// SplashScreen.launchShowDuration in capacitor.config.ts.
-    static let splashHold: TimeInterval = 1.2
+    /// Longest the launch artwork stays up if the page never reports that the game has
+    /// painted. The page's own watchdog (SPLASH_SAFETY_MS, 5s) comes first; this one only
+    /// covers a page that never loads, so the splash can never be stuck.
+    static let splashMaxHold: TimeInterval = 6.5
     private var splashView: UIImageView?
+
+    /// The page calls window.webkit.messageHandlers.pcSplash.postMessage("hide") from
+    /// hideSplash() in src/lib/path-connect/splash.ts, after the first board has painted.
+    private final class SplashHandler: NSObject, WKScriptMessageHandler {
+        weak var owner: PathConnectViewController?
+        func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+            owner?.dismissSplash()
+        }
+    }
 
     /// The same Splash artwork the launch screen and the SplashScreen plugin use,
     /// added here as well so it shows even when the simulator reuses a cached
     /// launch screen or the plugin has not been synced into the build yet.
+    /// It stays until the game has painted, then fades (Android does the same).
     override func viewDidLoad() {
+        let handler = SplashHandler()
+        handler.owner = self
+        webView?.configuration.userContentController.add(handler, name: "pcSplash")
         super.viewDidLoad()
         guard let image = UIImage(named: "Splash") else { return }
         let splash = UIImageView(image: image)
         splash.contentMode = .scaleAspectFill
         splash.clipsToBounds = true
-        splash.backgroundColor = UIColor(red: 0.984, green: 0.929, blue: 0.816, alpha: 1)
+        // #FAEAD2, the same cream as the Android splash and the launch screen.
+        splash.backgroundColor = UIColor(red: 250.0 / 255.0, green: 234.0 / 255.0, blue: 210.0 / 255.0, alpha: 1)
         splash.frame = view.bounds
         splash.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.addSubview(splash)
@@ -36,10 +51,17 @@ class PathConnectViewController: CAPBridgeViewController {
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        if let splash = splashView { view.bringSubviewToFront(splash) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.splashMaxHold) { [weak self] in
+            self?.dismissSplash()
+        }
+    }
+
+    /// Fades the launch artwork away. Safe to call more than once.
+    func dismissSplash() {
         guard let splash = splashView else { return }
         splashView = nil
-        view.bringSubviewToFront(splash)
-        UIView.animate(withDuration: 0.3, delay: Self.splashHold, options: [.curveEaseOut]) {
+        UIView.animate(withDuration: 0.25, delay: 0, options: [.curveEaseOut]) {
             splash.alpha = 0
         } completion: { _ in
             splash.removeFromSuperview()

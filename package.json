@@ -21,13 +21,16 @@
     "preview:stop": "node scripts/preview.mjs stop",
     "typecheck": "tsc --noEmit",
     "check:auth": "node scripts/check-auth-invariant.mjs",
-    "test": "node --test 'scripts/**/*.test.mjs' && node --experimental-strip-types --test src/lib/app-data/app-data.test.ts src/lib/auth/gate-identity.test.ts src/lib/auth/native-origin.test.ts src/lib/path-connect/native-shell.test.ts src/lib/path-connect/legacy-webview.test.ts src/lib/path-connect/logic.test.ts src/lib/path-connect/daily.test.ts src/lib/path-connect/admob.test.ts src/lib/path-connect/remove-ads.test.ts src/lib/analytics.test.ts",
+    "test": "node --test 'scripts/**/*.test.mjs' && node --experimental-strip-types --test src/lib/app-data/app-data.test.ts src/lib/auth/gate-identity.test.ts src/lib/auth/native-origin.test.ts src/lib/path-connect/android-back.test.ts src/lib/path-connect/review.test.ts src/lib/path-connect/native-shell.test.ts src/lib/path-connect/legacy-webview.test.ts src/lib/path-connect/logic.test.ts src/lib/path-connect/daily.test.ts src/lib/path-connect/admob.test.ts src/lib/path-connect/remove-ads.test.ts src/lib/analytics.test.ts",
     "lint": "eslint .",
     "format": "prettier --write ."
   },
   "dependencies": {
     "@capacitor-community/admob": "^8.4.0",
+    "@capacitor-community/in-app-review": "^8.0.0",
+    "@capacitor/app": "^8.1.2",
     "@capacitor/core": "^8.6.2",
+    "@capacitor/share": "^8.0.3",
     "@capacitor/splash-screen": "^8.0.2",
     "@electric-sql/pglite": "^0.5.4",
     "@radix-ui/react-slot": "^1.2.4",

@@ -1345,19 +1345,52 @@ function buildLevel(spec: LevelSpec): Level {
 
 export const LEVEL_COUNT = THEME_OF.length;
 
-/** Hand-built levels keep their own names when they open on Lighting; every other level takes its theme's next name. */
-export const LEVELS: readonly Level[] = (() => {
+/**
+ * Hand-built levels keep their own names when they open on Lighting; every other level takes its theme's next name.
+ * The name each level gets is settled here, from the level number alone and without building any board.
+ */
+const LEVEL_NAMES: readonly (string | undefined)[] = (() => {
   const used: Record<ThemeId, number> = { lights: 0, alarm: 0, fire: 0, plumbing: 0 };
   return Array.from({ length: LEVEL_COUNT }, (_, index) => {
     const id = index + 1;
     const theme = themeOf(id);
     const spec = HOUSE_SPECS.find((item) => item.id === id);
     if (spec && spec.theme !== theme) throw new Error(`Level ${id} is set to ${spec.theme}, but its block is ${theme}`);
-    if (spec && theme === "lights") return buildLevel(spec);
+    if (spec && theme === "lights") return undefined;
     const name = NAMES[theme][used[theme]++];
     if (!name) throw new Error(`No name left for level ${id}`);
-    return spec ? buildLevel({ ...spec, name }) : generateLevel(id, name);
+    return name;
   });
+})();
+
+function buildCampaignLevel(id: number): Level {
+  const theme = themeOf(id);
+  const spec = HOUSE_SPECS.find((item) => item.id === id);
+  if (spec && theme === "lights") return buildLevel(spec);
+  const name = LEVEL_NAMES[id - 1]!;
+  return spec ? buildLevel({ ...spec, name }) : generateLevel(id, name);
+}
+
+/**
+ * Every board comes from a seeded search that takes from a few milliseconds to a few hundred,
+ * so building all 320 when the app opened kept the screen blank for seconds. Each entry is now
+ * built the first time it is read and kept after that. The boards are the same ones the eager
+ * list made, because each depends only on its level number.
+ */
+export const LEVELS: readonly Level[] = (() => {
+  const list = new Array<Level>(LEVEL_COUNT);
+  for (let index = 0; index < LEVEL_COUNT; index++) {
+    Object.defineProperty(list, index, {
+      enumerable: true,
+      configurable: true,
+      get() {
+        const level = buildCampaignLevel(index + 1);
+        Object.defineProperty(list, index, { value: level, enumerable: true, writable: false, configurable: false });
+        return level;
+      },
+    });
+  }
+  return list;
 })();
 
 const CHAPTER_NOTES: Record<ThemeId, string> = {
@@ -1370,7 +1403,8 @@ const CHAPTER_NOTES: Record<ThemeId, string> = {
 export const CHAPTERS: readonly Chapter[] = THEME_ORDER.map((theme) => ({
   title: themeById(theme).title,
   theme,
-  ids: LEVELS.filter((level) => level.theme === theme).map((level) => level.id),
+  // Read from the theme blocks, so listing the chapters does not build any board.
+  ids: Array.from({ length: LEVEL_COUNT }, (_, index) => index + 1).filter((id) => themeOf(id) === theme),
   note: CHAPTER_NOTES[theme],
 }));
 

@@ -17,8 +17,23 @@ interface PreparedAd {
   adUnitId: string;
 }
 
+/** The slice of the plugin's UMP consent result this app reads. */
+interface ConsentInfo {
+  status?: string;
+  isConsentFormAvailable?: boolean;
+  canRequestAds?: boolean;
+  privacyOptionsRequirementStatus?: string;
+}
+
 interface AdMobPlugin {
   initialize(options: { initializeForTesting?: boolean }): Promise<void>;
+  requestConsentInfo(options?: Record<string, unknown>): Promise<ConsentInfo>;
+  showConsentForm(): Promise<ConsentInfo>;
+  showPrivacyOptionsForm(): Promise<void>;
+  /** iOS only. Resolves the App Tracking Transparency status. */
+  trackingAuthorizationStatus(): Promise<{ status: string }>;
+  /** iOS only. Shows the App Tracking Transparency prompt when the status is still open. */
+  requestTrackingAuthorization(): Promise<void>;
   prepareInterstitial(options: AdOptions): Promise<PreparedAd>;
   showInterstitial(options: { adId: string }): Promise<void>;
   prepareRewardVideoAd(options: RewardAdOptions): Promise<PreparedAd>;
@@ -95,17 +110,91 @@ export function isAdMobApp(): boolean {
   return isIosApp() || isAndroidApp();
 }
 
+/** What the consent step decided. Ads wait on `canRequestAds`. */
+export interface ConsentResult {
+  canRequestAds: boolean;
+  /** True when Google requires an in-app way to reopen the privacy choices. */
+  privacyOptionsRequired: boolean;
+}
+
+/**
+ * Passed to `requestConsentInfo` to test the consent form. Leave this undefined in release builds.
+ * Debug geography values: 1 = EEA. Test device ids come from the Android log.
+ */
+const CONSENT_DEBUG: Record<string, unknown> | undefined = undefined;
+
+let consent: Promise<ConsentResult> | null = null;
+
+async function runConsent(): Promise<ConsentResult> {
+  try {
+    let info = await AdMob.requestConsentInfo(CONSENT_DEBUG);
+    if (info.isConsentFormAvailable && info.status === "REQUIRED") {
+      info = await AdMob.showConsentForm();
+    }
+    return {
+      canRequestAds: info.canRequestAds !== false,
+      privacyOptionsRequired: info.privacyOptionsRequirementStatus === "REQUIRED",
+    };
+  } catch {
+    // A consent error must never block the game or its ads.
+    return { canRequestAds: true, privacyOptionsRequired: false };
+  }
+}
+
+/**
+ * Google's consent (UMP) step. Runs once per launch, shows the consent form only
+ * where Google requires it, and never throws. Ads start after it, per the plugin's order.
+ */
+export function gatherConsent(): Promise<ConsentResult> {
+  if (!isAdMobApp()) return Promise.resolve({ canRequestAds: true, privacyOptionsRequired: false });
+  if (!consent) consent = runConsent();
+  return consent;
+}
+
+/** Reopens Google's privacy options form, then checks again whether ads may be requested. */
+export async function showPrivacyOptions(): Promise<ConsentResult> {
+  try {
+    await AdMob.showPrivacyOptionsForm();
+  } catch {
+    // The form is optional, so a failure leaves the game as it was.
+  }
+  consent = null;
+  return gatherConsent();
+}
+
+/**
+ * iOS only. Shows the App Tracking Transparency prompt, once, while the player has not chosen yet.
+ * Runs after the consent step and before the ads SDK starts. It never throws: if the player says
+ * no, ads still run, just not personalised.
+ */
+export async function requestTrackingIfNeeded(): Promise<void> {
+  if (!isIosApp()) return;
+  try {
+    const { status } = await AdMob.trackingAuthorizationStatus();
+    if (status === "notDetermined") await AdMob.requestTrackingAuthorization();
+  } catch {
+    // A tracking error must never block the game or its ads.
+  }
+}
+
 let starting: Promise<void> | null = null;
 
 /**
- * Starts the Google Mobile Ads SDK once. On iOS the SDK takes its application
- * id from Info.plist (`GADApplicationIdentifier` = `ADMOB_IOS_APP_ID`), and on
+ * Starts the Google Mobile Ads SDK once, after the consent step and, on iOS, the tracking prompt. On iOS the SDK takes its
+ * application id from Info.plist (`GADApplicationIdentifier` = `ADMOB_IOS_APP_ID`), and on
  * Android from AndroidManifest.xml (`ADMOB_ANDROID_APP_ID`).
  */
 export function ensureAdMob(): Promise<void> {
   if (!starting) {
     starting = (async () => {
       try {
+        const { canRequestAds } = await gatherConsent();
+        if (!canRequestAds) {
+          // Ads stay off until consent allows them. The next ad asks again.
+          consent = null;
+          throw new Error("Consent does not allow ad requests.");
+        }
+        await requestTrackingIfNeeded();
         await AdMob.initialize({ initializeForTesting: false });
       } catch (error) {
         starting = null;
@@ -118,7 +207,11 @@ export function ensureAdMob(): Promise<void> {
 
 /** Loads and presents this platform's interstitial, then resolves when it closes or cannot play. */
 export async function showAdMobInterstitial(): Promise<void> {
-  await ensureAdMob();
+  try {
+    await ensureAdMob();
+  } catch {
+    return;
+  }
   const request = interstitialRequest();
   let closed!: () => void;
   const done = new Promise<void>((resolve) => {

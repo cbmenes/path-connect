@@ -13,6 +13,7 @@ import {
   iosInterstitialRequest,
   iosRewardedRequest,
   isIosApp,
+  requestTrackingIfNeeded,
 } from "./admob.ts";
 import { interstitialAds } from "./interstitial-ad.ts";
 import { rewardedAds } from "./rewarded-ad.ts";
@@ -59,5 +60,11 @@ describe("Android AdMob units", () => {
       adId: "ca-app-pub-6994670649862950/4266790200",
       isTesting: false,
     });
+  });
+});
+
+describe("App Tracking Transparency", () => {
+  it("does nothing outside the iOS app and never throws", async () => {
+    await assert.doesNotReject(requestTrackingIfNeeded());
   });
 });

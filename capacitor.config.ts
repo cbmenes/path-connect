@@ -49,15 +49,19 @@ const config: CapacitorConfig = {
     hostname: "localhost",
   },
   plugins: {
-    // The launch screen alone vanishes before the game paints, leaving the
-    // cream WebView. This holds the same Splash artwork over it for a moment.
-    // PathConnectViewController (ios/App/App/SceneDelegate.swift) shows the
-    // same image for the same time, so a stale build or cache still shows it.
+    // The launch splash is the Splash artwork, held until the game has painted.
+    // Android: the system icon splash comes first (cream background, set in
+    // android/app/src/main/res/values/styles.xml), then MainActivity.java draws
+    // the art over the page until the app calls hideSplash() (src/lib/path-connect/splash.ts).
+    // That is why launchShowDuration is 0 and launchAutoHide is false: the plugin
+    // must not hold the system splash or hide anything on a timer. The page hides
+    // it after the first paint, with a safety timeout so it never gets stuck.
+    // iOS: PathConnectViewController (ios/App/App/SceneDelegate.swift) draws the same art.
     SplashScreen: {
-      launchShowDuration: 1200,
-      launchAutoHide: true,
+      launchShowDuration: 0,
+      launchAutoHide: false,
       launchFadeOutDuration: 300,
-      backgroundColor: "#fbedd0",
+      backgroundColor: "#FAEAD2",
       showSpinner: false,
     },
   },

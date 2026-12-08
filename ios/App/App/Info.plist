@@ -27,7 +27,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSUserTrackingUsageDescription</key>
-	<string>Path Connect uses this identifier to show ads.</string>
+	<string>Path Connect would like to use your device's advertising ID to show ads that fit you better. If you choose Ask App Not to Track, the game works exactly the same and you will still see ads, just less personalized.</string>
 	<key>SKAdNetworkItems</key>
 	<array>
 		<dict>

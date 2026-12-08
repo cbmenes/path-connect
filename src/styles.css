@@ -1,3 +1,158 @@
+/* Self-hosted copies of the Google Fonts files (Figtree v9, Fraunces v39), latin and latin-ext subsets, plus Vietnamese for Fraunces. Same @font-face rules Google served, so text renders the same without a network request. */
+/* latin-ext */
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./assets/fonts/figtree-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./assets/fonts/figtree-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(./assets/fonts/figtree-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(./assets/fonts/figtree-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(./assets/fonts/figtree-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(./assets/fonts/figtree-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(./assets/fonts/figtree-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(./assets/fonts/figtree-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(./assets/fonts/fraunces-vietnamese.woff2) format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(./assets/fonts/fraunces-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(./assets/fonts/fraunces-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(./assets/fonts/fraunces-vietnamese.woff2) format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(./assets/fonts/fraunces-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(./assets/fonts/fraunces-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(./assets/fonts/fraunces-vietnamese.woff2) format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(./assets/fonts/fraunces-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(./assets/fonts/fraunces-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 @import "tailwindcss";
 @import "tw-animate-css";
 
@@ -2879,7 +3034,7 @@ html[data-native="ios"] .path-connect[data-style="cozy"] .pc-shell {
     drop-shadow(0 0 12px color-mix(in oklab, var(--color-pc-spark) 85%, transparent));
 }
 
-/* Game menu: Restart, Hint, Undo, sound and the guide, behind one top-bar button on phones. */
+/* Game menu: Restart, Hint, sound, the guide, Rate and Share behind one top-bar button. Phones get everything; wider screens only the items without a button of their own. */
 .path-connect[data-style="cozy"] .pc-menu-button {
   width: 38px;
   height: 38px;
@@ -2999,9 +3154,18 @@ html[data-native="ios"] .path-connect[data-style="cozy"] .pc-shell {
   color: var(--color-pc-accent);
 }
 
+/*
+ * Tablets and other wide screens keep the menu button, so Rate, Share, Restore
+ * purchases and Privacy settings stay reachable. Restart, Hint, sound, Remove
+ * ads and How to play already have their own buttons on the page here, so the
+ * panel leaves those out instead of showing every control twice.
+ */
 @media (min-width: 720px) {
-  .path-connect[data-style="cozy"] .pc-menu-button,
   .path-connect[data-style="cozy"] .pc-menu {
+    width: 250px;
+  }
+
+  .path-connect[data-style="cozy"] .pc-menu .pc-menu-dup {
     display: none;
   }
 }
@@ -3305,5 +3469,124 @@ html[data-native="ios"] .path-connect[data-style="cozy"] .pc-shell {
   .path-connect[data-style="cozy"] .pc-bottom,
   .pc-sur-piece[data-slot] {
     animation: none;
+  }
+}
+
+/*
+ * Tablets (iPad, Android tablets): a bigger board, bigger text and a top bar
+ * that doesn't squeeze the title. The height test keeps landscape phones, which
+ * are wide but short, on the layout they have always had. The top and bottom
+ * bars scale together with zoom (--pc-ui) so their proportions hold, and the
+ * board is sized from the height left over: --pc-reserve is everything on the
+ * page that isn't the board, and --pc-ratio is rows over columns, so a 7×9
+ * board still fits without scrolling.
+ */
+@media (min-width: 720px) and (min-height: 560px) {
+  .path-connect[data-style="cozy"] .pc-shell,
+  .path-connect[data-style="cozy"] .pc-shell[data-size],
+  .path-connect[data-style="cozy"] .pc-shell[data-rows] {
+    --pc-ui: 1.2;
+    --pc-ratio: 1;
+    --pc-reserve: 575px;
+    --pc-board: min(720px, calc(100vw - 120px), calc((100dvh - var(--pc-reserve)) / var(--pc-ratio)));
+  }
+
+  .path-connect[data-style="cozy"] .pc-shell[data-rows="8"] {
+    --pc-ratio: 1.143;
+  }
+
+  .path-connect[data-style="cozy"] .pc-shell[data-rows="9"] {
+    --pc-ratio: 1.286;
+    --pc-reserve: 480px;
+  }
+
+  .path-connect[data-style="cozy"] .pc-top,
+  .path-connect[data-style="cozy"] .pc-bottom {
+    zoom: var(--pc-ui);
+    width: min(100%, calc(900px / var(--pc-ui)));
+  }
+
+  /* The level picker is zoomed with the top bar, so cap it to the room above the bottom bar. */
+  .path-connect[data-style="cozy"] .pc-picker {
+    max-height: min(560px, calc((100dvh - 250px) / var(--pc-ui)));
+  }
+}
+
+/* Portrait tablets: the same two-row top bar phones use, so the title keeps its width. */
+@media (min-width: 720px) and (min-height: 560px) and (orientation: portrait) {
+  .path-connect[data-style="cozy"] .pc-top {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "where tools"
+      "hud hud";
+    gap: 10px 12px;
+  }
+}
+
+/* Under 960px a 7×9 board takes a little of the decor strip above and below it. */
+@media (min-width: 720px) and (max-width: 959px) and (min-height: 560px) {
+  .path-connect[data-style="cozy"] .pc-shell[data-rows="9"] .pc-stage {
+    padding: calc(var(--pc-sur-top) - 8px) 0 calc(var(--pc-sur-bottom) - 28px);
+  }
+}
+
+/* 960px and wider (iPad, tablets in landscape): the three-column top bar needs more width to keep the title and Remove ads on one line each. */
+@media (min-width: 960px) and (min-height: 560px) {
+  .path-connect[data-style="cozy"] .pc-shell,
+  .path-connect[data-style="cozy"] .pc-shell[data-size],
+  .path-connect[data-style="cozy"] .pc-shell[data-rows] {
+    --pc-ui: 1.1;
+    --pc-reserve: 500px;
+  }
+
+  .path-connect[data-style="cozy"] .pc-shell[data-rows="9"] {
+    --pc-reserve: 400px;
+  }
+
+  .path-connect[data-style="cozy"] .pc-top,
+  .path-connect[data-style="cozy"] .pc-bottom {
+    width: min(100%, calc(1100px / var(--pc-ui)));
+  }
+}
+
+/* Big tablets (iPad Pro) have the height for larger text. */
+@media (min-width: 960px) and (min-height: 900px) {
+  .path-connect[data-style="cozy"] .pc-shell,
+  .path-connect[data-style="cozy"] .pc-shell[data-size],
+  .path-connect[data-style="cozy"] .pc-shell[data-rows] {
+    --pc-ui: 1.3;
+  }
+}
+
+/* Landscape tablets are short: less padding around the board so it can grow. */
+@media (min-width: 960px) and (min-height: 560px) and (orientation: landscape) {
+  .path-connect[data-style="cozy"] .pc-shell,
+  .path-connect[data-style="cozy"] .pc-shell[data-size],
+  .path-connect[data-style="cozy"] .pc-shell[data-rows] {
+    --pc-reserve: 320px;
+  }
+
+  .path-connect[data-style="cozy"] .pc-shell[data-rows="9"] {
+    --pc-reserve: 305px;
+  }
+
+  .path-connect[data-style="cozy"] .pc-stage {
+    padding: 80px 0 28px;
+  }
+
+  .path-connect[data-style="cozy"] .pc-shell[data-rows="9"] .pc-stage {
+    padding: 72px 0 20px;
+  }
+}
+
+@media (min-width: 960px) and (min-height: 900px) and (orientation: landscape) {
+  .path-connect[data-style="cozy"] .pc-shell,
+  .path-connect[data-style="cozy"] .pc-shell[data-size],
+  .path-connect[data-style="cozy"] .pc-shell[data-rows] {
+    --pc-reserve: 350px;
+  }
+
+  .path-connect[data-style="cozy"] .pc-shell[data-rows="9"] {
+    --pc-reserve: 320px;
   }
 }

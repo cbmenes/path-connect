@@ -8,6 +8,8 @@ import { installAnalytics, loadAnalyticsScript } from "@/lib/analytics";
 import { APP_DESCRIPTION, APP_NAME } from "@/lib/brand";
 import { installLegacyWebViewShim } from "@/lib/path-connect/legacy-webview";
 import { applyNativeIosSafeArea } from "@/lib/path-connect/native-shell";
+import { listenAndroidBackButton } from "@/lib/path-connect/android-back";
+import { armSplashWatchdog } from "@/lib/path-connect/splash";
 import appCss from "../styles.css?url";
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 8_000, retry: 1 } },
@@ -31,10 +33,6 @@ export const Route = createRootRoute({
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
       { rel: "stylesheet", href: appCss },
       { rel: "manifest", href: "/__grok/manifest.webmanifest" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap",
-      },
     ],
   }),
   component: Root,
@@ -47,6 +45,20 @@ function Root() {
     applyNativeIosSafeArea(document, window.location.protocol);
   }, []);
   useEffect(() => installLegacyWebViewShim(window), []);
+  // If the game never reports it is ready, the launch splash still goes away.
+  useEffect(() => armSplashWatchdog(), []);
+  useEffect(() => {
+    let disposed = false;
+    let remove: (() => void) | undefined;
+    void listenAndroidBackButton().then((fn) => {
+      if (disposed) fn();
+      else remove = fn;
+    });
+    return () => {
+      disposed = true;
+      remove?.();
+    };
+  }, []);
   return (
     <html lang="en" className="antialiased" suppressHydrationWarning>
       <head>

@@ -1,7 +1,12 @@
 package com.cbmenes.pathconnect;
 
 import android.graphics.Bitmap;
+import android.content.res.Configuration;
 import android.os.Bundle;
+import android.view.ViewGroup;
+import android.webkit.JavascriptInterface;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -10,6 +15,62 @@ import com.getcapacitor.BridgeWebViewClient;
 import com.getcapacitor.plugin.WebView;
 
 public class MainActivity extends BridgeActivity {
+    /** Longest the splash art stays up if the page never asks to hide it. */
+    private static final long SPLASH_WATCHDOG_MS = 8000;
+    /** Cream of the splash art, the same color the system splash uses behind the icon. */
+    private static final int SPLASH_BACKGROUND = 0xFFFAEAD2;
+
+    private ImageView splashArt;
+
+    /** The page calls this once the board has painted. See src/lib/path-connect/splash.ts. */
+    private final class SplashBridge {
+        @JavascriptInterface
+        public void hide() {
+            runOnUiThread(MainActivity.this::hideSplashArt);
+        }
+    }
+
+    /**
+     * Android 12+ always draws its own icon splash first. Its background is the same cream as
+     * this art (see AppTheme.NoActionBarLaunch), so the icon fades straight into the full art.
+     * The art then covers the page until the game has rendered, instead of a blank screen.
+     */
+    private void showSplashArt() {
+        FrameLayout content = findViewById(android.R.id.content);
+        if (content == null) return;
+        ImageView art = new ImageView(this);
+        art.setBackgroundColor(SPLASH_BACKGROUND);
+        art.setImageResource(R.drawable.splash_art);
+        art.setLayoutParams(new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        art.setClickable(true);
+        splashArt = art;
+        applySplashScale();
+        content.addView(art);
+        art.postDelayed(this::hideSplashArt, SPLASH_WATCHDOG_MS);
+    }
+
+    /** Portrait fills the screen with the art. A wide window shows all of it instead of cropping the title. */
+    private void applySplashScale() {
+        if (splashArt == null) return;
+        boolean portrait = getResources().getConfiguration().orientation != Configuration.ORIENTATION_LANDSCAPE;
+        splashArt.setScaleType(portrait ? ImageView.ScaleType.CENTER_CROP : ImageView.ScaleType.FIT_CENTER);
+    }
+
+    private void hideSplashArt() {
+        final ImageView art = splashArt;
+        if (art == null) return;
+        splashArt = null;
+        art.animate().alpha(0f).setDuration(250).withEndAction(() -> {
+            if (art.getParent() instanceof ViewGroup) ((ViewGroup) art.getParent()).removeView(art);
+        }).start();
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        applySplashScale();
+    }
+
     /**
      * Chrome on the phone honors the page viewport and lets the grid size the
      * tiles. This WebView instead keeps a button's content size, so the pipes
@@ -159,9 +220,14 @@ public class MainActivity extends BridgeActivity {
             .edit()
             .putString(WebView.CAP_SERVER_PATH, "")
             .commit();
+        // The launch theme only draws the system splash. Switch to the app theme before the
+        // window is built, which is what the splash plugin does when it manages the splash.
+        setTheme(R.style.AppTheme_NoActionBar);
         super.onCreate(savedInstanceState);
         android.webkit.WebView webView = getBridge().getWebView();
         if (webView == null) return;
+        webView.addJavascriptInterface(new SplashBridge(), "PathConnectSplash");
+        showSplashArt();
         matchChromeViewport(webView, true);
         // The asset loader sometimes labels .css as a generic type. The
         // WebView then drops the stylesheet and the tiles have no grid.

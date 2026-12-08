@@ -19,10 +19,12 @@ import {
   MoreHorizontal,
   RefreshCw,
   RotateCcw,
+  Share2,
   Shield,
   RotateCw,
+  SlidersHorizontal,
+  Star,
   Timer,
-  Undo2,
   Volume2,
   VolumeX,
 } from "lucide-react";
@@ -65,7 +67,11 @@ import { interstitialAds } from "@/lib/path-connect/interstitial-ad";
 import { shouldShowInterstitial } from "@/lib/path-connect/interstitial";
 import { ALL_LEVELS_OPEN, captureDevUnlock, devUnlockAll, readProgress, writeProgress, type Progress } from "@/lib/path-connect/progress";
 import { markOnboarded, markSourceTipSeen, needsOnboarding, needsSourceTip } from "@/lib/path-connect/onboarding";
-import { isIosApp } from "@/lib/path-connect/admob";
+import { ensureAdMob, gatherConsent, isAdMobApp, isAndroidApp, isIosApp, showPrivacyOptions } from "@/lib/path-connect/admob";
+import { hideSplashAfterPaint } from "@/lib/path-connect/splash";
+import { isReviewAvailable, markReviewPrompted, rateApp, requestReview, shouldAutoPromptReview } from "@/lib/path-connect/review";
+import { shareApp } from "@/lib/path-connect/share";
+import { androidBackAction, exitAndroidApp, setAndroidBackHandler } from "@/lib/path-connect/android-back";
 import { REMOVE_ADS_PRICE, purchaseRemoveAds, readAdsRemoved, restoreRemoveAds } from "@/lib/path-connect/remove-ads";
 import {
   HINT_NUDGE_SECONDS,
@@ -125,10 +131,14 @@ const prefersReducedMotion = () =>
 
 /** The existing win glow, flash, and sparkles finish inside this window. */
 const WIN_FEEDBACK_MS = 1100;
+/** The rating prompt waits this long after a win, then retries while an ad or panel is open. */
+const REVIEW_PROMPT_DELAY_MS = 2600;
+const REVIEW_PROMPT_RETRY_MS = 1500;
+const REVIEW_PROMPT_MAX_TRIES = 12;
 
 /**
  * Rotate every tile, including the panel and the nodes, until each node is
- * powered. Hint lights one tile per use. Undo stays a note for now.
+ * powered. Hint lights one tile per use.
  */
 export function PathConnectGame() {
   const [mode, setMode] = useState<PlayMode>("levels");
@@ -188,9 +198,12 @@ export function PathConnectGame() {
   const [interstitialLevel, setInterstitialLevel] = useState<number | null>(null);
   const interstitialLevelRef = useRef<number | null>(null);
   const interstitialPendingRef = useRef(false);
+  const reviewTimerRef = useRef<number | null>(null);
   const interstitialTimerRef = useRef<number | null>(null);
   const afterInterstitialRef = useRef<(() => void) | null>(null);
   const [removeOffer, setRemoveOffer] = useState(false);
+  const [privacyOptions, setPrivacyOptions] = useState(false);
+  const [exitConfirm, setExitConfirm] = useState(false);
   const adAbortRef = useRef<AbortController | null>(null);
   const mutedRef = useRef(muted);
   mutedRef.current = muted;
@@ -331,7 +344,7 @@ export function PathConnectGame() {
     });
   }, [mode, phase, lesson, hintUses, boardKey, hintNudged, levelSeconds, moves, level.par, levelId]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     captureDevUnlock();
     const openAll = ALL_LEVELS_OPEN || devUnlockAll();
     devUnlockRef.current = openAll;
@@ -344,22 +357,36 @@ export function PathConnectGame() {
     const removed = readAdsRemoved();
     adsRemovedRef.current = removed;
     setAdsRemoved(removed);
-    void restoreRemoveAds().then((owned) => {
-      if (!owned) return;
-      adsRemovedRef.current = true;
-      setAdsRemoved(true);
-    });
     if (saved.level !== 1) reset(saved.level, { keepHints: true });
     else trackLevelStart(1);
     if (needsOnboarding()) setLesson(1);
     setSourceTip(needsSourceTip());
     // Read once after mount, so the server render and the first client render match.
+    // A layout effect, so the saved level is on screen at the first paint and level 1 never flashes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Billing and consent are not needed to show the board, so they start after the first paint.
+  useEffect(() => {
+    void restoreRemoveAds().then((owned) => {
+      if (!owned) return;
+      adsRemovedRef.current = true;
+      setAdsRemoved(true);
+    });
+    if (isAdMobApp() && !adsRemovedRef.current) {
+      void gatherConsent().then((result) => setPrivacyOptions(result.privacyOptionsRequired));
+      // iOS: consent, then the tracking prompt, then the ads SDK, all at launch so the prompt
+      // never lands in the middle of a level. Android keeps starting ads at the first ad break.
+      if (isIosApp()) void ensureAdMob().catch(() => {});
+    }
+    // The saved level and the board are on screen by now, so the launch splash can go.
+    hideSplashAfterPaint();
   }, []);
 
   useEffect(
     () => () => {
       if (interstitialTimerRef.current !== null) window.clearTimeout(interstitialTimerRef.current);
+      if (reviewTimerRef.current !== null) window.clearTimeout(reviewTimerRef.current);
     },
     [],
   );
@@ -425,6 +452,33 @@ export function PathConnectGame() {
         finishInterstitial();
       });
     }, delay);
+  }
+
+  /**
+   * One automatic rating prompt, once the player has completed level 15. It waits for the win
+   * feedback and for any interstitial to finish, and only fires while the win screen is still up,
+   * so it never lands mid-puzzle or on top of an ad. If the player has moved on by then, it waits
+   * for the next completed level instead, because the once-only flag is saved only when it fires.
+   */
+  function queueReviewPrompt(completedId: number) {
+    if (!shouldAutoPromptReview(completedId)) return;
+    if (reviewTimerRef.current !== null) window.clearTimeout(reviewTimerRef.current);
+    let tries = 0;
+    const attempt = () => {
+      reviewTimerRef.current = null;
+      if (phaseRef.current !== "won" || modeRef.current !== "levels" || lessonRef.current) return;
+      const busy =
+        interstitialPendingRef.current ||
+        interstitialLevelRef.current !== null ||
+        document.querySelector(".pc-ad, .pc-menu, .pc-picker") !== null;
+      if (busy) {
+        if (++tries < REVIEW_PROMPT_MAX_TRIES) reviewTimerRef.current = window.setTimeout(attempt, REVIEW_PROMPT_RETRY_MS);
+        return;
+      }
+      markReviewPrompted();
+      void requestReview();
+    };
+    reviewTimerRef.current = window.setTimeout(attempt, REVIEW_PROMPT_DELAY_MS);
   }
 
   function holdForInterstitial(action: () => void): boolean {
@@ -586,6 +640,7 @@ export function PathConnectGame() {
       const opened = levelId === reached ? Math.min(LEVELS.length, reached + 1) : reached;
       saveProgress({ level: levelId, unlocked: opened });
       scheduleInterstitial(levelId);
+      queueReviewPrompt(levelId);
       trackLevelComplete(levelId);
     }
     setFlowPaths(network.paths);
@@ -648,9 +703,11 @@ export function PathConnectGame() {
     else setNote("The ad closed early, so no extra hint.");
   }
 
-  function onUndo() {
-    console.log("Undo: will reverse the last rotation.");
-    setNote("Undo will take back the last turn.");
+  function onShare() {
+    void shareApp().then((outcome) => {
+      if (outcome === "copied") setNote("Link copied. Paste it to a friend.");
+      else if (outcome === "failed") setNote("Sharing isn't available on this device.");
+    });
   }
 
   function restart() {
@@ -699,6 +756,66 @@ export function PathConnectGame() {
     afterInterstitialRef.current = null;
     follow?.();
   }
+
+  useEffect(() => {
+    if (!isAndroidApp()) return;
+    setAndroidBackHandler(() => {
+      const action = androidBackAction({
+        exitConfirm,
+        removeOffer,
+        interstitialPlaceholder: interstitialLevel !== null,
+        nativeAdOpen: interstitialLevelRef.current !== null && interstitialLevel === null,
+        hintAd: adStep !== null,
+        lesson: lesson !== null,
+        menuOpen,
+        pickerOpen,
+        sourceTip: showSourceTip,
+      });
+      switch (action) {
+        case "dismiss-exit":
+          setExitConfirm(false);
+          return true;
+        case "close-remove-ads":
+          setRemoveOffer(false);
+          return true;
+        case "close-interstitial":
+          finishInterstitial();
+          return true;
+        case "ignore-native-ad":
+          return true;
+        case "close-hint-ad":
+          declineAd();
+          return true;
+        case "close-lesson":
+          markOnboarded();
+          setLesson(null);
+          setGuide(false);
+          return true;
+        case "close-menu":
+          setMenuOpen(false);
+          return true;
+        case "close-picker":
+          setPickerOpen(false);
+          return true;
+        case "close-source-tip":
+          dismissSourceTip();
+          return true;
+        case "confirm-exit":
+          setExitConfirm(true);
+          return true;
+      }
+    });
+    return () => setAndroidBackHandler(null);
+  }, [
+    exitConfirm,
+    removeOffer,
+    interstitialLevel,
+    adStep,
+    lesson,
+    menuOpen,
+    pickerOpen,
+    showSourceTip,
+  ]);
 
   const clockKey = `${mode}:${levelId}`;
   if (clockKeyRef.current !== clockKey) {
@@ -888,7 +1005,6 @@ export function PathConnectGame() {
               muted={muted}
               onRestart={restart}
               onHint={onHint}
-              onUndo={onUndo}
               onToggleSound={() => setMuted((value) => !value)}
               onGuide={() => {
                 setGuide(true);
@@ -896,7 +1012,10 @@ export function PathConnectGame() {
               }}
               adsRemoved={adsRemoved}
               onRemoveAds={() => setRemoveOffer(true)}
-              onRestorePurchases={isIosApp() ? restorePurchases : undefined}
+              onRestorePurchases={isIosApp() || isAndroidApp() ? restorePurchases : undefined}
+              onRate={isReviewAvailable() ? () => void rateApp() : undefined}
+              onShare={onShare}
+              onPrivacySettings={privacyOptions ? () => void showPrivacyOptions() : undefined}
               onClose={() => setMenuOpen(false)}
             />
           )}
@@ -1120,10 +1239,6 @@ export function PathConnectGame() {
               {offer === "ad" && <span className="pc-hint-tag">Ad</span>}
               {offer === "none" && <span className="pc-hint-tag">0 left</span>}
             </Button>
-            <Button type="button" variant="ghost" className="pc-tool" onClick={onUndo}>
-              <Undo2 />
-              Undo
-            </Button>
             <Button
               type="button"
               variant="ghost"
@@ -1168,10 +1283,41 @@ export function PathConnectGame() {
       {removeOffer && (
         <RemoveAdsOffer
           onBuy={buyRemoveAds}
-          onRestore={isIosApp() ? restorePurchases : undefined}
+          onRestore={isIosApp() || isAndroidApp() ? restorePurchases : undefined}
           onClose={() => setRemoveOffer(false)}
         />
       )}
+      {exitConfirm && (
+        <ExitConfirm onCancel={() => setExitConfirm(false)} onExit={() => void exitAndroidApp()} />
+      )}
+    </div>
+  );
+}
+
+function ExitConfirm({ onCancel, onExit }: { onCancel: () => void; onExit: () => void }) {
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onCancel();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onCancel]);
+
+  return (
+    <div className="pc-ad-scrim">
+      <section className="pc-ad" role="dialog" aria-modal="true" aria-labelledby="pc-exit-title">
+        <h3 id="pc-exit-title" className="pc-ad-title">
+          Exit Path Connect?
+        </h3>
+        <div className="pc-ad-actions">
+          <Button autoFocus type="button" variant="ghost" onClick={onCancel}>
+            Cancel
+          </Button>
+          <Button type="button" className="pc-ad-watch" onClick={onExit}>
+            Exit
+          </Button>
+        </div>
+      </section>
     </div>
   );
 }
@@ -1771,12 +1917,14 @@ function GameMenu({
   muted,
   onRestart,
   onHint,
-  onUndo,
   onToggleSound,
   onGuide,
   adsRemoved,
   onRemoveAds,
   onRestorePurchases,
+  onRate,
+  onShare,
+  onPrivacySettings,
   onClose,
 }: {
   offer: ReturnType<typeof hintOffer>;
@@ -1784,12 +1932,14 @@ function GameMenu({
   muted: boolean;
   onRestart: () => void;
   onHint: () => void;
-  onUndo: () => void;
   onToggleSound: () => void;
   onGuide: () => void;
   adsRemoved: boolean;
   onRemoveAds: () => void;
   onRestorePurchases?: () => void;
+  onRate?: () => void;
+  onShare: () => void;
+  onPrivacySettings?: () => void;
   onClose: () => void;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
@@ -1799,9 +1949,11 @@ function GameMenu({
   // Bound once on open: the Daily timer re-renders often and must not steal focus.
   useEffect(() => {
     const onClose = () => closeRef.current();
-    const items = () => [
-      ...(panelRef.current?.querySelectorAll<HTMLButtonElement>("[role^='menuitem']:not(:disabled)") ?? []),
-    ];
+    // Wide layouts hide the items that already have a button on the page, so skip anything not shown.
+    const items = () =>
+      [...(panelRef.current?.querySelectorAll<HTMLButtonElement>("[role^='menuitem']:not(:disabled)") ?? [])].filter(
+        (item) => item.getClientRects().length > 0,
+      );
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         onClose();
@@ -1838,14 +1990,14 @@ function GameMenu({
 
   return (
     <div ref={panelRef} className="pc-menu" role="menu" aria-label="Game menu">
-      <button type="button" role="menuitem" onClick={pick(onRestart)}>
+      <button type="button" role="menuitem" className="pc-menu-dup" onClick={pick(onRestart)}>
         <RotateCcw aria-hidden="true" />
         Restart
       </button>
       <button
         type="button"
         role="menuitem"
-        className="pc-hint"
+        className="pc-hint pc-menu-dup"
         data-offer={offer}
         disabled={!canHint}
         onClick={pick(onHint)}
@@ -1855,22 +2007,24 @@ function GameMenu({
         {offer === "ad" && <span className="pc-hint-tag">Ad</span>}
         {offer === "none" && <span className="pc-hint-tag">0 left</span>}
       </button>
-      <button type="button" role="menuitem" onClick={pick(onUndo)}>
-        <Undo2 aria-hidden="true" />
-        Undo
-      </button>
-      <button type="button" role="menuitemcheckbox" aria-checked={!muted} onClick={pick(onToggleSound)}>
+      <button
+        type="button"
+        role="menuitemcheckbox"
+        className="pc-menu-dup"
+        aria-checked={!muted}
+        onClick={pick(onToggleSound)}
+      >
         {muted ? <VolumeX aria-hidden="true" /> : <Volume2 aria-hidden="true" />}
         {muted ? "Sound off" : "Sound on"}
       </button>
-      <span className="pc-menu-rule" role="separator" />
+      <span className="pc-menu-rule pc-menu-dup" role="separator" />
       {adsRemoved ? (
-        <button type="button" role="menuitem" disabled>
+        <button type="button" role="menuitem" className="pc-menu-dup" disabled>
           <Ban aria-hidden="true" />
           Ads removed
         </button>
       ) : (
-        <button type="button" role="menuitem" onClick={pick(onRemoveAds)}>
+        <button type="button" role="menuitem" className="pc-menu-dup" onClick={pick(onRemoveAds)}>
           <Ban aria-hidden="true" />
           Remove ads
           <span className="pc-hint-tag">{REMOVE_ADS_PRICE}</span>
@@ -1882,14 +2036,30 @@ function GameMenu({
           Restore purchases
         </button>
       )}
-      <button type="button" role="menuitem" onClick={pick(onGuide)}>
+      <button type="button" role="menuitem" className="pc-menu-dup" onClick={pick(onGuide)}>
         <CircleHelp aria-hidden="true" />
         How to play
+      </button>
+      {onRate && (
+        <button type="button" role="menuitem" onClick={pick(onRate)}>
+          <Star aria-hidden="true" />
+          Rate Path Connect
+        </button>
+      )}
+      <button type="button" role="menuitem" onClick={pick(onShare)}>
+        <Share2 aria-hidden="true" />
+        Share Path Connect
       </button>
       <Link to="/privacy" role="menuitem" onClick={onClose}>
         <Shield aria-hidden="true" />
         Privacy
       </Link>
+      {onPrivacySettings && (
+        <button type="button" role="menuitem" onClick={pick(onPrivacySettings)}>
+          <SlidersHorizontal aria-hidden="true" />
+          Privacy settings
+        </button>
+      )}
     </div>
   );
 }

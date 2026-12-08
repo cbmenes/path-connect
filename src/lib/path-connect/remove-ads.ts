@@ -1,9 +1,12 @@
-import { isIosApp } from "./admob.ts";
+import { isAndroidApp, isIosApp } from "./admob.ts";
 import { RemoveAds, type RemoveAdsPurchaseStatus } from "./remove-ads-plugin.ts";
 
 const STORAGE_KEY = "path-connect-remove-ads";
 
-/** App Store non-consumable. Create this product in App Store Connect for $2.99. */
+/**
+ * App Store non-consumable and Google Play one-time (INAPP) product, both $2.99.
+ * Create it in App Store Connect and in Play Console with this same id.
+ */
 export const REMOVE_ADS_PRODUCT_ID = "remove_ads";
 
 export const REMOVE_ADS_PRICE = "$2.99";
@@ -27,12 +30,17 @@ export function writeAdsRemoved(): void {
   }
 }
 
+/** True in the iOS or Android app, where the store plugin handles Remove Ads. */
+function hasStore(): boolean {
+  return isIosApp() || isAndroidApp();
+}
+
 /**
- * On iOS this starts the App Store purchase for `remove_ads`.
+ * In the iOS and Android apps this starts the App Store or Google Play purchase for `remove_ads`.
  * The website has no store, so confirming there still saves the same local flag.
  */
 export async function purchaseRemoveAds(): Promise<RemoveAdsPurchaseStatus> {
-  if (!isIosApp()) {
+  if (!hasStore()) {
     writeAdsRemoved();
     return "purchased";
   }
@@ -45,9 +53,9 @@ export async function purchaseRemoveAds(): Promise<RemoveAdsPurchaseStatus> {
   }
 }
 
-/** Turns the local flag on when the App Store still entitles this player. */
+/** Turns the local flag on when the App Store or Google Play still entitles this player. */
 export async function restoreRemoveAds(): Promise<boolean> {
-  if (!isIosApp()) return readAdsRemoved();
+  if (!hasStore()) return readAdsRemoved();
   try {
     const { owned } = await RemoveAds.owned({ productId: REMOVE_ADS_PRODUCT_ID });
     if (owned) writeAdsRemoved();
