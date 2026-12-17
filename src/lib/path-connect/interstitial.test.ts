@@ -5,15 +5,17 @@ import { interstitialAfterLevel, shouldShowInterstitial } from "./interstitial.t
 import { readAdsRemoved, writeAdsRemoved } from "./remove-ads.ts";
 
 describe("interstitial schedule", () => {
-  it("stays quiet through level 10", () => {
-    for (let level = 1; level <= 10; level++) {
-      assert.equal(interstitialAfterLevel(level), false, `level ${level}`);
+  it("stays quiet through level 4 and breaks after 5, 8 and 11", () => {
+    const shown: number[] = [];
+    for (let level = 1; level <= 12; level++) {
+      if (interstitialAfterLevel(level)) shown.push(level);
     }
+    assert.deepEqual(shown, [5, 8, 11]);
   });
 
-  it("breaks every third completion from 11 through 40", () => {
+  it("breaks every third completion from 13 through 40", () => {
     const shown: number[] = [];
-    for (let level = 11; level <= 40; level++) {
+    for (let level = 12; level <= 40; level++) {
       if (interstitialAfterLevel(level)) shown.push(level);
     }
     assert.deepEqual(shown, [13, 16, 19, 22, 25, 28, 31, 34, 37, 40]);

@@ -30,6 +30,11 @@ export interface DailyFinish {
 }
 
 const STORAGE_KEY = "path-connect-daily-stats";
+/**
+ * Set to "local" once the saved days use the player's own calendar dates.
+ * Builds before 1.0.8 saved them under the UTC date.
+ */
+const BASIS_KEY = "path-connect-daily-basis";
 
 export const EMPTY_STATS: DailyStats = { bestSeconds: null, bestTurns: null, days: {}, streak: 0, longest: 0 };
 
@@ -81,21 +86,31 @@ export function settleStreak(stats: DailyStats, today: string): DailyStats {
   return { ...stats, streak, longest };
 }
 
-/** UTC day, so every player gets the same board on the same calendar date. */
+/**
+ * The player's own calendar date, so the Daily turns over at local midnight.
+ * Everyone gets the same board for the same date; the seed comes from the date, not the clock.
+ */
 export function dateKey(now: Date): string {
-  return now.toISOString().slice(0, 10);
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${now.getFullYear()}-${month}-${day}`;
 }
 
 export function dayNumber(key: string): number {
   return Math.floor(Date.parse(`${key}T00:00:00Z`) / 86_400_000);
 }
 
+/** The local calendar date, such as "December 17". */
 export function formatDailyDate(now: Date): string {
-  return new Intl.DateTimeFormat("en-US", {
-    month: "long",
-    day: "numeric",
-    timeZone: "UTC",
-  }).format(now);
+  return new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric" }).format(now);
+}
+
+/** A saved date key, such as "2026-12-17", as "December 17", in any time zone. */
+export function formatDateKey(key: string): string {
+  if (!DATE_KEY.test(key)) return key;
+  return new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", timeZone: "UTC" }).format(
+    new Date(`${key}T12:00:00Z`),
+  );
 }
 
 export function formatClock(totalSeconds: number): string {
@@ -105,8 +120,13 @@ export function formatClock(totalSeconds: number): string {
   return `${minutes}:${seconds.toString().padStart(2, "0")}`;
 }
 
+/** The board for a date key. */
+export function dailyBoard(key: string): Level {
+  return generateDaily(dayNumber(key));
+}
+
 export function dailyLevel(now: Date): Level {
-  return generateDaily(dayNumber(dateKey(now)));
+  return dailyBoard(dateKey(now));
 }
 
 /**
@@ -151,12 +171,69 @@ export function recordFinish(stats: DailyStats, key: string, run: DailyRun): Dai
   };
 }
 
-/** Whole hours and minutes until the next UTC midnight, such as "5 h 12 m". */
+/** Whole hours and minutes until the next local midnight, such as "5 h 12 m". */
 export function untilNextDaily(now: Date): string {
-  const next = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
+  const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime();
   const minutes = Math.max(1, Math.ceil((next - now.getTime()) / 60_000));
   const hours = Math.floor(minutes / 60);
   return hours > 0 ? `${hours} h ${minutes % 60} m` : `${minutes} m`;
+}
+
+/**
+ * Moves days saved under UTC dates (builds before 1.0.8) onto local dates.
+ *
+ * A finish saved under UTC date K happened on local date K - 1 or K for a player
+ * behind UTC, and on K or K + 1 for a player ahead of it. The exact time was never
+ * saved, so every day shifts by the same amount, which keeps a run of days unbroken.
+ * The shift is the smallest one that puts the latest finish on today or yesterday,
+ * so a streak that was alive before the update stays alive, and the earlier choice
+ * leaves today's local board open to play.
+ *
+ * @param offsetMinutes - `Date#getTimezoneOffset()`: positive behind UTC, negative ahead.
+ */
+export function localizeLegacyDays(stats: DailyStats, today: string, offsetMinutes: number): DailyStats {
+  const keys = Object.keys(stats.days).filter((key) => DATE_KEY.test(key)).sort();
+  const latest = keys[keys.length - 1];
+  if (!latest || !DATE_KEY.test(today)) return stats;
+  const shifts = offsetMinutes > 0 ? [-1, 0] : offsetMinutes < 0 ? [0, 1] : [0];
+  const yesterday = shiftDate(today, -1);
+  const fits = (shift: number) => {
+    const moved = shiftDate(latest, shift);
+    return moved >= yesterday && moved <= today;
+  };
+  const shift =
+    shifts.find(fits) ??
+    // No shift lands on today or yesterday, so the streak had already lapsed.
+    // Keep every finish on or before today.
+    [...shifts].reverse().find((item) => shiftDate(latest, item) <= today) ??
+    shifts[0]!;
+  if (shift === 0) return stats;
+  const days: Record<string, DailyRun> = {};
+  for (const [key, run] of Object.entries(stats.days)) {
+    days[DATE_KEY.test(key) ? shiftDate(key, shift) : key] = run;
+  }
+  return { ...stats, days };
+}
+
+/** Moves a pre-1.0.8 save onto local dates once, then marks it. Returns the stats to use. */
+function localizeSaved(stats: DailyStats, now: Date): DailyStats {
+  if (localStorage.getItem(BASIS_KEY) === "local") return stats;
+  const next = localizeLegacyDays(stats, dateKey(now), now.getTimezoneOffset());
+  try {
+    if (next !== stats) localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    localStorage.setItem(BASIS_KEY, "local");
+  } catch {
+    // Storage can be full or blocked. The moved days still apply to this session.
+  }
+  return next;
+}
+
+/** The text a finished Daily shares. The store link travels separately. */
+export function dailyShareText(input: { date: string; seconds: number; turns: number; streak: number }): string {
+  const turns = `${input.turns} ${input.turns === 1 ? "turn" : "turns"}`;
+  const lines = [`Path Connect Daily · ${input.date}`, `Solved in ${formatClock(input.seconds)} with ${turns}`];
+  if (input.streak > 0) lines.push(`🔥 ${input.streak}-day streak`);
+  return lines.join("\n");
 }
 
 function count(value: unknown): number | null {
@@ -185,10 +262,10 @@ export function parseStats(raw: string | null): DailyStats {
   }
 }
 
-export function readStats(): DailyStats {
+export function readStats(now: Date = new Date()): DailyStats {
   if (typeof localStorage === "undefined") return EMPTY_STATS;
   try {
-    return parseStats(localStorage.getItem(STORAGE_KEY));
+    return localizeSaved(parseStats(localStorage.getItem(STORAGE_KEY)), now);
   } catch {
     return EMPTY_STATS;
   }

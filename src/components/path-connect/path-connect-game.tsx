@@ -12,9 +12,12 @@ import { Link } from "@tanstack/react-router";
 import {
   ArrowRight,
   Ban,
+  Bell,
+  BellOff,
   Check,
   ChevronDown,
   CircleHelp,
+  Flame,
   Lightbulb,
   MoreHorizontal,
   RefreshCw,
@@ -29,13 +32,24 @@ import {
   VolumeX,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { trackDailyPlayed, trackHintUsed, trackLevelComplete, trackLevelStart } from "@/lib/analytics";
+import {
+  trackDailyPlayed,
+  trackDailyReminder,
+  trackDailyShared,
+  trackGameStart,
+  trackHintUsed,
+  trackLevelComplete,
+  trackLevelStart,
+  trackReviewPrompt,
+} from "@/lib/analytics";
 import {
   EMPTY_STATS,
-  dailyLevel,
+  dailyBoard,
+  dailyShareText,
   dateKey,
+  dayNumber,
   formatClock,
-  formatDailyDate,
+  formatDateKey,
   readStats,
   recordFinish,
   settleStreak,
@@ -69,8 +83,29 @@ import { ALL_LEVELS_OPEN, captureDevUnlock, devUnlockAll, readProgress, writePro
 import { markOnboarded, markSourceTipSeen, needsOnboarding, needsSourceTip } from "@/lib/path-connect/onboarding";
 import { ensureAdMob, gatherConsent, isAdMobApp, isAndroidApp, isIosApp, showPrivacyOptions } from "@/lib/path-connect/admob";
 import { hideSplashAfterPaint } from "@/lib/path-connect/splash";
-import { isReviewAvailable, markReviewPrompted, rateApp, requestReview, shouldAutoPromptReview } from "@/lib/path-connect/review";
-import { shareApp } from "@/lib/path-connect/share";
+import {
+  isReviewAvailable,
+  markReviewPrompted,
+  rateApp,
+  readPlayDays,
+  recordPlayDay,
+  requestReview,
+  reviewPrompted,
+  shouldAutoPromptAndroidReview,
+  shouldAutoPromptReview,
+} from "@/lib/path-connect/review";
+import { shareApp, shareDailyResult } from "@/lib/path-connect/share";
+import {
+  disableReminder,
+  enableReminder,
+  onReminderTapped,
+  readReminderPrefs,
+  reminderSupported,
+  shouldOfferReminder,
+  syncReminder,
+  writeReminderPrefs,
+  type ReminderPrefs,
+} from "@/lib/path-connect/daily-reminder";
 import { androidBackAction, exitAndroidApp, setAndroidBackHandler } from "@/lib/path-connect/android-back";
 import { REMOVE_ADS_PRICE, purchaseRemoveAds, readAdsRemoved, restoreRemoveAds } from "@/lib/path-connect/remove-ads";
 import {
@@ -143,8 +178,9 @@ const REVIEW_PROMPT_MAX_TRIES = 12;
 export function PathConnectGame() {
   const [mode, setMode] = useState<PlayMode>("levels");
   const [levelId, setLevelId] = useState(1);
-  const daily = useMemo(() => dailyLevel(new Date()), []);
-  const todayKey = dateKey(new Date());
+  // The player's local date. It only moves forward off the Daily, so an open Daily board never swaps mid-solve.
+  const [todayKey, setTodayKey] = useState(() => dateKey(new Date()));
+  const daily = useMemo(() => dailyBoard(todayKey), [todayKey]);
   const level = mode === "daily" ? daily : (LEVELS[levelId - 1] ?? LEVELS[0]!);
   const [spins, setSpins] = useState<number[]>(() => level.tiles.map((tile) => tile.initial));
   const [moves, setMoves] = useState(0);
@@ -155,6 +191,11 @@ export function PathConnectGame() {
   const [levelSeconds, setLevelSeconds] = useState(0);
   const [hintNudged, setHintNudged] = useState<ReadonlySet<number>>(() => new Set());
   const [result, setResult] = useState<DailyFinish | null>(null);
+  const [reminder, setReminder] = useState<ReminderPrefs>({ enabled: false, asked: false });
+  const reminderRef = useRef(reminder);
+  reminderRef.current = reminder;
+  const [reminderOffer, setReminderOffer] = useState(false);
+  const reminderOfferTimerRef = useRef<number | null>(null);
   const spinsRef = useRef(spins);
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
@@ -310,6 +351,51 @@ export function PathConnectGame() {
   }, [todayKey]);
 
   useEffect(() => {
+    setReminder(readReminderPrefs());
+  }, []);
+
+  // A WebView can stay alive past midnight. Pick up the new local date on resume or within a minute.
+  useEffect(() => {
+    const refresh = () => {
+      if (modeRef.current === "daily") return;
+      const key = dateKey(new Date());
+      setTodayKey((current) => (current === key ? current : key));
+    };
+    const onVisible = () => {
+      if (document.visibilityState === "visible") refresh();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    const id = window.setInterval(refresh, 60_000);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      window.clearInterval(id);
+    };
+  }, []);
+
+  const doneToday = Boolean(stats.days[todayKey]);
+  // Keeps the rolling week of reminders current and drops today once it is finished. Never prompts.
+  useEffect(() => {
+    if (!statsReady || !reminder.enabled) return;
+    void syncReminder(doneToday);
+  }, [statsReady, reminder.enabled, doneToday, todayKey]);
+
+  const switchModeRef = useRef<(next: PlayMode) => void>(() => {});
+  useEffect(
+    () =>
+      onReminderTapped(() => {
+        if (modeRef.current !== "daily" && !lessonRef.current) switchModeRef.current("daily");
+      }),
+    [],
+  );
+
+  useEffect(
+    () => () => {
+      if (reminderOfferTimerRef.current !== null) window.clearTimeout(reminderOfferTimerRef.current);
+    },
+    [],
+  );
+
+  useEffect(() => {
     setLevelSeconds(0);
     if (mode !== "levels" || phase !== "play") return;
     const started = performance.now();
@@ -346,6 +432,7 @@ export function PathConnectGame() {
 
   useLayoutEffect(() => {
     captureDevUnlock();
+    trackGameStart();
     const openAll = ALL_LEVELS_OPEN || devUnlockAll();
     devUnlockRef.current = openAll;
     setDevUnlock(openAll);
@@ -455,13 +542,26 @@ export function PathConnectGame() {
   }
 
   /**
-   * One automatic rating prompt, once the player has completed level 15. It waits for the win
+   * One automatic rating prompt. iOS keeps its old rule (after level 15). Android asks after a win
+   * with no ad break and no hint, from a player with 12+ levels done, or 7+ levels done who came
+   * back on another day (see shouldAutoPromptAndroidReview). It waits for the win
    * feedback and for any interstitial to finish, and only fires while the win screen is still up,
    * so it never lands mid-puzzle or on top of an ad. If the player has moved on by then, it waits
    * for the next completed level instead, because the once-only flag is saved only when it fires.
    */
-  function queueReviewPrompt(completedId: number) {
-    if (!shouldAutoPromptReview(completedId)) return;
+  function queueReviewPrompt(completedId: number, completedCount: number) {
+    if (isAndroidApp()) {
+      const allowed = shouldAutoPromptAndroidReview({
+        completedLevel: completedId,
+        completedCount,
+        adBreak: shouldShowInterstitial(completedId, adsRemovedRef.current),
+        hintUsed: (hintUsesRef.current[`level:${completedId}`] ?? 0) > 0,
+        returned: readPlayDays()?.returned === true,
+        prompted: reviewPrompted(),
+        android: true,
+      });
+      if (!allowed) return;
+    } else if (!shouldAutoPromptReview(completedId)) return;
     if (reviewTimerRef.current !== null) window.clearTimeout(reviewTimerRef.current);
     let tries = 0;
     const attempt = () => {
@@ -476,6 +576,7 @@ export function PathConnectGame() {
         return;
       }
       markReviewPrompted();
+      if (isAndroidApp()) trackReviewPrompt(completedId);
       void requestReview();
     };
     reviewTimerRef.current = window.setTimeout(attempt, REVIEW_PROMPT_DELAY_MS);
@@ -555,7 +656,10 @@ export function PathConnectGame() {
   function startDaily() {
     startedRef.current = performance.now();
     setElapsed(0);
-    loadBoard(daily);
+    // Starting the Daily is where a new local day takes over, even mid-session.
+    const key = dateKey(new Date());
+    if (key !== todayKey) setTodayKey(key);
+    loadBoard(key === todayKey ? daily : dailyBoard(key));
     trackDailyPlayed();
   }
 
@@ -598,6 +702,8 @@ export function PathConnectGame() {
     setHint(null);
   }
 
+  switchModeRef.current = switchMode;
+
   function dismissSourceTip() {
     setSourceTip(false);
     markSourceTipSeen();
@@ -635,12 +741,21 @@ export function PathConnectGame() {
       setStats(finish.stats);
       setElapsed(seconds);
       setResult(finish);
+      if (shouldOfferReminder({ supported: reminderSupported(), counted: finish.counted, prefs: reminderRef.current })) {
+        // After the win effect and the result panel have had a moment on screen.
+        if (reminderOfferTimerRef.current !== null) window.clearTimeout(reminderOfferTimerRef.current);
+        reminderOfferTimerRef.current = window.setTimeout(() => {
+          reminderOfferTimerRef.current = null;
+          setReminderOffer(true);
+        }, 1800);
+      }
     } else {
       const reached = progressRef.current.unlocked;
       const opened = levelId === reached ? Math.min(LEVELS.length, reached + 1) : reached;
       saveProgress({ level: levelId, unlocked: opened });
       scheduleInterstitial(levelId);
-      queueReviewPrompt(levelId);
+      recordPlayDay();
+      queueReviewPrompt(levelId, Math.max(levelId, opened - 1));
       trackLevelComplete(levelId);
     }
     setFlowPaths(network.paths);
@@ -708,6 +823,63 @@ export function PathConnectGame() {
       if (outcome === "copied") setNote("Link copied. Paste it to a friend.");
       else if (outcome === "failed") setNote("Sharing isn't available on this device.");
     });
+  }
+
+  function onShareDaily() {
+    // A replay shares the day's first finish, the one that counts.
+    const run = stats.days[todayKey] ?? result?.run;
+    if (!run) return;
+    const text = dailyShareText({
+      date: formatDateKey(todayKey),
+      seconds: run.seconds,
+      turns: run.turns,
+      streak: stats.streak,
+    });
+    void shareDailyResult(text).then((outcome) => {
+      if (outcome === "shared" || outcome === "copied") trackDailyShared(outcome);
+      if (outcome === "copied") setNote("Result copied. Paste it to a friend.");
+      else if (outcome === "failed") setNote("Sharing isn't available on this device.");
+    });
+  }
+
+  function saveReminder(next: ReminderPrefs) {
+    reminderRef.current = next;
+    setReminder(next);
+    writeReminderPrefs(next);
+  }
+
+  async function turnOnReminder() {
+    const outcome = await enableReminder(Boolean(readStats().days[todayKey]));
+    if (outcome === "on") {
+      saveReminder({ enabled: true, asked: true });
+      trackDailyReminder("on");
+      setNote("Daily reminder on. We'll nudge you at 6 PM when the Daily is still open.");
+      return;
+    }
+    saveReminder({ enabled: false, asked: true });
+    if (outcome === "denied") {
+      trackDailyReminder("denied");
+      setNote("Notifications are off for Path Connect. Turn them on in Settings to get reminders.");
+    } else {
+      setNote("Reminders aren't available on this device.");
+    }
+  }
+
+  function turnOffReminder() {
+    saveReminder({ enabled: false, asked: true });
+    void disableReminder();
+    trackDailyReminder("off");
+    setNote("Daily reminder off.");
+  }
+
+  function answerReminderOffer(accept: boolean) {
+    setReminderOffer(false);
+    if (accept) {
+      void turnOnReminder();
+      return;
+    }
+    saveReminder({ ...reminderRef.current, asked: true });
+    trackDailyReminder("declined");
   }
 
   function restart() {
@@ -867,7 +1039,7 @@ export function PathConnectGame() {
             <div className="min-w-0">
               <h2 className="pc-level-name">
                 {mode === "daily"
-                  ? `Daily · ${formatDailyDate(new Date())} UTC`
+                  ? `Daily · ${formatDateKey(todayKey)}`
                   : level.name}
                 {mode === "levels" && levelUnlock && <span className="pc-new">New: {levelUnlock}</span>}
               </h2>
@@ -912,7 +1084,31 @@ export function PathConnectGame() {
                   <StreakWords current={stats.streak} longest={stats.longest} stacked />
                 </p>
               ) : (
-                showDailyReminder && <p className="pc-daily-ready">Today's challenge is ready</p>
+                showDailyReminder && (
+                  <button
+                    type="button"
+                    className="pc-daily-ready pc-daily-go"
+                    aria-label={
+                      stats.streak > 0
+                        ? `Play today's Daily. Your streak is ${stats.streak} ${stats.streak === 1 ? "day" : "days"}.`
+                        : "Play today's Daily"
+                    }
+                    onClick={() => switchMode("daily")}
+                  >
+                    <span className="pc-daily-go-title">
+                      Today's Daily is ready
+                      <ArrowRight aria-hidden="true" />
+                    </span>
+                    {stats.streak > 0 ? (
+                      <span className="pc-daily-go-streak">
+                        <Flame aria-hidden="true" />
+                        {stats.streak}-day streak · keep it going
+                      </span>
+                    ) : (
+                      <span className="pc-daily-go-streak">Tap to play · new board every day</span>
+                    )}
+                  </button>
+                )
               )}
             </div>
             <button
@@ -1015,6 +1211,10 @@ export function PathConnectGame() {
               onRestorePurchases={isIosApp() || isAndroidApp() ? restorePurchases : undefined}
               onRate={isReviewAvailable() ? () => void rateApp() : undefined}
               onShare={onShare}
+              reminderOn={reminder.enabled}
+              onToggleReminder={
+                reminderSupported() ? () => (reminder.enabled ? turnOffReminder() : void turnOnReminder()) : undefined
+              }
               onPrivacySettings={privacyOptions ? () => void showPrivacyOptions() : undefined}
               onClose={() => setMenuOpen(false)}
             />
@@ -1025,7 +1225,7 @@ export function PathConnectGame() {
         <div className="pc-scene pc-board-wrap" data-room={theme.id}>
           <Surroundings
             theme={theme.id}
-            seed={mode === "daily" ? level.id * 31 + Math.floor(Date.now() / 86_400_000) : levelId}
+            seed={mode === "daily" ? level.id * 31 + dayNumber(todayKey) : levelId}
             level={mode === "daily" ? 8 : levelId}
           />
           <div className="pc-tray">
@@ -1196,7 +1396,7 @@ export function PathConnectGame() {
 
         <footer ref={footerRef} className="pc-bottom" data-idle={(phase === "play" && !note) || undefined}>
           {phase === "won" && mode === "daily" && result && (
-            <DailyResult result={result} stats={stats} />
+            <DailyResult result={result} stats={stats} onShare={onShareDaily} />
           )}
           <p className="pc-status pc-tip text-sm text-pretty" aria-live="polite">
             <NodeGlyph theme={theme.id} on={phase === "won"} />
@@ -1280,6 +1480,7 @@ export function PathConnectGame() {
       {interstitialLevel !== null && (
         <InterstitialPlaceholder levelId={interstitialLevel} onClose={finishInterstitial} />
       )}
+      {reminderOffer && <ReminderOffer onAnswer={answerReminderOffer} />}
       {removeOffer && (
         <RemoveAdsOffer
           onBuy={buyRemoveAds}
@@ -1799,7 +2000,7 @@ function dailyCheer(result: DailyFinish): string {
   return "Solid run. Come back tomorrow to beat your bests.";
 }
 
-function DailyResult({ result, stats }: { result: DailyFinish; stats: DailyStats }) {
+function DailyResult({ result, stats, onShare }: { result: DailyFinish; stats: DailyStats; onShare: () => void }) {
   const [wait, setWait] = useState(() => untilNextDaily(new Date()));
   useEffect(() => {
     const id = window.setInterval(() => setWait(untilNextDaily(new Date())), 30_000);
@@ -1837,7 +2038,53 @@ function DailyResult({ result, stats }: { result: DailyFinish; stats: DailyStats
           · Next board in <span className="tabular">{wait}</span>
         </span>
       </p>
+      <button type="button" className="pc-daily-share" onClick={onShare}>
+        <Share2 aria-hidden="true" />
+        Share result
+      </button>
     </section>
+  );
+}
+
+/** The one-time reminder offer after a finished Daily. Permission is only asked if the player says yes. */
+function ReminderOffer({ onAnswer }: { onAnswer: (accept: boolean) => void }) {
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onAnswer(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onAnswer]);
+
+  return (
+    <div className="pc-ad-scrim">
+      <section
+        className="pc-ad pc-reminder-offer"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="pc-reminder-title"
+        aria-describedby="pc-reminder-body"
+      >
+        <span className="pc-reminder-bell" aria-hidden="true">
+          <Bell />
+        </span>
+        <h3 id="pc-reminder-title" className="pc-ad-title">
+          Want a nudge for tomorrow's Daily?
+        </h3>
+        <p id="pc-reminder-body" className="pc-ad-body">
+          One quiet reminder at 6 PM, only on days you haven't played yet. Turn it off anytime in the menu.
+        </p>
+        <div className="pc-ad-actions">
+          <Button type="button" variant="ghost" onClick={() => onAnswer(false)}>
+            Not now
+          </Button>
+          <Button autoFocus type="button" className="pc-ad-watch" onClick={() => onAnswer(true)}>
+            <Bell aria-hidden="true" />
+            Remind me
+          </Button>
+        </div>
+      </section>
+    </div>
   );
 }
 
@@ -1924,6 +2171,8 @@ function GameMenu({
   onRestorePurchases,
   onRate,
   onShare,
+  reminderOn,
+  onToggleReminder,
   onPrivacySettings,
   onClose,
 }: {
@@ -1939,6 +2188,8 @@ function GameMenu({
   onRestorePurchases?: () => void;
   onRate?: () => void;
   onShare: () => void;
+  reminderOn: boolean;
+  onToggleReminder?: () => void;
   onPrivacySettings?: () => void;
   onClose: () => void;
 }) {
@@ -2050,6 +2301,12 @@ function GameMenu({
         <Share2 aria-hidden="true" />
         Share Path Connect
       </button>
+      {onToggleReminder && (
+        <button type="button" role="menuitemcheckbox" aria-checked={reminderOn} onClick={pick(onToggleReminder)}>
+          {reminderOn ? <Bell aria-hidden="true" /> : <BellOff aria-hidden="true" />}
+          {reminderOn ? "Daily reminder on" : "Daily reminder off"}
+        </button>
+      )}
       <Link to="/privacy" role="menuitem" onClick={onClose}>
         <Shield aria-hidden="true" />
         Privacy

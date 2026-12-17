@@ -1787,6 +1787,86 @@ html[data-native="ios"] .path-connect[data-style="cozy"] .pc-shell {
   color: var(--color-pc-muted);
 }
 
+/* The one-tap Daily prompt on the Levels screen. It replaces the quiet "challenge is ready" line. */
+.path-connect[data-style="cozy"] .pc-daily-go {
+  display: grid;
+  justify-items: end;
+  gap: 1px;
+  max-width: 11.5rem;
+  min-height: 44px;
+  padding: 5px 12px 6px;
+  border: 1.5px solid color-mix(in oklab, var(--color-pc-flow) 60%, transparent);
+  border-radius: 14px;
+  background: color-mix(in oklab, white 62%, var(--color-pc-tile));
+  box-shadow:
+    inset 0 1px 0 white,
+    0 2px 6px -3px color-mix(in oklab, var(--color-pc-fg) 35%, transparent);
+  color: var(--color-pc-fg);
+  cursor: pointer;
+  animation: pc-daily-go-glow 2.8s ease-in-out infinite;
+  transition: transform 120ms ease, background-color 120ms ease;
+}
+
+.path-connect[data-style="cozy"] .pc-daily-go:hover {
+  background: color-mix(in oklab, white 48%, var(--color-pc-tile));
+}
+
+.path-connect[data-style="cozy"] .pc-daily-go:active {
+  transform: translateY(1px);
+}
+
+.path-connect[data-style="cozy"] .pc-daily-go:focus-visible {
+  outline: 3px solid var(--color-pc-flow);
+  outline-offset: 2px;
+}
+
+.path-connect[data-style="cozy"] .pc-daily-go-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.path-connect[data-style="cozy"] .pc-daily-go-title svg {
+  width: 14px;
+  height: 14px;
+  color: var(--color-pc-flow);
+}
+
+.path-connect[data-style="cozy"] .pc-daily-go-streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--color-pc-muted);
+}
+
+.path-connect[data-style="cozy"] .pc-daily-go-streak svg {
+  width: 12px;
+  height: 12px;
+  color: var(--color-pc-flow);
+}
+
+@keyframes pc-daily-go-glow {
+  0%,
+  100% {
+    border-color: color-mix(in oklab, var(--color-pc-flow) 45%, transparent);
+  }
+  50% {
+    border-color: color-mix(in oklab, var(--color-pc-flow) 90%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .path-connect[data-style="cozy"] .pc-daily-go {
+    animation: none;
+  }
+}
+
 .path-connect[data-style="cozy"] .pc-hint-nudge {
   align-self: center;
   min-height: 44px;
@@ -2358,6 +2438,59 @@ html[data-native="ios"] .path-connect[data-style="cozy"] .pc-shell {
 .path-connect[data-style="cozy"] .pc-daily-wait {
   font-weight: 600;
   color: var(--color-pc-muted);
+}
+
+.path-connect[data-style="cozy"] .pc-daily-share {
+  grid-column: 1 / -1;
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  margin-top: 2px;
+  padding: 0 14px;
+  border: 1.5px solid color-mix(in oklab, var(--color-pc-flow) 55%, transparent);
+  border-radius: 999px;
+  background: color-mix(in oklab, white 70%, var(--color-pc-tile));
+  color: var(--color-pc-fg);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.path-connect[data-style="cozy"] .pc-daily-share:hover {
+  background: color-mix(in oklab, white 55%, var(--color-pc-tile));
+}
+
+.path-connect[data-style="cozy"] .pc-daily-share:focus-visible {
+  outline: 3px solid var(--color-pc-flow);
+  outline-offset: 2px;
+}
+
+.path-connect[data-style="cozy"] .pc-daily-share svg {
+  width: 15px;
+  height: 15px;
+  color: var(--color-pc-flow);
+}
+
+.path-connect[data-style="cozy"] .pc-reminder-offer {
+  text-align: center;
+}
+
+.path-connect[data-style="cozy"] .pc-reminder-bell {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 4px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--color-pc-flow) 18%, white);
+  color: var(--color-pc-flow);
+}
+
+.path-connect[data-style="cozy"] .pc-reminder-bell svg {
+  width: 22px;
+  height: 22px;
 }
 
 /* The result panel sits under a full board. Keep Practice again inside the window. */

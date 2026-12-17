@@ -4,8 +4,14 @@ import { isAdMobApp, isAndroidApp } from "./admob.ts";
 /** The app's Google Play listing. Share links to it, and Android opens it when the in-app review cannot show. */
 export const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.cbmenes.pathconnect";
 
-/** The automatic rating prompt comes once, after the player completes this level. */
+/** The iOS automatic rating prompt comes once, after the player completes this level. */
 export const REVIEW_PROMPT_LEVEL = 15;
+
+/** Android asks once, after a win that is not an ad break, from a player who is clearly enjoying the game. */
+export const ANDROID_REVIEW_RETURN_LEVELS = 7;
+export const ANDROID_REVIEW_ANY_LEVELS = 12;
+
+const PLAY_DAYS_KEY = "path-connect-play-days";
 
 const PROMPTED_KEY = "path-connect-review-prompted";
 
@@ -53,9 +59,90 @@ export function shouldAutoPromptReview(
   completedLevel: number,
   native: boolean = isReviewAvailable(),
   prompted: boolean = reviewPrompted(),
+  android: boolean = isAndroidApp(),
 ): boolean {
-  if (!native || prompted) return false;
+  // Android has its own rule, shouldAutoPromptAndroidReview.
+  if (android || !native || prompted) return false;
   return Number.isInteger(completedLevel) && completedLevel >= REVIEW_PROMPT_LEVEL;
+}
+
+/** Today as a local calendar date, like 2026-12-15. */
+export function localDateKey(now: Date = new Date()): string {
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return now.getFullYear() + "-" + month + "-" + day;
+}
+
+export interface PlayDays {
+  /** The first calendar day a puzzle was won after this record began. */
+  first: string;
+  /** True once a puzzle was won on a later calendar day than the first. */
+  returned: boolean;
+}
+
+export function readPlayDays(): PlayDays | null {
+  if (typeof localStorage === "undefined") return null;
+  try {
+    const raw = localStorage.getItem(PLAY_DAYS_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<PlayDays>;
+    if (typeof parsed.first !== "string" || !parsed.first) return null;
+    return { first: parsed.first, returned: parsed.returned === true };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Notes that the player won a puzzle today. Android only, since only Android uses it, and it
+ * never throws. Returns the record so callers and tests can see it.
+ */
+export function recordPlayDay(
+  today: string = localDateKey(),
+  android: boolean = isAndroidApp(),
+): PlayDays | null {
+  if (!android) return null;
+  const saved = readPlayDays();
+  const next: PlayDays = !saved
+    ? { first: today, returned: false }
+    : saved.returned || saved.first === today
+      ? saved
+      : { first: saved.first, returned: true };
+  if (next !== saved) {
+    try {
+      localStorage.setItem(PLAY_DAYS_KEY, JSON.stringify(next));
+    } catch {
+      // Storage can be refused. The prompt then just waits.
+    }
+  }
+  return next;
+}
+
+export interface AndroidReviewState {
+  /** The level that was just won. */
+  completedLevel: number;
+  /** How many campaign levels the player has completed so far. */
+  completedCount: number;
+  /** True when this win is followed by an interstitial. */
+  adBreak: boolean;
+  /** True when the player took a hint on this level. */
+  hintUsed: boolean;
+  /** True when the player has won on a second or later calendar day. */
+  returned: boolean;
+  prompted: boolean;
+  android: boolean;
+}
+
+/**
+ * Android's automatic rating prompt. Never on a win that has an ad break, never after a hint on
+ * that level, and only once. Then either 12 or more levels completed, or 7 or more completed
+ * with a return visit on another calendar day.
+ */
+export function shouldAutoPromptAndroidReview(state: AndroidReviewState): boolean {
+  if (!state.android || state.prompted || state.adBreak || state.hintUsed) return false;
+  if (!Number.isInteger(state.completedLevel) || !Number.isInteger(state.completedCount)) return false;
+  if (state.completedCount >= ANDROID_REVIEW_ANY_LEVELS) return true;
+  return state.completedCount >= ANDROID_REVIEW_RETURN_LEVELS && state.returned;
 }
 
 /** Opens the Play listing in the browser or the Play app. */

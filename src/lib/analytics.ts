@@ -1,4 +1,6 @@
 /** Google Analytics 4 for the website and the Capacitor apps that load it. */
+import { logGameStart, logLevelMilestone, logNativeEvent } from "./path-connect/firebase-analytics";
+
 export const GA_MEASUREMENT_ID = "G-JXCS90M1KC";
 
 export const GA_SCRIPT_SRC = `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`;
@@ -95,6 +97,18 @@ function sendCollect(name: string, params?: Record<string, AnalyticsValue>) {
 export function track(name: string, params?: Record<string, AnalyticsValue>) {
   if (typeof window === "undefined") return;
   sendCollect(name, params);
+  // Also reaches Google Analytics for Firebase on Android. A no-op on web and iOS.
+  logNativeEvent(name, params);
+}
+
+/** Logs game_start to Firebase on Android only. Web analytics are unchanged. */
+export function trackGameStart() {
+  logGameStart();
+}
+
+/** Logs review_prompt_requested to Firebase on Android only. */
+export function trackReviewPrompt(level: number) {
+  logNativeEvent("review_prompt_requested", { level });
 }
 
 export function trackLevelStart(level: number) {
@@ -103,6 +117,7 @@ export function trackLevelStart(level: number) {
 
 export function trackLevelComplete(level: number) {
   track("level_complete", { level });
+  logLevelMilestone(level);
 }
 
 export function trackHintUsed(mode: "levels" | "daily", level: number) {
@@ -111,4 +126,14 @@ export function trackHintUsed(mode: "levels" | "daily", level: number) {
 
 export function trackDailyPlayed() {
   track("daily_puzzle_played");
+}
+
+/** A Daily result went to the share sheet or the clipboard. */
+export function trackDailyShared(method: "shared" | "copied") {
+  track("daily_result_shared", { method });
+}
+
+/** The Daily reminder was turned on or off, declined at the offer, or blocked by the system. */
+export function trackDailyReminder(state: "on" | "off" | "declined" | "denied") {
+  track("daily_reminder", { state });
 }

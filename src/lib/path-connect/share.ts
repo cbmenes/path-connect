@@ -20,15 +20,15 @@ function cancelled(error: unknown): boolean {
 }
 
 /**
- * Shares the message and the Play link. The apps use the system share sheet. The web uses
- * navigator.share where it exists and otherwise copies the message to the clipboard.
+ * Shares text and the Play link. The apps use the system share sheet. The web uses
+ * navigator.share where it exists and otherwise copies the text and link to the clipboard.
  */
-export async function shareApp(): Promise<ShareOutcome> {
-  const text = SHARE_MESSAGE;
+async function shareContent(input: { text: string; dialogTitle: string; joiner: string }): Promise<ShareOutcome> {
+  const { text, dialogTitle, joiner } = input;
   const url = PLAY_STORE_URL;
   try {
     if (isAdMobApp()) {
-      await Share.share({ title: SHARE_TITLE, text, url, dialogTitle: "Share Path Connect" });
+      await Share.share({ title: SHARE_TITLE, text, url, dialogTitle });
       return "shared";
     }
     if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
@@ -36,12 +36,22 @@ export async function shareApp(): Promise<ShareOutcome> {
       return "shared";
     }
     if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(`${text} ${url}`);
+      await navigator.clipboard.writeText(`${text}${joiner}${url}`);
       return "copied";
     }
     return "failed";
   } catch (error) {
     return cancelled(error) ? "cancelled" : "failed";
   }
+}
+
+/** Shares the message and the Play link from the game menu. */
+export function shareApp(): Promise<ShareOutcome> {
+  return shareContent({ text: SHARE_MESSAGE, dialogTitle: "Share Path Connect", joiner: " " });
+}
+
+/** Shares a finished Daily, built by dailyShareText, with the Play link under it. */
+export function shareDailyResult(text: string): Promise<ShareOutcome> {
+  return shareContent({ text, dialogTitle: "Share your Daily", joiner: "\n" });
 }
 
