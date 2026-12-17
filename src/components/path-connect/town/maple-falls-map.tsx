@@ -1,8 +1,11 @@
 import { useId, type ComponentType, type ReactNode, type SVGProps } from "react";
+import { CornerGrocery } from "./corner-grocery";
 import { HendersonCottage } from "./henderson-cottage";
 import { Curb, LampPost, MapleTree, Sedan, WorkTruck } from "./kit";
+import { MainStreetBakery } from "./main-street-bakery";
 import { buildingJobs, MAPLE_FALLS_BUILDINGS, MAPLE_FALLS_LEVELS } from "./maple-falls";
-import { CornerGrocery, MainStreetBakery, MillerHouse, OakStreetHouse } from "./maple-falls-minis";
+import { MillerHouse } from "./miller-house";
+import { OakStreetHouse } from "./oak-street-house";
 import {
   BROWN,
   CORAL,
@@ -46,7 +49,7 @@ const depth = (y: number) => 0.62 + (0.38 * (y - HORIZON)) / (MAP_H - HORIZON);
 const CROSS_TOP = 580;
 const CROSS_BOTTOM = 602;
 
-/** Slot `i` holds building `i`, bottom to top; swap `art` as each full building lands. */
+/** Slot `i` holds building `i`, bottom to top. */
 const SLOTS: {
   art: BuildingArt;
   cx: number;
