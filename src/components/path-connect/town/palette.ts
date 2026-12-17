@@ -48,6 +48,10 @@ export const BRICK_DARK = "#b23a2e";
 export const BRASS = "#c9953f";
 export const BRASS_LIGHT = "#f0cf86";
 
+export const NEON_PINK = "#f07f9c";
+export const NEON_PINK_DEEP = "#d9607f";
+export const NEON_PINK_SOFT = "#ffd0dc";
+
 export const CHROME = "#e9e6df";
 export const TIRE = "#3a3530";
 
