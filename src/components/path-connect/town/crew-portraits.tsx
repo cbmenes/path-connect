@@ -478,7 +478,7 @@ export function GusMalonePortrait({ showBanner = true, ...svg }: CrewPortraitPro
 
 /**
  * Wally "Mic" Peterson, sound man: a side-parted, slicked-back pompadour with short tapered
- * sides, an easy confident grin, a charcoal knit polo with a cream contrast collar and placket,
+ * sides, a square jaw with a hint of five-o'clock shadow, a cool half-smirk, a charcoal knit polo with a cream contrast collar and placket,
  * and a chrome Shure-style broadcast mic on a stand beside him.
  */
 export function WallyPetersonPortrait({ showBanner = true, ...svg }: CrewPortraitProps) {
@@ -514,7 +514,7 @@ export function WallyPetersonPortrait({ showBanner = true, ...svg }: CrewPortrai
         <Shine d="M-4.4 -7v11" width={1.2} opacity={0.7} />
       </g>
       <Body fill={polo} shade={poloDark} />
-      <path d={NECK} fill={shade} />
+      <path d="M50 86h20v14c-5 4.4-15 4.4-20 0z" fill={shade} />
       <path d="M52 97l8 13 8-13z" fill={shade} />
       <path d="M57.4 109h5.2v14h-5.2z" fill={collar} />
       <path d="M57.4 109h5.2v14h-5.2z" fill="none" stroke={PA} strokeWidth="0.8" />
@@ -533,8 +533,25 @@ export function WallyPetersonPortrait({ showBanner = true, ...svg }: CrewPortrai
         strokeLinejoin="round"
         fill="none"
       />
-      <Head skin={skin} shade={shade} rx={18.6} />
-      <path d="M41.4 76q4 10 12 14" stroke={shade} strokeWidth="1" fill="none" opacity="0.6" />
+      <ellipse cx="41.4" cy="72" rx="3.2" ry="5" fill={shade} />
+      <ellipse cx="78.6" cy="72" rx="3.2" ry="5" fill={shade} />
+      <path
+        d="M41.4 66c0-12.6 8.2-18 18.6-18s18.6 5.4 18.6 18v8.4c0 5.6-1.8 9.6-5.2 12.8-3.6 3.6-8.2 5.4-13.4 5.4s-9.8-1.8-13.4-5.4c-3.4-3.2-5.2-7.2-5.2-12.8z"
+        fill={skin}
+      />
+      <path d={FACE_SHADE} fill={shade} opacity="0.5" />
+      <path
+        d="M43.8 79.6c1 5 3.6 8.6 7 10.6 2.6 1.4 5.6 2 9.2 2s6.6-0.6 9.2-2c3.4-2 6-5.6 7-10.6-2 3.4-5 5.4-8 6.4-2.6 0.8-5.4 1.2-8.2 1.2s-5.6-0.4-8.2-1.2c-3-1-6-3-8-6.4z"
+        fill={BROWN_SOFT}
+        opacity="0.12"
+      />
+      <path
+        d="M44.2 84.4q4 5.6 9.8 7.4M75.8 84.4q-4 5.6-9.8 7.4"
+        stroke={shade}
+        strokeWidth="1.1"
+        strokeLinecap="round"
+        fill="none"
+      />
       <path
         d="M41.4 64c-1.6-9 0.4-16 5-20 4-3.6 9-5 14-5s10.4 1.4 14 5c4.6 4 6.4 11 4.8 20-1.4-5-4-8.6-8-10.6-4-2-8.6-2.6-13-2.2-5 0.4-9.6 2-12.6 6.4-1.6 2.2-3 4-4.2 6.4z"
         fill={hair}
@@ -552,9 +569,9 @@ export function WallyPetersonPortrait({ showBanner = true, ...svg }: CrewPortrai
         opacity={0.42}
       />
       <path
-        d="M45.6 63q4.4-3.2 9.4-1.2M65.4 63.6q4.6-1.4 9 0.6"
+        d="M45.2 63.8q4.8-2.8 10-1.4M64.8 62.2q5-2 9.8 0.4"
         stroke={hair}
-        strokeWidth="1.8"
+        strokeWidth="2.4"
         strokeLinecap="round"
         fill="none"
       />
@@ -569,18 +586,23 @@ export function WallyPetersonPortrait({ showBanner = true, ...svg }: CrewPortrai
         strokeLinecap="round"
         fill="none"
       />
-      <Cheeks opacity={0.3} />
       <Nose color={deep} />
-      <path d="M52.6 81.6q8 5.8 15.6-1.6-7.6 2.8-15.6 1.6z" fill={MOUTH} />
-      <path d="M54 82.2q6.6 1.3 12.8-1.1l-0.9 1.5q-5.6 1.6-11 0.6z" fill="white" />
       <path
-        d="M68.2 79.4q1.6 0.2 2 1.6M51.6 81q-0.6 0.4-0.8 1"
+        d="M53.4 82.4q6 2 11.8-0.4 2-1 3.4-2.6"
+        stroke="#7a4a34"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        fill="none"
+      />
+      <path
+        d="M57 85.2q3 1 6 0M69.8 79q1.2 0.8 1 2.2"
         stroke={deep}
         strokeWidth="0.9"
         strokeLinecap="round"
         fill="none"
+        opacity="0.7"
       />
-      <path d="M60 89.2v1.6" stroke={deep} strokeWidth="0.8" strokeLinecap="round" />
+      <path d="M60 89.4v1.6" stroke={deep} strokeWidth="0.8" strokeLinecap="round" />
     </PortraitFrame>
   );
 }
