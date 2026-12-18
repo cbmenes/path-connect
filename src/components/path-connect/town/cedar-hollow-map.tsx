@@ -440,13 +440,14 @@ export function CedarHollowWelcomeSign({
       <WaterWheel x={0} y={-98} r={10} wood={CEDAR_LIGHT} woodDark={CEDAR_DARK} />
       {wear > 0 && (
         <g opacity={r2(wear)}>
-          <rect x="-62" y="-90" width="124" height="10" rx="5" fill={GRAY} opacity="0.3" />
-          <path d="M-48 -82v82M48 -82v82" stroke={GRAY} strokeWidth="9" opacity="0.22" />
+          <rect x="-62" y="-90" width="124" height="10" rx="5" fill={GRAY} opacity="0.4" />
+          <path d="M-48 -82v82M48 -82v82" stroke={GRAY} strokeWidth="9" opacity="0.32" />
+          <path d="M-50 -60l3 8-2 6M47 -40l2 7" stroke={BROWN} strokeWidth="0.8" fill="none" />
           <circle cx="-46" cy="-30" r="2.4" fill={MOSS} opacity="0.7" />
           <circle cx="49" cy="-14" r="2" fill={MOSS} opacity="0.7" />
         </g>
       )}
-      <g transform={wear > 0 ? `rotate(${r2(4 * wear)} -30 -80)` : undefined}>
+      <g transform={wear > 0 ? `rotate(${r2(7 * wear)} -30 -80)` : undefined}>
         {[-30, 30].map((cx) => (
           <path
             key={cx}
@@ -511,26 +512,47 @@ export function CedarHollowWelcomeSign({
         >
           Cedar Hollow
         </text>
-        <path d="M-20 -36v5M20 -36v5" stroke={GRAY} strokeWidth="0.8" />
-        <path d="M-34 -31h68l2 2v8l-2 2h-68l-2-2v-8z" fill={CEDAR_DARK} />
-        <text
-          x="0"
-          y="-23.2"
-          textAnchor="middle"
-          fontSize="5"
-          fontWeight="800"
-          letterSpacing="0.4"
-          textLength="62"
-          lengthAdjust="spacingAndGlyphs"
-          fill={CREAM_LIGHT}
-          fontFamily="inherit"
-        >
-          EST. 1887 · POP. 860
-        </text>
+        <path
+          d={wear > 0 ? "M-20 -36v5M20 -36v3" : "M-20 -36v5M20 -36v5"}
+          stroke={GRAY}
+          strokeWidth="0.8"
+        />
+        <g transform={wear > 0 ? `rotate(${r2(16 * wear)} -20 -31)` : undefined}>
+          <path d="M-34 -31h68l2 2v8l-2 2h-68l-2-2v-8z" fill={CEDAR_DARK} />
+          <text
+            x="0"
+            y="-23.2"
+            textAnchor="middle"
+            fontSize="5"
+            fontWeight="800"
+            letterSpacing="0.4"
+            textLength="62"
+            lengthAdjust="spacingAndGlyphs"
+            fill={CREAM_LIGHT}
+            fontFamily="inherit"
+          >
+            EST. 1887 · POP. 860
+          </text>
+          {wear > 0 && (
+            <path d="M-34 -31h68l2 2v8l-2 2h-68l-2-2v-8z" fill={GRAY} opacity={r2(0.4 * wear)} />
+          )}
+        </g>
         {wear > 0 && (
           <g opacity={r2(wear)}>
-            <path d="M-46 -68h92l3 4v24l-3 4h-92l-3-4v-24z" fill={GRAY} opacity="0.3" />
-            <path d="M-34 -31h68l2 2v8l-2 2h-68l-2-2v-8z" fill={GRAY} opacity="0.3" />
+            <path d="M-46 -68h92l3 4v24l-3 4h-92l-3-4v-24z" fill={GRAY} opacity="0.4" />
+            <path
+              d="M-40 -50c4-2 8-1 10 1l-2 4c-3-1-6-2-8-5zM-4 -54c4-1 7 1 8 3l-3 4c-3-2-5-4-5-7zM20 -48c4-2 9-1 11 2l-3 3c-3 0-6-2-8-5zM-14 -60c3-1 6 0 8 2l-4 2z"
+              fill={CEDAR}
+              opacity="0.75"
+            />
+            <path
+              d="M-49 -51l10 1 6-3 9 2 8-2 12 3 10-1 9 2 8-1 12 2 14-1"
+              stroke={HOLE}
+              strokeWidth="1.3"
+              strokeLinejoin="round"
+              fill="none"
+            />
+            <path d="M-49 -50l10 1 6-3" stroke={CEDAR_LIGHT} strokeWidth="0.5" fill="none" />
             <path
               d="M-30 -66l4 10-3 6M22 -60l6 8M36 -48l-4 10"
               stroke={CEDAR_DARK}
@@ -544,9 +566,16 @@ export function CedarHollowWelcomeSign({
       </g>
       {wear > 0 && (
         <g opacity={r2(wear)}>
-          {[-56, -42, 40, 54].map((fx, i) => (
-            <ScrubTuft key={fx} x={fx} y={0} s={0.8 + (i % 2) * 0.2} flip={i % 2 === 1} />
+          {[-58, -50, -40, 38, 48, 58].map((fx, i) => (
+            <ScrubTuft key={fx} x={fx} y={0} s={1 + (i % 3) * 0.2} flip={i % 2 === 1} />
           ))}
+          <path
+            d="M-54 0c-1-8-3-14-6-18M-50 0c0-9 1-16 3-22M-44 0c1-7 3-12 6-15M44 0c-1-9-2-15-5-20M50 0c0-8 2-14 4-19M55 0c1-6 3-10 6-12"
+            stroke={SCRUB_STROKE}
+            strokeWidth="1"
+            strokeLinecap="round"
+            fill="none"
+          />
         </g>
       )}
       {wear < 1 && (

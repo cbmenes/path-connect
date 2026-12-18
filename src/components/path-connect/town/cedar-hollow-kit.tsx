@@ -404,9 +404,14 @@ export function OakTree({
   );
 }
 
+const SPOKE_SKEW = [0.12, -0.08, 0.2, 0.04, -0.14, 0.1, 0.02, -0.1];
+const SPLINTERED = [5, 11, 15];
+const WHEEL_MOSS = "#7d8a5a";
+
 /**
  * An overshot mill wheel of radius `r` centered on (`x`, `y`). `turning` spins it slowly (CSS, so
- * reduced-motion users get a still wheel); `broken` drops a few paddles for the run-down mill.
+ * reduced-motion users get a still wheel); `broken` is the neglected wheel: missing and splintered
+ * paddles, crooked and snapped spokes, moss on the rim and a cobweb in the hub.
  */
 export function WaterWheel({
   x,
@@ -437,20 +442,45 @@ export function WaterWheel({
         <circle r={r * 0.92} fill="none" stroke={wood} strokeWidth={r * 0.06} />
         <circle r={r * 0.62} fill="none" stroke={wood} strokeWidth={r * 0.06} />
         {Array.from({ length: 8 }, (_, i) => {
-          const a = (i * Math.PI) / 4 + (broken ? 0.12 : 0);
+          const a = (i * Math.PI) / 4 + (broken ? SPOKE_SKEW[i]! : 0);
+          const len = broken && i === 5 ? 0.5 : 0.94;
+          const end = `${r2(Math.cos(a) * r * len)} ${r2(Math.sin(a) * r * len)}`;
+          const kink =
+            broken && i === 2
+              ? `M0 0L${r2(Math.cos(a + 0.16) * r * 0.5)} ${r2(Math.sin(a + 0.16) * r * 0.5)}L${r2(Math.cos(a) * r * 0.94)} ${r2(Math.sin(a) * r * 0.94)}`
+              : `M0 0L${end}`;
           return (
-            <path
-              key={`spoke-${i}`}
-              d={`M0 0L${(Math.cos(a) * r * 0.94).toFixed(2)} ${(Math.sin(a) * r * 0.94).toFixed(2)}`}
-              stroke={wood}
-              strokeWidth={r * 0.07}
-              strokeLinecap="round"
-            />
+            <g key={`spoke-${i}`}>
+              <path
+                d={kink}
+                stroke={wood}
+                strokeWidth={r * 0.07}
+                strokeLinecap="round"
+                fill="none"
+              />
+              {broken && i === 5 && (
+                <path
+                  d={`M${end}l${r2(r * 0.06)} ${r2(r * 0.08)}M${end}l${r2(-r * 0.07)} ${r2(r * 0.05)}`}
+                  stroke={wood}
+                  strokeWidth={r * 0.04}
+                  strokeLinecap="round"
+                />
+              )}
+            </g>
           );
         })}
         {Array.from({ length: paddles }, (_, i) => {
           if (missing.includes(i)) return null;
           const deg = (i * 360) / paddles;
+          if (broken && SPLINTERED.includes(i))
+            return (
+              <path
+                key={`paddle-${i}`}
+                d={`M${r2(r * 0.9)} ${r2(-r * 0.07)}h${r2(r * 0.12)}l${r2(r * 0.04)} ${r2(r * 0.04)}-${r2(r * 0.05)} ${r2(r * 0.03)}${r2(r * 0.03)} ${r2(r * 0.04)}H${r2(r * 0.9)}z`}
+                fill={wood}
+                transform={`rotate(${deg})`}
+              />
+            );
           return (
             <rect
               key={`paddle-${i}`}
@@ -464,6 +494,35 @@ export function WaterWheel({
             />
           );
         })}
+        {broken && (
+          <g>
+            <path
+              d={`M${r2(-r * 0.96)} ${r2(r * 0.26)}A${r} ${r} 0 0 0 ${r2(-r * 0.5)} ${r2(r * 0.86)}M${r2(r * 0.7)} ${r2(r * 0.7)}A${r} ${r} 0 0 0 ${r2(r * 0.96)} ${r2(r * 0.26)}M${r2(-r * 0.3)} ${r2(-r * 0.95)}A${r} ${r} 0 0 0 ${r2(-r * 0.6)} ${r2(-r * 0.8)}`}
+              stroke={WHEEL_MOSS}
+              strokeWidth={r2(r * 0.14)}
+              strokeLinecap="round"
+              fill="none"
+            />
+            <path
+              d={`M${r2(r * 0.18)} ${r2(r * 0.06)}A${r * 0.6} ${r * 0.6} 0 0 1 ${r2(r * 0.1)} ${r2(r * 0.6)}`}
+              stroke={WHEEL_MOSS}
+              strokeWidth={r2(r * 0.06)}
+              strokeLinecap="round"
+              fill="none"
+            />
+            <g stroke="white" strokeWidth={r2(Math.max(0.3, r * 0.012))} fill="none" opacity="0.7">
+              <path
+                d={`M0 0L${r2(-r * 0.62)} ${r2(-r * 0.3)}M0 0L${r2(-r * 0.36)} ${r2(-r * 0.58)}M0 0L${r2(-r * 0.6)} ${r2(-r * 0.56)}`}
+              />
+              {[0.22, 0.38, 0.52].map((f) => (
+                <path
+                  key={f}
+                  d={`M${r2(-r * f)} ${r2(-r * f * 0.48)}Q${r2(-r * f * 0.82)} ${r2(-r * f * 0.66)} ${r2(-r * f * 0.6)} ${r2(-r * f * 0.94)}`}
+                />
+              ))}
+            </g>
+          </g>
+        )}
       </g>
       <circle r={r * 0.16} fill={woodDark} />
       <circle r={r * 0.08} fill={BROWN} />
