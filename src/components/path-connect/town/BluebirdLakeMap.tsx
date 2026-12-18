@@ -39,16 +39,14 @@ import {
   Sparkles,
   StationWagon,
 } from "./bluebird-lake-kit";
-import {
-  BluebirdLakeBandstand,
-  BluebirdLakeLibrary,
-  LakesideBoathouse,
-  LakesideSwimmingPool,
-} from "./bluebird-lake-minis";
+import { BluebirdLakeBandstand } from "./BluebirdLakeBandstand";
+import { BluebirdLakeLibrary } from "./BluebirdLakeLibrary";
 import { BluebirdLakeWelcomeSign } from "./BluebirdLakeWelcomeSign";
 import { MissingShingles, ScrubTuft } from "./cedar-hollow-kit";
 import { LampPost, Sedan, WorkTruck } from "./kit";
+import { LakesideBoathouse } from "./LakesideBoathouse";
 import { LakesideDancePavilion } from "./LakesideDancePavilion";
+import { LakesideSwimmingPool } from "./LakesideSwimmingPool";
 import { buildingJobs } from "./maple-falls";
 import {
   CORAL,
@@ -103,14 +101,14 @@ const PLANK = "#bfae92";
 /** The lakeshore drive, in from the west along the beach and up the shore to the north woods. */
 const DRIVE: Seg[] = [
   [
-    [-10, 744],
-    [80, 744],
-    [150, 734],
-    [182, 702],
+    [-10, 749],
+    [86, 749],
+    [166, 744],
+    [192, 710],
   ],
   [
-    [182, 702],
-    [212, 672],
+    [192, 710],
+    [216, 678],
     [214, 624],
     [212, 566],
   ],
@@ -190,7 +188,7 @@ const SLOTS: {
   groundY: number;
   truck: [x: number, y: number, flip: boolean];
 }[] = [
-  { art: LakesideDancePavilion, cx: 96, width: 176, groundY: 726, truck: [168, 752, true] },
+  { art: LakesideDancePavilion, cx: 78, width: 152, groundY: 715, truck: [168, 752, true] },
   { art: BluebirdLakeBandstand, cx: 98, width: 138, groundY: 594, truck: [182, 614, true] },
   { art: LakesideSwimmingPool, cx: 98, width: 152, groundY: 456, truck: [184, 476, true] },
   { art: BluebirdLakeLibrary, cx: 96, width: 148, groundY: 318, truck: [184, 340, true] },
@@ -199,7 +197,7 @@ const SLOTS: {
 
 /** Lamp posts on the lake side of the drive as (segment, t). */
 const LAMPS: [seg: number, t: number][] = [
-  [0, 0.22],
+  [0, 0.1],
   [0, 0.62],
   [1, 0.2],
   [1, 0.72],
@@ -362,6 +360,42 @@ function LakeCottage({
           <path d="M-18 -2h28" stroke={HOLE} strokeWidth="1" opacity="0.4" />
         </g>
       )}
+    </g>
+  );
+}
+
+/** The plank ramp stepping down from the left end of Dotty's deck onto the beach sand. */
+function BeachRamp({ worn }: { worn: boolean }) {
+  const top = worn ? PLANK : WOOD_LIGHT;
+  const line = worn ? "#9a8a72" : WOOD;
+  const planks = Array.from({ length: 5 }, (_, i) => {
+    const u = (i + 0.5) / 5;
+    return [r2(196.4 - 15 * u), r2(748 + 1.6 * u)] as const;
+  });
+  return (
+    <g>
+      <ellipse cx="182.2" cy="751.6" rx="5.4" ry="1.2" fill={SHADOW} />
+      <path d="M196.4 750.2L181.4 751.4V751.8L196.4 753.4Z" fill={worn ? "#8d7c66" : WOOD_DARK} />
+      <path d="M196.4 748L181.4 749.6V751.4L196.4 750.2Z" fill={top} />
+      {planks.map(([x, y], i) =>
+        worn && i === 2 ? (
+          <path
+            key={x}
+            d={`M${r2(x - 1.4)} ${r2(y + 0.3)}l2.8 -0.6v2.4l-2.8 0.6z`}
+            fill={HOLE}
+            opacity="0.55"
+          />
+        ) : (
+          <path
+            key={x}
+            d={`M${x} ${r2(y + 0.1)}v2`}
+            stroke={line}
+            strokeWidth="0.5"
+            transform={worn && i === 4 ? `rotate(14 ${x} ${r2(y + 1.3)})` : undefined}
+          />
+        ),
+      )}
+      <path d="M196.4 748L181.4 749.6" stroke={line} strokeWidth="0.5" />
     </g>
   );
 }
@@ -976,19 +1010,7 @@ export function BluebirdLakeMap({ completedLevels, ...svg }: BluebirdLakeMapProp
           />
         </g>
 
-        <path
-          d="M184 712C192 724 200 734 206 744"
-          stroke={dockWorn ? PLANK : WOOD_LIGHT}
-          strokeWidth="7"
-          fill="none"
-        />
-        <path
-          d="M184 712C192 724 200 734 206 744"
-          stroke={dockWorn ? "#9a8a72" : WOOD}
-          strokeWidth="7"
-          strokeDasharray="0.8 3"
-          fill="none"
-        />
+        <BeachRamp worn={dockWorn} />
         {[260, 280, 300, 320, 336].map((px, i) => (
           <Piling
             key={`dock-${px}`}

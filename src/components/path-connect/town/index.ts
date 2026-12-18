@@ -28,13 +28,10 @@ export {
 
 export * from "./bluebird-lake";
 export { LakesideDancePavilion } from "./LakesideDancePavilion";
-export {
-  BLUEBIRD_LAKE_MINIS,
-  BluebirdLakeBandstand,
-  BluebirdLakeLibrary,
-  LakesideBoathouse,
-  LakesideSwimmingPool,
-} from "./bluebird-lake-minis";
+export { BluebirdLakeBandstand } from "./BluebirdLakeBandstand";
+export { LakesideSwimmingPool } from "./LakesideSwimmingPool";
+export { BluebirdLakeLibrary } from "./BluebirdLakeLibrary";
+export { LakesideBoathouse } from "./LakesideBoathouse";
 export { BluebirdLakeMap, type BluebirdLakeMapProps } from "./BluebirdLakeMap";
 export { BluebirdLakeWelcomeSign } from "./BluebirdLakeWelcomeSign";
 export { DottyCarmichaelPortrait } from "./DottyCarmichaelPortrait";
