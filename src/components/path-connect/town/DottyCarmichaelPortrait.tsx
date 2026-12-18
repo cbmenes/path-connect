@@ -130,6 +130,15 @@ export function DottyCarmichaelPortrait({
         <Sailboat x={100} y={88} s={0.36} />
         <circle cx="60" cy="60" r="36" fill="#f6ead6" opacity="0.85" />
 
+        <path d="M37 62c-1.6 14-2.6 28-3 40h52c-0.4-12-1.4-26-3-40z" fill={HAIR_DARK} />
+        <path
+          d="M45 74c-1 9 0 18 3 24M75 74c1 9 0 18-3 24"
+          stroke={HAIR}
+          strokeWidth="1.2"
+          strokeLinecap="round"
+          fill="none"
+          opacity="0.6"
+        />
         <path
           d="M36 64c-3-18 7-31 24-31s27 13 24 31c3 10 6 20 3 28-2 6-10 7-13 2 1-8 0-16-3-22H49c-3 6-4 14-3 22-3 5-11 4-13-2-3-8 0-18 3-28z"
           fill={HAIR}
@@ -159,15 +168,19 @@ export function DottyCarmichaelPortrait({
           fill="none"
         />
 
-        <path d="M54.4 84h11.2v12c-3 3-8.2 3-11.2 0z" fill={SKIN_SHADE} />
-        <path d="M48 97c4 0 8-1 12-3 4 2 8 3 12 3l-12 17z" fill={SKIN} />
         <path
-          d="M54 99c2 1.6 4 2.4 6 2.4s4-0.8 6-2.4"
-          stroke={SKIN_SHADE}
-          strokeWidth="0.7"
-          fill="none"
+          d="M54 82c0.4 6.4-0.4 11.4-5.6 15.2L60 114l11.6-16.8C66.4 93.4 65.6 88.4 66 82z"
+          fill={SKIN}
         />
-        <path d="M58 104.6a2 1.2 0 0 0 4 0" stroke={SKIN_SHADE} strokeWidth="0.6" fill="none" />
+        <path
+          d="M54.2 88.6c-0.2 3.4-1.2 6.2-3.4 8.4M65.8 88.6c0.2 3.4 1.2 6.2 3.4 8.4"
+          stroke={SKIN_SHADE}
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          fill="none"
+          opacity="0.35"
+        />
+        <ellipse cx="60" cy="88.4" rx="6.4" ry="2.8" fill={SKIN_SHADE} opacity="0.6" />
 
         <path d="M48 96l12 18-16 6-9-16c3-4 8-7 13-8z" fill={BIRCH} />
         <path d="M72 96l-12 18 16 6 9-16c-3-4-8-7-13-8z" fill={BIRCH} />
