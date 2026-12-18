@@ -190,6 +190,7 @@ const MOUTH = "#7a3329";
  */
 export function BettyDoylePortrait({ showBanner = true, ...svg }: CrewPortraitProps) {
   const glow = svgId(useId());
+  const faceClip = svgId(useId());
   const skin = "#f2c9a6";
   const shade = "#e3b08c";
   const deep = "#c98f6c";
@@ -208,11 +209,11 @@ export function BettyDoylePortrait({ showBanner = true, ...svg }: CrewPortraitPr
           <stop offset="0.5" stopColor={GLOW_DEEP} stopOpacity="0.45" />
           <stop offset="1" stopColor={GLOW_DEEP} stopOpacity="0" />
         </radialGradient>
+        <clipPath id={faceClip}>
+          <ellipse cx="62" cy="70" rx="19" ry="22" />
+        </clipPath>
       </defs>
-      <path
-        d="M64 64c6-2.4 12.4-1.6 16.6 2l0.8 32c-4.6 2-10.4 2.2-17.4 0.4z"
-        fill={mix(hair, hairShade, 0.5)}
-      />
+      <path d="M64 64c6-2.4 12.4-1.6 16.6 2l1.6 39c-5.4 1.6-11.4 1.6-18.2 0z" fill={hair} />
       <ellipse cx="76" cy="58" rx="9" ry="16" fill={hair} />
       <path
         d="M68 40c9-4 18-1 21 7 3 8 1.6 16-0.4 24-2 8-1.6 15 1.4 21 2 4 2.6 9.4 1 13.6-1.2 3.2-4 4.6-7 4-3.6-1.4-5-5.6-5-10-1.6-8-1-17 0.6-27 1.4-7 1-13-2.4-17.6-2.2-3-5.4-5-9.2-5.6z"
@@ -354,7 +355,9 @@ export function BettyDoylePortrait({ showBanner = true, ...svg }: CrewPortraitPr
           strokeLinecap="round"
           fill="none"
         />
-        <Cheeks />
+        <g clipPath={`url(#${faceClip})`}>
+          <Cheeks />
+        </g>
         <Nose color={deep} />
         <path d="M52 81.2q8 10.4 16 0-8 1.8-16 0z" fill="#c25b4a" />
         <path d="M53.6 82q6.4 6.6 12.8 0-6.4 1.3-12.8 0z" fill={MOUTH} />
