@@ -183,9 +183,10 @@ function Shine({ d, width = 1.2, opacity = 0.5 }: { d: string; width?: number; o
 const MOUTH = "#7a3329";
 
 /**
- * Betty "Sparky" Doyle, electrician: a high auburn ponytail tied with a crimson ribbon and soft
- * swept bangs, a navy denim work shirt with an open collar, gold topstitching, a screwdriver in
- * the pocket and a brass lightning-bolt collar pin, and a warm Edison bulb glowing in her hand.
+ * Betty "Sparky" Doyle, electrician, in a three-quarter pose looking back at the viewer: a high
+ * auburn ponytail tied at the back of the crown with a crimson ribbon, soft swept bangs, a navy
+ * denim work shirt with an open collar, gold topstitching, a screwdriver in the pocket and a brass
+ * lightning-bolt collar pin, and a warm Edison bulb glowing in her hand.
  */
 export function BettyDoylePortrait({ showBanner = true, ...svg }: CrewPortraitProps) {
   const glow = svgId(useId());
@@ -208,37 +209,31 @@ export function BettyDoylePortrait({ showBanner = true, ...svg }: CrewPortraitPr
           <stop offset="1" stopColor={GLOW_DEEP} stopOpacity="0" />
         </radialGradient>
       </defs>
+      <path d="M24 140v-12c1.4-16 11-25.6 25-29h20c18 2 32 12.4 34 30v11z" fill={denim} />
       <path
-        d="M66 39c10-6 21-2.6 25 6.4 4 9 3.4 20.6 1.6 31.6-1 6.4-2.4 11.4-5.6 14.6-2.4 2.4-5.6 2.6-7.6 1 3 0.2 5-1.4 5.6-4.4 1-5 0.4-11-0.6-17-1.4-8.6-3.4-15.6-8.6-20.6-3-2.8-6.4-4.6-9.8-5.6z"
-        fill={hair}
+        d="M103 140v-11c-2-14-10-22.6-20-26.6 8 6 12 14.6 12 26.6v11z"
+        fill={denimDark}
+        opacity="0.45"
       />
-      <path
-        d="M82 44c4.4 5 6.4 13 6 22.6-0.2 6-1 12-2.2 17M77 42.6c4 5 5.6 11.6 5.4 19"
-        stroke={hairShade}
-        strokeWidth="1"
-        strokeLinecap="round"
-        fill="none"
-        opacity="0.7"
-      />
-      <Body fill={denim} shade={denimDark} />
+      <Shine d="M29 121c2-7 7-13 14-16" width={1.6} opacity={0.3} />
       <path d={NECK} fill={shade} />
-      <path d="M51 97h18l-9 14z" fill={shade} />
-      <path d="M60 111v14" stroke={denimDark} strokeWidth="1.2" />
+      <path d="M49 97h17l-10 14z" fill={shade} />
+      <path d="M56 111v14" stroke={denimDark} strokeWidth="1.2" />
       <path
-        d="M62.2 112v13"
+        d="M58.2 112v13"
         stroke={GOLD}
         strokeWidth="0.5"
         strokeDasharray="1.2 1"
         opacity="0.8"
       />
       {[115, 121].map((y) => (
-        <circle key={y} cx="61" cy={y} r="1.1" fill={CREAM_LIGHT} />
+        <circle key={y} cx="57" cy={y} r="1.1" fill={CREAM_LIGHT} />
       ))}
-      {["M50 95.6l10 15.4-12.6-1.6-5.2-10.6z", "M70 95.6l-10 15.4 12.6-1.6 5.2-10.6z"].map((d) => (
+      {["M49 95.6l7 15.4-10.4-1.6-4-10z", "M68 95.6l-12 15.4 14.6-1.6 6-11z"].map((d) => (
         <path key={d} d={d} fill={denimLight} stroke={denimDark} strokeWidth="0.8" />
       ))}
       <path
-        d="M44 100l3.8 7.6 9 1M76 100l-3.8 7.6-9 1"
+        d="M44.2 99.6l3 7.4 7.4 1M73.8 99.4l-4.2 7.8-10.4 1"
         stroke={GOLD}
         strokeWidth="0.5"
         strokeDasharray="1.2 1"
@@ -260,6 +255,19 @@ export function BettyDoylePortrait({ showBanner = true, ...svg }: CrewPortraitPr
       <circle cx="70.4" cy="102.6" r="3" fill={BRASS} />
       <circle cx="70.4" cy="102.6" r="3" fill="none" stroke={GOLD_DARK} strokeWidth="0.6" />
       <path d="M71 100.4l-1.8 2.6h1.4l-0.8 2.2 2.4-3h-1.5l1-1.8z" fill={CREAM_LIGHT} />
+      <path
+        d="M68 40c9-4 18-1 21 7 3 8 1.6 16-0.4 24-2 8-1.6 15 1.4 21 1.4 2.8 0.6 5.6-2 6.6-3.6 1.4-7-1-8.4-5-2.4-6.6-1.4-14 0-21 1.4-7 1-13-2.4-17.6-2.2-3-5.4-5-9.2-5.6z"
+        fill={hair}
+      />
+      <path
+        d="M83 46c3 6 3.4 13 1.6 20.6-1.6 7-1.8 14 0 20M78 45c2.4 4.6 2.8 10 1.6 15.4"
+        stroke={hairShade}
+        strokeWidth="1"
+        strokeLinecap="round"
+        fill="none"
+        opacity="0.7"
+      />
+      <Shine d="M86.6 52c1 4 1 8 0.2 12" width={1} opacity={0.35} />
       <circle cx="29" cy="99" r="17" fill={`url(#${glow})`} />
       <path
         d="M29 92.4a6 6 0 0 0-3.4 10.8c0.8 0.6 1.2 1.4 1.2 2.4h4.4c0-1 0.4-1.8 1.2-2.4A6 6 0 0 0 29 92.4z"
@@ -284,8 +292,9 @@ export function BettyDoylePortrait({ showBanner = true, ...svg }: CrewPortraitPr
       <path d="M25 116h8v4.4h-8z" fill={skin} />
       <rect x="23.4" y="119.4" width="11.2" height="5" rx="1.4" fill={denimLight} />
       <path d="M23.8 121.8h10.4" stroke={denimDark} strokeWidth="0.7" />
-      <Head skin={skin} shade={shade} />
-      <circle cx="41" cy="78.4" r="1.8" fill={CREAM_LIGHT} />
+      <ellipse cx="79" cy="72" rx="3.2" ry="5" fill={shade} />
+      <ellipse cx="60" cy="70" rx="19" ry="22" fill={skin} />
+      <path d={FACE_SHADE} fill={shade} opacity="0.5" />
       <circle cx="79" cy="78.4" r="1.8" fill={CREAM_LIGHT} />
       <path
         d="M40 64c-2.4-15 5-27 20-27.6 14-0.4 22 9.6 21 24-3-5.4-8.6-9-15-9.4-6-0.4-11 1.6-14 4.4-1.6-2.8-4.6-3.4-7-1.6-2.6 2-4.2 5.6-5 10.2z"
@@ -312,7 +321,7 @@ export function BettyDoylePortrait({ showBanner = true, ...svg }: CrewPortraitPr
       />
       <path d="M50 38.4q-1.6 4.6-1.4 10.6" stroke={hairShade} strokeWidth="1.1" fill="none" />
       <Shine d="M54 41.4a14 14 0 0 1 14-1.6M44 50a10 10 0 0 1 3.6-5.6M56 48.4a12 12 0 0 1 12-1.6" />
-      <g transform="translate(71 38.4) rotate(18)">
+      <g transform="translate(77.6 41.4) rotate(38)">
         <path d="M0 0l2.6 10.4 2.6-1.4zM0 0l-1.4 10.8 2.6 0.4z" fill={ribbonDark} />
         <path d="M0 0l-8-5.2c-1.4-0.6-2.4 0.2-2.4 1.6v7.2c0 1.4 1 2.2 2.4 1.6z" fill={ribbon} />
         <path d="M0 0l8-5.2c1.4-0.6 2.4 0.2 2.4 1.6v7.2c0 1.4-1 2.2-2.4 1.6z" fill={ribbon} />
@@ -320,37 +329,39 @@ export function BettyDoylePortrait({ showBanner = true, ...svg }: CrewPortraitPr
         <rect x="-2.2" y="-2.4" width="4.4" height="4.8" rx="1.4" fill={ribbonDark} />
         <Shine d="M-8.4 -3.2v3.6M5.4 -3l2.4-1.4" width={0.9} opacity={0.55} />
       </g>
-      <path
-        d="M46 63.4q4-3 9-1M65 62.4q5-2 9 1"
-        stroke={hairShade}
-        strokeWidth="1.3"
-        strokeLinecap="round"
-        fill="none"
-      />
-      <ellipse cx="51" cy="69.8" rx="2" ry="2.5" fill={BROWN} />
-      <ellipse cx="69" cy="69.8" rx="2" ry="2.5" fill={BROWN} />
-      <circle cx="51.7" cy="69" r="0.7" fill="white" />
-      <circle cx="69.7" cy="69" r="0.7" fill="white" />
-      <path
-        d="M47.6 68.4q3.4-2.8 6.8-0.4M72.4 68.4q-3.4-2.8-6.8-0.4M47.6 68.4l-1.6-1.2M72.4 68.4l1.6-1.2"
-        stroke={BROWN}
-        strokeWidth="1.2"
-        strokeLinecap="round"
-        fill="none"
-      />
-      <Cheeks />
-      <Nose color={deep} />
-      <path d="M52 81.2q8 10.4 16 0-8 1.8-16 0z" fill="#c25b4a" />
-      <path d="M53.6 82q6.4 6.6 12.8 0-6.4 1.3-12.8 0z" fill={MOUTH} />
-      <path d="M54.4 82.2q5.6 1 11.2 0l-0.8 1.7q-4.8 0.8-9.6 0z" fill="white" />
-      <path
-        d="M50.6 80.6q0.9 0.5 1.4 1M69.4 80.6q-0.9 0.5-1.4 1"
-        stroke={deep}
-        strokeWidth="0.9"
-        strokeLinecap="round"
-      />
-      <circle cx="70.4" cy="78.6" r="0.6" fill={BROWN} />
-      <Shine d="M47 59q-3 6-2.4 13" width={1.4} opacity={0.35} />
+      <g transform="translate(-2 0)">
+        <path
+          d="M46 63.4q4-3 9-1M65 62.4q5-2 9 1"
+          stroke={hairShade}
+          strokeWidth="1.3"
+          strokeLinecap="round"
+          fill="none"
+        />
+        <ellipse cx="51" cy="69.8" rx="2" ry="2.5" fill={BROWN} />
+        <ellipse cx="69" cy="69.8" rx="2" ry="2.5" fill={BROWN} />
+        <circle cx="51.7" cy="69" r="0.7" fill="white" />
+        <circle cx="69.7" cy="69" r="0.7" fill="white" />
+        <path
+          d="M47.6 68.4q3.4-2.8 6.8-0.4M72.4 68.4q-3.4-2.8-6.8-0.4M47.6 68.4l-1.6-1.2M72.4 68.4l1.6-1.2"
+          stroke={BROWN}
+          strokeWidth="1.2"
+          strokeLinecap="round"
+          fill="none"
+        />
+        <Cheeks />
+        <Nose color={deep} />
+        <path d="M52 81.2q8 10.4 16 0-8 1.8-16 0z" fill="#c25b4a" />
+        <path d="M53.6 82q6.4 6.6 12.8 0-6.4 1.3-12.8 0z" fill={MOUTH} />
+        <path d="M54.4 82.2q5.6 1 11.2 0l-0.8 1.7q-4.8 0.8-9.6 0z" fill="white" />
+        <path
+          d="M50.6 80.6q0.9 0.5 1.4 1M69.4 80.6q-0.9 0.5-1.4 1"
+          stroke={deep}
+          strokeWidth="0.9"
+          strokeLinecap="round"
+        />
+        <circle cx="70.4" cy="78.6" r="0.6" fill={BROWN} />
+        <Shine d="M47 59q-3 6-2.4 13" width={1.4} opacity={0.35} />
+      </g>
     </PortraitFrame>
   );
 }
