@@ -41,13 +41,10 @@ export { DottyCarmichaelPortrait } from "./DottyCarmichaelPortrait";
 
 export * from "./riverton";
 export { RiversideCafe } from "./RiversideCafe";
-export {
-  RIVERTON_MINIS,
-  RivertonDepot,
-  RivertonFishMarket,
-  RivertonInn,
-  RivertonSteamboatLanding,
-} from "./riverton-minis";
+export { RivertonSteamboatLanding } from "./RivertonSteamboatLanding";
+export { RivertonFishMarket } from "./RivertonFishMarket";
+export { RivertonInn } from "./RivertonInn";
+export { RivertonDepot } from "./RivertonDepot";
 export { RivertonMap, type RivertonMapProps } from "./RivertonMap";
 export { RivertonWelcomeSign } from "./RivertonWelcomeSign";
 export { CaptainEarlDobbsPortrait } from "./CaptainEarlDobbsPortrait";
