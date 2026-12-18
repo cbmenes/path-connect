@@ -35,3 +35,16 @@ export { LakesideBoathouse } from "./LakesideBoathouse";
 export { BluebirdLakeMap, type BluebirdLakeMapProps } from "./BluebirdLakeMap";
 export { BluebirdLakeWelcomeSign } from "./BluebirdLakeWelcomeSign";
 export { DottyCarmichaelPortrait } from "./DottyCarmichaelPortrait";
+
+export * from "./riverton";
+export { RiversideCafe } from "./RiversideCafe";
+export {
+  RIVERTON_MINIS,
+  RivertonDepot,
+  RivertonFishMarket,
+  RivertonInn,
+  RivertonSteamboatLanding,
+} from "./riverton-minis";
+export { RivertonMap, type RivertonMapProps } from "./RivertonMap";
+export { RivertonWelcomeSign } from "./RivertonWelcomeSign";
+export { CaptainEarlDobbsPortrait } from "./CaptainEarlDobbsPortrait";
