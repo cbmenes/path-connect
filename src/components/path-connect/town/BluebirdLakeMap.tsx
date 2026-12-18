@@ -188,7 +188,7 @@ const SLOTS: {
   groundY: number;
   truck: [x: number, y: number, flip: boolean];
 }[] = [
-  { art: LakesideDancePavilion, cx: 96, width: 176, groundY: 726, truck: [168, 752, true] },
+  { art: LakesideDancePavilion, cx: 82, width: 162, groundY: 716, truck: [168, 752, true] },
   { art: BluebirdLakeBandstand, cx: 98, width: 138, groundY: 594, truck: [182, 614, true] },
   { art: LakesideSwimmingPool, cx: 98, width: 152, groundY: 456, truck: [184, 476, true] },
   { art: BluebirdLakeLibrary, cx: 96, width: 148, groundY: 318, truck: [184, 340, true] },
