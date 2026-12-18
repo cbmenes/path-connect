@@ -25,3 +25,16 @@ export {
   WaltPruittPortrait,
   type CedarHollowMapProps,
 } from "./cedar-hollow-map";
+
+export * from "./bluebird-lake";
+export { LakesideDancePavilion } from "./LakesideDancePavilion";
+export {
+  BLUEBIRD_LAKE_MINIS,
+  BluebirdLakeBandstand,
+  BluebirdLakeLibrary,
+  LakesideBoathouse,
+  LakesideSwimmingPool,
+} from "./bluebird-lake-minis";
+export { BluebirdLakeMap, type BluebirdLakeMapProps } from "./BluebirdLakeMap";
+export { BluebirdLakeWelcomeSign } from "./BluebirdLakeWelcomeSign";
+export { DottyCarmichaelPortrait } from "./DottyCarmichaelPortrait";
