@@ -24,8 +24,6 @@ const IRIS = "#6b4426";
 const LASH = "#2e1d16";
 const LIPSTICK = "#c43a36";
 const LIPSTICK_DARK = "#9c2a28";
-const LENS = "#3f6577";
-const FRAME = "#3b2a26";
 const PEARL = "#f7f1e6";
 
 const r = (n: number) => +n.toFixed(2);
@@ -86,8 +84,8 @@ function Eye({ cx, side }: { cx: number; side: -1 | 1 }) {
 /**
  * Dotty Carmichael: runs the boat rental and snack shack on the beach, a bright, confident woman
  * in her early forties. Glossy auburn 1950s waves under a lake-blue silk headscarf knotted at the
- * side, cat-eye sunglasses perched on top, winged liner, classic red lipstick, pearl studs and a
- * crisp white open-collar summer blouse with red piping and a small bluebird brooch.
+ * side, winged liner, classic red lipstick, pearl studs and a crisp white open-collar summer
+ * blouse with red piping and a small bluebird brooch.
  */
 export function DottyCarmichaelPortrait({
   showBanner = true,
@@ -315,30 +313,6 @@ export function DottyCarmichaelPortrait({
           strokeLinejoin="round"
         />
         <circle cx="86.6" cy="66" r="0.8" fill="white" />
-
-        <g transform="translate(0 3.4)">
-          <path
-            d="M47 37.6c0.6-1.6 2-2.4 3.6-2.4h5.6c1.2 0 1.8 0.8 1.6 2-0.4 2.6-2.4 4.2-5 4.2-2.8 0-5.2-1.4-5.8-3.8zM73 37.6c-0.6-1.6-2-2.4-3.6-2.4h-5.6c-1.2 0-1.8 0.8-1.6 2 0.4 2.6 2.4 4.2 5 4.2 2.8 0 5.2-1.4 5.8-3.8z"
-            fill={LENS}
-            opacity="0.9"
-          />
-          <path
-            d="M44.6 34.6l2.6 1.4c0.6-0.6 1.6-0.8 3.4-0.8h5.6c1.2 0 1.8 0.8 1.6 2-0.4 2.6-2.4 4.2-5 4.2-2.8 0-5.2-1.4-5.8-3.8M75.4 34.6l-2.6 1.4c-0.6-0.6-1.6-0.8-3.4-0.8h-5.6c-1.2 0-1.8 0.8-1.6 2 0.4 2.6 2.4 4.2 5 4.2 2.8 0 5.2-1.4 5.8-3.8M58.2 36.4q1.8-1 3.6 0"
-            stroke={FRAME}
-            strokeWidth="1.3"
-            strokeLinejoin="round"
-            strokeLinecap="round"
-            fill="none"
-          />
-          <path
-            d="M49 36.6l3.4 3M65 36.6l2.4 2.2"
-            stroke="white"
-            strokeWidth="0.6"
-            opacity="0.55"
-          />
-          <circle cx="45.4" cy="35.2" r="0.6" fill={GOLD} />
-          <circle cx="74.6" cy="35.2" r="0.6" fill={GOLD} />
-        </g>
 
         <Eye cx={52.6} side={-1} />
         <Eye cx={67.4} side={1} />
