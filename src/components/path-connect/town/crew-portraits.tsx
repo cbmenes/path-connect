@@ -184,8 +184,8 @@ const MOUTH = "#7a3329";
 
 /**
  * Betty "Sparky" Doyle, electrician: a side-parted auburn bob with flipped ends and a brass
- * hairpin, an olive-khaki work shirt under a canvas electrician's vest with a screwdriver in the
- * pocket and a brass lightning-bolt patch, and a warm Edison bulb glowing in her hand.
+ * hairpin, a deep chambray-blue work shirt under a canvas electrician's vest with a screwdriver
+ * in the pocket and a brass lightning-bolt patch, and a warm Edison bulb glowing in her hand.
  */
 export function BettyDoylePortrait({ showBanner = true, ...svg }: CrewPortraitProps) {
   const glow = svgId(useId());
@@ -194,9 +194,9 @@ export function BettyDoylePortrait({ showBanner = true, ...svg }: CrewPortraitPr
   const deep = "#c98f6c";
   const hair = "#a4603a";
   const hairShade = "#7f4728";
-  const olive = "#7d7a4e";
-  const oliveDark = "#5f5c39";
-  const oliveLight = "#a5a173";
+  const chambray = "#4f6e8f";
+  const chambrayDark = "#37506d";
+  const chambrayLight = "#7894b2";
   const canvas = "#d2b88e";
   const canvasDark = WOOD;
   return (
@@ -212,12 +212,12 @@ export function BettyDoylePortrait({ showBanner = true, ...svg }: CrewPortraitPr
         d="M37 78c-5-22 4-41 23-41s28 19 23 41c2 5 1 9-2 12H39c-3-3-4-7-2-12z"
         fill={hairShade}
       />
-      <Body fill={olive} shade={oliveDark} />
+      <Body fill={chambray} shade={chambrayDark} />
       <path d={NECK} fill={shade} />
       <path d="M51 97h18l-9 14z" fill={shade} />
-      <path d="M60 111v14" stroke={oliveDark} strokeWidth="1" />
+      <path d="M60 111v14" stroke={chambrayDark} strokeWidth="1" />
       {[115, 121].map((y) => (
-        <circle key={y} cx="61.4" cy={y} r="1" fill={oliveLight} />
+        <circle key={y} cx="61.4" cy={y} r="1" fill={chambrayLight} />
       ))}
       {[
         "M18 140v-12c2-15 13-25 27-28.6l8.6 12.6 1 28z",
@@ -238,7 +238,7 @@ export function BettyDoylePortrait({ showBanner = true, ...svg }: CrewPortraitPr
         opacity="0.7"
       />
       {["M50 95.6l10 15.4-12.6-1.6-5.2-10.6z", "M70 95.6l-10 15.4 12.6-1.6 5.2-10.6z"].map((d) => (
-        <path key={d} d={d} fill={oliveLight} stroke={oliveDark} strokeWidth="0.8" />
+        <path key={d} d={d} fill={chambrayLight} stroke={chambrayDark} strokeWidth="0.8" />
       ))}
       <path d="M38.6 108.4v-9.6l1.6-1.6 1.6 1.6v9.6z" fill={BRICK} />
       <path d="M40.2 97.2v-4" stroke={GRAY} strokeWidth="0.9" strokeLinecap="round" />
