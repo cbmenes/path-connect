@@ -478,8 +478,8 @@ export function GusMalonePortrait({ showBanner = true, ...svg }: CrewPortraitPro
 
 /**
  * Wally "Mic" Peterson, sound man: a side-parted, slicked-back pompadour with short tapered
- * sides, a square jaw with a hint of five-o'clock shadow, a cool half-smirk, a charcoal knit polo with a cream contrast collar and placket,
- * and a chrome Shure-style broadcast mic on a stand beside him.
+ * sides, a clean-shaven square jaw, an easy confident grin, a charcoal knit polo with a cream
+ * contrast collar and placket, and a chrome Shure-style broadcast mic on a stand beside him.
  */
 export function WallyPetersonPortrait({ showBanner = true, ...svg }: CrewPortraitProps) {
   const skin = "#f0c4a0";
@@ -541,18 +541,6 @@ export function WallyPetersonPortrait({ showBanner = true, ...svg }: CrewPortrai
       />
       <path d={FACE_SHADE} fill={shade} opacity="0.5" />
       <path
-        d="M43.8 79.6c1 5 3.6 8.6 7 10.6 2.6 1.4 5.6 2 9.2 2s6.6-0.6 9.2-2c3.4-2 6-5.6 7-10.6-2 3.4-5 5.4-8 6.4-2.6 0.8-5.4 1.2-8.2 1.2s-5.6-0.4-8.2-1.2c-3-1-6-3-8-6.4z"
-        fill={BROWN_SOFT}
-        opacity="0.12"
-      />
-      <path
-        d="M44.2 84.4q4 5.6 9.8 7.4M75.8 84.4q-4 5.6-9.8 7.4"
-        stroke={shade}
-        strokeWidth="1.1"
-        strokeLinecap="round"
-        fill="none"
-      />
-      <path
         d="M41.4 64c-1.6-9 0.4-16 5-20 4-3.6 9-5 14-5s10.4 1.4 14 5c4.6 4 6.4 11 4.8 20-1.4-5-4-8.6-8-10.6-4-2-8.6-2.6-13-2.2-5 0.4-9.6 2-12.6 6.4-1.6 2.2-3 4-4.2 6.4z"
         fill={hair}
       />
@@ -587,20 +575,14 @@ export function WallyPetersonPortrait({ showBanner = true, ...svg }: CrewPortrai
         fill="none"
       />
       <Nose color={deep} />
+      <path d="M52.6 81.6q8 5.8 15.6-1.6-7.6 2.8-15.6 1.6z" fill={MOUTH} />
+      <path d="M54 82.2q6.6 1.3 12.8-1.1l-0.9 1.5q-5.6 1.6-11 0.6z" fill="white" />
       <path
-        d="M53.4 82.4q6 2 11.8-0.4 2-1 3.4-2.6"
-        stroke="#7a4a34"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-        fill="none"
-      />
-      <path
-        d="M57 85.2q3 1 6 0M69.8 79q1.2 0.8 1 2.2"
+        d="M68.2 79.4q1.6 0.2 2 1.6M51.6 81q-0.6 0.4-0.8 1"
         stroke={deep}
         strokeWidth="0.9"
         strokeLinecap="round"
         fill="none"
-        opacity="0.7"
       />
       <path d="M60 89.4v1.6" stroke={deep} strokeWidth="0.8" strokeLinecap="round" />
     </PortraitFrame>
