@@ -9,10 +9,20 @@ import {
   MILLSTONE_DARK,
   MILLSTONE_LIGHT,
 } from "./cedar-hollow";
+import { GlowSpot, Pendant } from "./parts";
 import {
+  BRICK,
+  BRICK_DARK,
   BROWN,
+  CHROME,
+  CREAM_LIGHT,
+  CREAM_SHADE,
+  GLOW_DEEP,
+  GLOW_SOFT,
   GOLD,
   GOLD_DARK,
+  GRAY,
+  GRAY_LIGHT,
   mix,
   SAGE,
   SAGE_DARK,
@@ -528,4 +538,285 @@ export function WaterWheel({
       <circle r={r * 0.08} fill={BROWN} />
     </g>
   );
+}
+
+const OLD_GLORY_BLUE = "#3f5f86";
+const BARE_WOOD = "#b49a74";
+const BARE_WOOD_DARK = "#8f7556";
+const RUST = "#9a6a48";
+
+/** A 1950s flag: red and cream stripes with a blue canton, flying from (`x`, `y`). */
+export function Flag({ x, y, w = 26 }: { x: number; y: number; w?: number }) {
+  const h = r2(w * 0.58);
+  const wave = (top: number, depth: number) =>
+    `M${x} ${r2(top)}c${r2(w * 0.3)} -2 ${r2(w * 0.6)} 2 ${w} 0v${r2(depth)}c-${r2(w * 0.4)} 2-${r2(w * 0.7)}-2-${w} 0z`;
+  return (
+    <g>
+      <path d={wave(y, h)} fill={CREAM_LIGHT} />
+      {Array.from({ length: 4 }, (_, i) => (
+        <path key={i} d={wave(y + (i * 2 * h) / 7, h / 7)} fill={BRICK} />
+      ))}
+      <path d={wave(y + h - 0.8, 1.2)} fill={BRICK_DARK} opacity="0.4" />
+      <rect x={x} y={y} width={r2(w * 0.42)} height={r2(h * 0.56)} fill={OLD_GLORY_BLUE} />
+      {[0, 1, 2].map((r) =>
+        [0, 1, 2].map((c) => (
+          <circle
+            key={`${r}-${c}`}
+            cx={r2(x + 1.8 + c * w * 0.13)}
+            cy={r2(y + 1.8 + r * h * 0.17)}
+            r="0.6"
+            fill={CREAM_LIGHT}
+          />
+        )),
+      )}
+      <path
+        d={`M${r2(x + w * 0.5)} ${y + 1}c2 4 2 ${r2(h * 0.6)} 0 ${r2(h * 0.86)}`}
+        stroke="white"
+        strokeWidth="1"
+        fill="none"
+        opacity="0.25"
+      />
+    </g>
+  );
+}
+
+/**
+ * A flagpole standing at (`x`, `base`) and topping out at `top`. Worn: a tarnished, leaning-ready
+ * bare pole with its halyard snapped and dangling, and a cracked base block.
+ */
+export function Flagpole({
+  x,
+  top,
+  base = 236,
+  worn,
+}: {
+  x: number;
+  top: number;
+  base?: number;
+  worn?: boolean;
+}) {
+  const metal = worn ? GRAY : CHROME;
+  return (
+    <g>
+      <ellipse cx={x} cy={base + 0.6} rx="8" ry="1.8" fill={SHADOW} />
+      <rect
+        x={x - 6}
+        y={base - 7}
+        width="12"
+        height="7"
+        rx="1"
+        fill={worn ? GRAY_LIGHT : CREAM_SHADE}
+      />
+      <rect
+        x={x - 4}
+        y={base - 9}
+        width="8"
+        height="2.4"
+        rx="0.8"
+        fill={worn ? GRAY : CREAM_LIGHT}
+      />
+      <rect x={x - 1.1} y={top} width="2.2" height={base - top - 9} fill={metal} />
+      <path
+        d={`M${x - 0.4} ${top + 2}V${base - 10}`}
+        stroke="white"
+        strokeWidth="0.6"
+        opacity={worn ? 0.15 : 0.7}
+      />
+      <circle cx={x} cy={top - 1.6} r="2.2" fill={worn ? "#8f8a6e" : GOLD} />
+      {!worn && <circle cx={x - 0.7} cy={top - 2.3} r="0.7" fill="white" opacity="0.7" />}
+      <rect x={x + 1} y={base - 26} width="2.4" height="1.4" rx="0.5" fill={metal} />
+      {worn ? (
+        <>
+          <path
+            d={`M${x + 1.4} ${top + 2}c3 18 5 30 3 44 -1 6 2 10 5 14`}
+            stroke={GRAY_LIGHT}
+            strokeWidth="0.6"
+            fill="none"
+          />
+          <path
+            d={`M${x - 3} ${base - 7}l2 3-1 4M${x + 4} ${base - 6}l-2 3`}
+            stroke={GRAY}
+            strokeWidth="0.8"
+            fill="none"
+          />
+          <rect
+            x={x - 1.1}
+            y={r2(top + (base - top) * 0.3)}
+            width="2.2"
+            height="6"
+            fill={RUST}
+            opacity="0.5"
+          />
+        </>
+      ) : (
+        <path
+          d={`M${x + 1.4} ${top + 2}V${base - 26}`}
+          stroke={CREAM_LIGHT}
+          strokeWidth="0.5"
+          fill="none"
+        />
+      )}
+    </g>
+  );
+}
+
+/** Warm light filling a window from inside; translucent so the room details still read. */
+export function WindowGlow({
+  x,
+  y,
+  w,
+  h,
+  glow,
+  pendants = 1,
+}: {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  glow: string;
+  pendants?: number;
+}) {
+  return (
+    <g>
+      <GlowSpot cx={x + w / 2} cy={y + h / 2} r={Math.max(w, h) * 0.75} glow={glow} />
+      <rect x={x} y={y} width={w} height={h} fill={GLOW_SOFT} opacity="0.42" />
+      <rect x={x} y={y + h * 0.6} width={w} height={h * 0.4} fill={GLOW_DEEP} opacity="0.22" />
+      {Array.from({ length: pendants }, (_, i) => (
+        <Pendant key={i} x={r2(x + ((i + 1) * w) / (pendants + 1))} y={y} len={3} lit />
+      ))}
+    </g>
+  );
+}
+
+/** A slatted cedar park bench standing on (`x`, `y`). */
+export function Bench({ x, y }: { x: number; y: number }) {
+  return (
+    <g>
+      <ellipse cx={x} cy={y + 0.6} rx="14" ry="2" fill={SHADOW} />
+      <rect x={x - 12} y={y - 13} width="24" height="2.6" rx="1" fill={CEDAR} />
+      <rect x={x - 12} y={y - 10} width="24" height="2.4" rx="1" fill={CEDAR_LIGHT} />
+      <rect x={x - 13} y={y - 6.4} width="26" height="2.6" rx="1" fill={CEDAR_LIGHT} />
+      <path
+        d={`M${x - 10} ${y - 3.8}v3.8M${x + 10} ${y - 3.8}v3.8M${x - 10} ${y - 10.4}v4M${x + 10} ${y - 10.4}v4`}
+        stroke={BROWN}
+        strokeWidth="1.4"
+      />
+      <path d={`M${x - 11} ${y - 5.8}h22`} stroke="white" strokeWidth="0.6" opacity="0.4" />
+    </g>
+  );
+}
+
+/** Flaked-off paint: patches of bare gray-brown wood, each `[x, y, size]`, with lifted edges. */
+export function ChippedPaint({ spots }: { spots: [number, number, number][] }) {
+  return (
+    <g>
+      {spots.map(([x, y, s]) => (
+        <g key={`${x}-${y}`} transform={`translate(${x} ${y}) scale(${s})`}>
+          <path d="M0 0c2-2 5-1 7 0 1 2 0 3 2 4-2 2-5 1-7 2-2-1-3-3-2-6z" fill={BARE_WOOD} />
+          <path d="M1 1.4h6M2 3.6h5" stroke={BARE_WOOD_DARK} strokeWidth="0.5" opacity="0.7" />
+          <path d="M0 0c2-2 5-1 7 0" stroke="white" strokeWidth="0.5" fill="none" opacity="0.6" />
+        </g>
+      ))}
+    </g>
+  );
+}
+
+/**
+ * A rain gutter along an eave from `x` across `w` at `y`, drawn bowed down by `sag` in the middle,
+ * one bracket gone and the downspout at `spout` hanging off the wall.
+ */
+export function SaggingGutter({
+  x,
+  y,
+  w,
+  sag,
+  spout,
+  color = GRAY,
+}: {
+  x: number;
+  y: number;
+  w: number;
+  sag: number;
+  spout?: number;
+  color?: string;
+}) {
+  return (
+    <g>
+      <path
+        d={`M${x} ${y}Q${r2(x + w * 0.55)} ${r2(y + sag * 2)} ${x + w} ${r2(y + sag * 0.4)}`}
+        stroke={color}
+        strokeWidth="2.6"
+        strokeLinecap="round"
+        fill="none"
+      />
+      <path
+        d={`M${x} ${y - 1}Q${r2(x + w * 0.55)} ${r2(y + sag * 2 - 1)} ${x + w} ${r2(y + sag * 0.4 - 1)}`}
+        stroke={GRAY_LIGHT}
+        strokeWidth="0.6"
+        fill="none"
+        opacity="0.6"
+      />
+      <path
+        d={`M${r2(x + w * 0.2)} ${y - 3}v${r2(sag * 0.6 + 3)}M${r2(x + w * 0.85)} ${y - 3}v${r2(sag * 0.6 + 3)}`}
+        stroke={RUST}
+        strokeWidth="0.8"
+        opacity="0.7"
+      />
+      {spout !== undefined && (
+        <g transform={`rotate(14 ${spout} ${r2(y + sag * 0.4)})`}>
+          <rect x={spout - 1.6} y={r2(y + sag * 0.4)} width="3.2" height="30" fill={color} />
+          <path d={`M${spout - 1.6} ${r2(y + sag * 0.4 + 30)}l-3 4h6.4z`} fill={color} />
+          <rect
+            x={spout - 1.6}
+            y={r2(y + sag * 0.4 + 12)}
+            width="3.2"
+            height="5"
+            fill={RUST}
+            opacity="0.5"
+          />
+        </g>
+      )}
+    </g>
+  );
+}
+
+/**
+ * Cedar-shingle courses over a tapered face (a gable triangle or a hip-roof trapezoid): `top` and
+ * `bottom` are the face's left and right edges at `y` and `y + h`. Ticks stay inside the edges.
+ */
+export function TaperedShingles({
+  y,
+  h,
+  top,
+  bottom,
+  color = CEDAR_DARK,
+  course = 6,
+  opacity = 0.5,
+}: {
+  y: number;
+  h: number;
+  top: [number, number];
+  bottom: [number, number];
+  color?: string;
+  course?: number;
+  opacity?: number;
+}) {
+  const at = (cy: number): [number, number] => {
+    const t = (cy - y) / h;
+    return [top[0] + (bottom[0] - top[0]) * t, top[1] + (bottom[1] - top[1]) * t];
+  };
+  let d = "";
+  let row = 0;
+  for (let cy = y + course; cy <= y + h + 0.01; cy += course, row++) {
+    const [l, r] = at(cy);
+    const [ul, ur] = at(cy - course);
+    d += `M${r2(l)} ${r2(cy)}H${r2(r)}`;
+    const lo = Math.max(l, ul);
+    const hi = Math.min(r, ur);
+    for (let i = 0, bx = lo + (row % 2 ? 2.4 : 4.6); bx < hi - 1; i++) {
+      d += `M${r2(bx)} ${r2(cy - course)}v${course}`;
+      bx += 4.2 + ((i * 7 + row * 3) % 4) * 0.9;
+    }
+  }
+  return <path d={d} stroke={color} strokeWidth="0.8" opacity={opacity} fill="none" />;
 }

@@ -63,7 +63,7 @@ export const CORNER_DRUGSTORE_JOBS = jobsFrom(41, [
 
 export const ALS_BARBER_SHOP_JOBS = jobsFrom(49, [
   "Barber chair lights",
-  "Barber pole lamp",
+  "Porch light",
   "Shampoo basin",
   "Back-room sink",
   "Shop radio",

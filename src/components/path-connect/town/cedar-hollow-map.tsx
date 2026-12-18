@@ -23,13 +23,11 @@ import {
   ScrubTuft,
   WaterWheel,
 } from "./cedar-hollow-kit";
-import {
-  AlsBarberShop,
-  CedarHollowSchool,
-  MillbrookPostOffice,
-  StarlightDiner,
-} from "./cedar-hollow-minis";
+import { AlsBarberShop } from "./als-barber-shop";
+import { CedarHollowSchool } from "./cedar-hollow-school";
 import { CornerDrugstore } from "./corner-drugstore";
+import { MillbrookPostOffice } from "./millbrook-post-office";
+import { StarlightDiner } from "./starlight-diner";
 import { LampPost, Sedan, WorkTruck } from "./kit";
 import { buildingJobs } from "./maple-falls";
 import {
