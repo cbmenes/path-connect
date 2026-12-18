@@ -16,14 +16,12 @@ import { BROWN, CORAL, CREAM_LIGHT, GOLD, mix, SHADOW, svgId, WOOD } from "./pal
 const SKIN = "#f4cba8";
 const SKIN_SHADE = "#e3ad8a";
 const SKIN_DEEP = "#c48a66";
-const SKIN_GLOW = "#fde3cc";
 const HAIR = "#9b4a26";
 const HAIR_DARK = "#6e2f17";
 const HAIR_LIGHT = "#c9733f";
 const IRIS = "#6b4426";
 const LASH = "#2e1d16";
-const LIPSTICK = "#c43a36";
-const LIPSTICK_DARK = "#9c2a28";
+const LIPSTICK = "#c8524a";
 const PEARL = "#f7f1e6";
 
 const r = (n: number) => +n.toFixed(2);
@@ -62,13 +60,6 @@ function Eye({ cx, side }: { cx: number; side: -1 | 1 }) {
         stroke={LASH}
         strokeWidth="0.6"
         strokeLinecap="round"
-      />
-      <path
-        d={`M${inner + 0.6 * o} 64.6Q${cx} 62.4 ${outer - 0.2 * o} 64.4`}
-        stroke={SKIN_SHADE}
-        strokeWidth="0.6"
-        fill="none"
-        opacity="0.7"
       />
       <path
         d={`M${inner - 0.6 * o} 62.4Q${cx - 0.4 * o} 59.4 ${outer + 0.6 * o} 61.6`}
@@ -214,39 +205,8 @@ export function DottyCarmichaelPortrait({
           d="M43.6 64c0-13 7.2-20.4 16.4-20.4S76.4 51 76.4 64v5c0 12-7.6 20.6-16.4 20.6S43.6 81 43.6 69z"
           fill={SKIN}
         />
-        <path
-          d="M72.4 54c3.6 6 4.6 13 3.8 19.6-1.4 8-6.4 13.6-13 15.4 6.4-4.6 9.8-10.6 10-18.4 0.2-6-0.2-11.6-0.8-16.6z"
-          fill={SKIN_SHADE}
-          opacity="0.4"
-        />
-        <path
-          d="M45.6 74c1.6 3.4 3.6 5.4 5.6 6.4M74.4 74c-1.6 3.4-3.6 5.4-5.6 6.4"
-          stroke={SKIN_SHADE}
-          strokeWidth="1.4"
-          strokeLinecap="round"
-          fill="none"
-          opacity="0.55"
-        />
-        <ellipse
-          cx="49.4"
-          cy="71.6"
-          rx="3.4"
-          ry="1.6"
-          fill={SKIN_GLOW}
-          opacity="0.8"
-          transform="rotate(-18 49.4 71.6)"
-        />
-        <ellipse
-          cx="70.6"
-          cy="71.6"
-          rx="3.4"
-          ry="1.6"
-          fill={SKIN_GLOW}
-          opacity="0.8"
-          transform="rotate(18 70.6 71.6)"
-        />
-        <ellipse cx="49" cy="74.4" rx="4" ry="2.6" fill={CORAL} opacity="0.32" />
-        <ellipse cx="71" cy="74.4" rx="4" ry="2.6" fill={CORAL} opacity="0.32" />
+        <ellipse cx="49.6" cy="74" rx="3.6" ry="2.2" fill={CORAL} opacity="0.18" />
+        <ellipse cx="70.4" cy="74" rx="3.6" ry="2.2" fill={CORAL} opacity="0.18" />
 
         <path
           d="M40.6 70c-2-14 4-26 19.4-27 10.6-0.6 19 6 20 17-4-7-9-10.4-15.4-10.6-4.4 3.4-10.6 5.4-17.6 5.6-2.4 4-3.4 9.4-2.6 15-1.6 0-3-0.4-3.8 0z"
@@ -317,47 +277,19 @@ export function DottyCarmichaelPortrait({
           strokeLinecap="round"
           fill="none"
         />
-        <path
-          d="M59.6 68.4v4.4"
-          stroke={SKIN_GLOW}
-          strokeWidth="1"
-          strokeLinecap="round"
-          opacity="0.7"
-        />
 
         <path
-          d="M53.6 80.4c2-1.6 3.8-2.2 5.2-1.4 0.8 0.4 1.6 0.4 2.4 0 1.4-0.8 3.2-0.2 5.2 1.4-4.2 1-8.6 1-12.8 0z"
+          d="M55.6 80.2c1.4-1 2.8-1.4 3.8-0.8 0.4 0.2 0.8 0.2 1.2 0 1-0.6 2.4-0.2 3.8 0.8-2.9 0.6-5.9 0.6-8.8 0z"
           fill={LIPSTICK}
         />
         <path
-          d="M53.6 80.4c4.2 1 8.6 1 12.8 0-1.6 4.6-4 6.4-6.4 6.4s-4.8-1.8-6.4-6.4z"
+          d="M55.6 80.2c2.9 0.6 5.9 0.6 8.8 0-1.1 2.8-2.6 3.8-4.4 3.8s-3.3-1-4.4-3.8z"
           fill={LIPSTICK}
         />
         <path
-          d="M55.2 81.2c3.2 0.8 6.4 0.8 9.6 0-0.8 1.6-2.4 2.2-4.8 2.2s-4-0.6-4.8-2.2z"
+          d="M56.8 80.7c2.1 0.5 4.3 0.5 6.4 0-0.6 1-1.6 1.3-3.2 1.3s-2.6-0.3-3.2-1.3z"
           fill="white"
         />
-        <path
-          d="M57.4 85.2q2.6 0.8 5.2 0"
-          stroke={SKIN_GLOW}
-          strokeWidth="0.6"
-          strokeLinecap="round"
-          opacity="0.6"
-        />
-        <path
-          d="M53.6 80.4c4.2 1 8.6 1 12.8 0"
-          stroke={LIPSTICK_DARK}
-          strokeWidth="0.5"
-          fill="none"
-        />
-        <path
-          d="M52.4 79.6q0.6 1 1.4 1.2M67.6 79.6q-0.6 1-1.4 1.2"
-          stroke={SKIN_DEEP}
-          strokeWidth="0.6"
-          strokeLinecap="round"
-          fill="none"
-        />
-        <circle cx="66.4" cy="77" r="0.45" fill={HAIR_DARK} />
 
         <circle cx="43.8" cy="75.6" r="1.6" fill={PEARL} />
         <circle cx="76.2" cy="75.6" r="1.6" fill={PEARL} />
