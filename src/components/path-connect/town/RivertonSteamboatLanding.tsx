@@ -52,7 +52,7 @@ import {
   CargoCrate,
   CottonBale,
   MooringLine,
-  Paddlewheeler,
+  PaddlewheelerTop,
   PrairieTuft,
   RopeCoil,
   SANS,
@@ -81,6 +81,7 @@ const WORN = wornPaint(FRESH);
 const r2 = (n: number) => +n.toFixed(2);
 const HOLE = "#5b4535";
 const PLANK = "#a99c86";
+const MAP_PLANK = "#b9a98d";
 const MURK = "#7f8a78";
 const MURK_DARK = "#6d7866";
 const SCUM = "#8f9a62";
@@ -94,12 +95,44 @@ const OFFICE = { x: 40, w: 76 };
 const MASTER_WINDOW = { x: 46, y: 160, w: 22, h: 20 };
 const TICKET_WINDOW = { x: 98, y: 162, w: 14, h: 15 };
 const FASCIA_LIGHTS = [34, 62, 90, 118, 146, 174, 202, 230, 258, 286] as const;
+const REACH = "M246 226V92H304V226Z";
+/** The map draws the landing 128 wide, so one map unit is 2.5 of this frame's. */
+const MAP_K = 128 / 320;
+/** Standalone, the landing steps back to make room for the boat moored off its east end. */
+const SCENE = "translate(4 42) scale(0.78)";
 const SIGN_BULBS = Array.from({ length: 15 }, (_, i) => 34 + i * 6.3);
 
 /** The river in front of the landing: green-brown and rippled, or murky with scum. */
-function LandingWater({ murky }: { murky?: boolean }) {
+function LandingWater({ murky, reach }: { murky?: boolean; reach?: string }) {
   return (
     <g>
+      {reach && (
+        <g>
+          <path d={REACH} fill={`url(#${reach}${murky ? "-murk" : ""})`} />
+          <path
+            d="M246 222V100M304 222V100"
+            stroke={murky ? MURK_DARK : RIVER_DARK}
+            strokeWidth="1.4"
+            opacity="0.5"
+          />
+          {murky ? (
+            <path
+              d="M290 150c5-2 10-1 13 1-4 2-9 2-13-1zM250 184c4-1 8-1 10 1-3 1-7 1-10-1z"
+              fill={SCUM}
+              opacity="0.8"
+            />
+          ) : (
+            <Ripples
+              lines={[
+                [292, 140, 8],
+                [252, 176, 7],
+                [294, 200, 7],
+              ]}
+              color={RIVER_LIGHT}
+            />
+          )}
+        </g>
+      )}
       <path d="M0 222H320V252C276 272 210 280 160 280S44 272 0 252Z" fill={murky ? MURK : RIVER} />
       <path d="M0 222H320V227H0Z" fill={murky ? MURK_DARK : RIVER_DARK} opacity="0.6" />
       {murky ? (
@@ -657,28 +690,44 @@ function RiverFrame({
   );
 }
 
-/** The PRAIRIE BELLE tied up alongside: derelict with parted lines, or moored and lit. */
-function MooredBoat({ lit, glow }: { lit?: boolean; glow?: string }) {
-  if (!lit) {
-    return (
-      <g>
-        <Paddlewheeler x={210} y={256} s={0.78} wear={1} />
-        <MooringLine x1={150} y1={204} x2={136} y2={244} sag={2} width={1.2} frayed />
-        <MooringLine x1={296} y1={204} x2={284} y2={238} sag={2} width={1.2} frayed />
-        <path d="M146 220l4 22" stroke={PLANK} strokeWidth="3" transform="rotate(14 146 220)" />
-      </g>
-    );
-  }
+/**
+ * The PRAIRIE BELLE seen from above, bow north off the wharf's east end, tied up the way the
+ * Riverton map moors it: derelict and listing at frayed lines with the gangplank adrift, or
+ * moored square and strung with lights. Drawn in map units so the two always agree.
+ */
+function MooredBoat({ jobs, glow }: { jobs: number; glow: string }) {
+  const deckY = r2(212 * MAP_K);
+  const deckEnd = r2(306 * MAP_K);
+  const moored = jobs === 8;
+  const bx = deckEnd + 15;
+  const by = deckY - 8;
   return (
-    <g>
-      <Paddlewheeler x={210} y={256} s={0.78} lit glow={glow} />
-      <MooringLine x1={150} y1={204} x2={136} y2={244} sag={1.4} width={1.2} />
-      <MooringLine x1={296} y1={204} x2={284} y2={238} sag={1.4} width={1.2} />
-      <path d="M144 220l8 24" stroke={WOOD} strokeWidth="4" />
-      <path d="M140 213l8 24M148 211l8 24" stroke={STEAMBOAT} strokeWidth="0.7" />
-      {[0.25, 0.6, 0.95].map((k) => (
-        <circle key={k} cx={r2(140 + k * 8)} cy={r2(213 + k * 24)} r="0.9" fill={GLOW_SOFT} />
-      ))}
+    <g transform={`scale(${1 / MAP_K})`}>
+      <PaddlewheelerTop x={bx} y={by} s={0.7} wear={r2(1 - jobs / 8)} lit={moored} glow={glow} />
+      <path
+        d={`M${deckEnd - 1} ${deckY + 1}h${r2(bx - 8 - deckEnd + 1)}`}
+        stroke={moored ? WOOD : MAP_PLANK}
+        strokeWidth="3"
+        transform={moored ? undefined : `rotate(18 ${deckEnd} ${deckY})`}
+      />
+      <MooringLine
+        x1={deckEnd - 2}
+        y1={deckY - 1}
+        x2={bx - 8}
+        y2={by - 22}
+        sag={1}
+        width={1}
+        frayed={!moored}
+      />
+      <MooringLine
+        x1={deckEnd - 2}
+        y1={deckY + 2}
+        x2={bx - 8}
+        y2={by + 20}
+        sag={1}
+        width={1}
+        frayed={!moored}
+      />
     </g>
   );
 }
@@ -709,137 +758,148 @@ export function RivertonSteamboatLanding({
     style: { transition: "opacity 600ms ease" },
   });
   const Frame = water ? BuildingSvg : RiverFrame;
+  const reach = `${glow}-reach`;
   return (
     <Frame name="Riverton Steamboat Landing" ids={ids} svg={svg}>
-      {water && <LandingWater murky />}
-      <g {...layer(8)}>{water && <LandingWater />}</g>
-      <RadioMast worn />
-      <LandingWashroom p={WORN} worn />
-      <LandingOffice p={WORN} worn />
-      <LifeRing worn />
-      <LandingDeck worn />
-      <BoatWashTap worn />
-      <g {...until(8)}>
-        <FuelDock p={WORN} worn />
-        <LandingSign p={WORN} worn />
-      </g>
-
-      <g {...overlay(1)}>
-        <LandingDeck />
-        <LampPost x={16} y={212} lit scale={0.5} />
-        <LampPost x={304} y={212} lit scale={0.5} />
-        {FASCIA_LIGHTS.map((fx) => (
-          <g key={fx}>
-            <rect x={fx - 1.4} y="218.4" width="2.8" height="2" rx="0.6" fill={NAVY} />
-            <circle cx={fx} cy="219.4" r="0.8" fill={GLOW_SOFT} />
-          </g>
-        ))}
-      </g>
-      <g {...overlay(3)}>
-        <LandingWashroom p={FRESH} />
-      </g>
-      <g {...overlay(2)}>
-        <LandingOffice p={FRESH} />
-        <LifeRing />
-        <Sash
-          x={MASTER_WINDOW.x}
-          y={MASTER_WINDOW.y}
-          w={MASTER_WINDOW.w}
-          h={MASTER_WINDOW.h}
-          frame={NAVY}
-          state="clean"
-          muntins="cross"
-        >
-          <MasterDesk lit />
-          <rect
-            x={MASTER_WINDOW.x}
-            y={MASTER_WINDOW.y}
-            width={MASTER_WINDOW.w}
-            height={MASTER_WINDOW.h}
-            fill={GLOW_SOFT}
-            opacity="0.3"
-          />
-        </Sash>
-        <GlowSpot cx={57} cy={170} r={22} glow={glow} />
-        <rect
-          x={TICKET_WINDOW.x}
-          y={TICKET_WINDOW.y}
-          width={TICKET_WINDOW.w}
-          height={TICKET_WINDOW.h}
-          fill={GLOW_SOFT}
-          opacity="0.55"
-        />
-        <Pendant x={105} y={TICKET_WINDOW.y} len={2} lit />
-        <rect x="80" y="165" width="8" height="12" rx="0.6" fill={GLOW_SOFT} opacity="0.8" />
-        <Lantern x={74} y={164} lit glow={glow} s={0.42} />
-        <Lantern x={94} y={164} lit glow={glow} s={0.42} />
-      </g>
-      <g {...overlay(4)}>
-        <BoatWashTap />
-      </g>
-      <g {...overlay(5)}>
-        <RadioMast />
-        <Sash
-          x={MASTER_WINDOW.x}
-          y={MASTER_WINDOW.y}
-          w={MASTER_WINDOW.w}
-          h={MASTER_WINDOW.h}
-          frame={NAVY}
-          state="clean"
-          muntins="cross"
-        >
-          <MasterDesk lit />
-          <DeskRadio />
-          <rect
-            x={MASTER_WINDOW.x}
-            y={MASTER_WINDOW.y}
-            width={MASTER_WINDOW.w}
-            height={MASTER_WINDOW.h}
-            fill={GLOW_SOFT}
-            opacity="0.3"
-          />
-        </Sash>
-      </g>
-      <g {...overlay(6)}>
-        <path d="M121 148v-12" stroke={NAVY} strokeWidth="1.2" />
-        <SpeakerHorn x={123} y={138} s={0.55} />
-      </g>
-      <g {...overlay(7)}>
-        <AlarmBell x={84} y={151.6} s={0.4} />
-      </g>
-
       {boat && (
-        <g {...until(8)}>
-          <MooredBoat />
-        </g>
+        <defs>
+          {[
+            [reach, RIVER],
+            [`${reach}-murk`, MURK],
+          ].map(([gid, color]) => (
+            <linearGradient key={gid} id={gid} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor={color} stopOpacity="0" />
+              <stop offset="0.3" stopColor={color} />
+            </linearGradient>
+          ))}
+        </defs>
       )}
-      <g {...layer(8)}>{boat && <MooredBoat lit glow={glow} />}</g>
+      {water && <LandingWater murky reach={boat ? reach : undefined} />}
+      <g {...layer(8)}>{water && <LandingWater reach={boat ? reach : undefined} />}</g>
+      <g transform={boat ? SCENE : undefined}>
+        <RadioMast worn />
+        <LandingWashroom p={WORN} worn />
+        <LandingOffice p={WORN} worn />
+        <LifeRing worn />
+        <LandingDeck worn />
+        <BoatWashTap worn />
+        <g {...until(8)}>
+          <FuelDock p={WORN} worn />
+          <LandingSign p={WORN} worn />
+        </g>
 
-      <g {...ids.clutter()}>
-        <ScrubTuft x={40} y={211} s={0.5} />
-        <PrairieTuft x={115} y={211} s={0.45} dry flip />
-        <ScrubTuft x={262} y={211} s={0.45} flip />
-        <Barrel x={156} y={210} s={0.7} worn tipped />
-        <CargoCrate x={100} y={210} w={12} h={9} worn />
-        <path d="M60 210c4-4 12-5 16-1-2 3-12 4-16 1z" fill="#8c8a78" opacity="0.8" />
-        <path d="M62 208l4 1M68 207l3 2M72 208l2 1" stroke="#6f6d5f" strokeWidth="0.5" />
-      </g>
-      <g {...overlay(8)}>
-        <FuelDock p={FRESH} />
-        <PullStation x={48} y={196} />
-        <AlarmBell x={48} y={189} s={0.32} />
-        <path d="M44.6 184.4h6.8" stroke={NAVY} strokeWidth="0.6" />
-        <LandingSign p={FRESH} lit />
-        <GlowSpot cx={78} cy={104} r={34} glow={glow} />
-        <path d="M78 76v-8" stroke={FRESH.iron} strokeWidth="0.8" />
-        <path d="M78 68l9 2.4-9 2.4z" fill={BRICK_RED} />
-        <CottonBale x={166} y={210} s={0.7} />
-        <CottonBale x={176} y={210} s={0.7} />
-        <RopeCoil x={60} y={213} s={0.7} />
-        <Barrel x={238} y={210} s={0.7} />
-        <Barrel x={248} y={211} s={0.66} />
-        <CargoCrate x={262} y={211} w={14} h={10} />
-        <circle cx="133" cy="101.4" r="2.4" fill={`url(#${glow})`} />
+        <g {...overlay(1)}>
+          <LandingDeck />
+          <LampPost x={16} y={212} lit scale={0.5} />
+          <LampPost x={304} y={212} lit scale={0.5} />
+          {FASCIA_LIGHTS.map((fx) => (
+            <g key={fx}>
+              <rect x={fx - 1.4} y="218.4" width="2.8" height="2" rx="0.6" fill={NAVY} />
+              <circle cx={fx} cy="219.4" r="0.8" fill={GLOW_SOFT} />
+            </g>
+          ))}
+        </g>
+        <g {...overlay(3)}>
+          <LandingWashroom p={FRESH} />
+        </g>
+        <g {...overlay(2)}>
+          <LandingOffice p={FRESH} />
+          <LifeRing />
+          <Sash
+            x={MASTER_WINDOW.x}
+            y={MASTER_WINDOW.y}
+            w={MASTER_WINDOW.w}
+            h={MASTER_WINDOW.h}
+            frame={NAVY}
+            state="clean"
+            muntins="cross"
+          >
+            <MasterDesk lit />
+            <rect
+              x={MASTER_WINDOW.x}
+              y={MASTER_WINDOW.y}
+              width={MASTER_WINDOW.w}
+              height={MASTER_WINDOW.h}
+              fill={GLOW_SOFT}
+              opacity="0.3"
+            />
+          </Sash>
+          <GlowSpot cx={57} cy={170} r={22} glow={glow} />
+          <rect
+            x={TICKET_WINDOW.x}
+            y={TICKET_WINDOW.y}
+            width={TICKET_WINDOW.w}
+            height={TICKET_WINDOW.h}
+            fill={GLOW_SOFT}
+            opacity="0.55"
+          />
+          <Pendant x={105} y={TICKET_WINDOW.y} len={2} lit />
+          <rect x="80" y="165" width="8" height="12" rx="0.6" fill={GLOW_SOFT} opacity="0.8" />
+          <Lantern x={74} y={164} lit glow={glow} s={0.42} />
+          <Lantern x={94} y={164} lit glow={glow} s={0.42} />
+        </g>
+        <g {...overlay(4)}>
+          <BoatWashTap />
+        </g>
+        <g {...overlay(5)}>
+          <RadioMast />
+          <Sash
+            x={MASTER_WINDOW.x}
+            y={MASTER_WINDOW.y}
+            w={MASTER_WINDOW.w}
+            h={MASTER_WINDOW.h}
+            frame={NAVY}
+            state="clean"
+            muntins="cross"
+          >
+            <MasterDesk lit />
+            <DeskRadio />
+            <rect
+              x={MASTER_WINDOW.x}
+              y={MASTER_WINDOW.y}
+              width={MASTER_WINDOW.w}
+              height={MASTER_WINDOW.h}
+              fill={GLOW_SOFT}
+              opacity="0.3"
+            />
+          </Sash>
+        </g>
+        <g {...overlay(6)}>
+          <path d="M121 148v-12" stroke={NAVY} strokeWidth="1.2" />
+          <SpeakerHorn x={123} y={138} s={0.55} />
+        </g>
+        <g {...overlay(7)}>
+          <AlarmBell x={84} y={151.6} s={0.4} />
+        </g>
+
+        {boat && <MooredBoat jobs={ids.jobs} glow={glow} />}
+
+        <g {...ids.clutter()}>
+          <ScrubTuft x={40} y={211} s={0.5} />
+          <PrairieTuft x={115} y={211} s={0.45} dry flip />
+          <ScrubTuft x={262} y={211} s={0.45} flip />
+          <Barrel x={156} y={210} s={0.7} worn tipped />
+          <CargoCrate x={100} y={210} w={12} h={9} worn />
+          <path d="M60 210c4-4 12-5 16-1-2 3-12 4-16 1z" fill="#8c8a78" opacity="0.8" />
+          <path d="M62 208l4 1M68 207l3 2M72 208l2 1" stroke="#6f6d5f" strokeWidth="0.5" />
+        </g>
+        <g {...overlay(8)}>
+          <FuelDock p={FRESH} />
+          <PullStation x={48} y={196} />
+          <AlarmBell x={48} y={189} s={0.32} />
+          <path d="M44.6 184.4h6.8" stroke={NAVY} strokeWidth="0.6" />
+          <LandingSign p={FRESH} lit />
+          <GlowSpot cx={78} cy={104} r={34} glow={glow} />
+          <path d="M78 76v-8" stroke={FRESH.iron} strokeWidth="0.8" />
+          <path d="M78 68l9 2.4-9 2.4z" fill={BRICK_RED} />
+          <CottonBale x={166} y={210} s={0.7} />
+          <CottonBale x={176} y={210} s={0.7} />
+          <RopeCoil x={60} y={213} s={0.7} />
+          <Barrel x={238} y={210} s={0.7} />
+          <Barrel x={248} y={211} s={0.66} />
+          <CargoCrate x={262} y={211} w={14} h={10} />
+          <circle cx="133" cy="101.4" r="2.4" fill={`url(#${glow})`} />
+        </g>
       </g>
     </Frame>
   );
