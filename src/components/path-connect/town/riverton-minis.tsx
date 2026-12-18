@@ -1,4 +1,5 @@
-import { useBuilding, wornPaint, type BuildingProps } from "./building";
+import type { ReactNode, SVGProps } from "react";
+import { useBuilding, wornPaint, type BuildingIds, type BuildingProps } from "./building";
 import { Ripples } from "./bluebird-lake-kit";
 import {
   ChippedPaint,
@@ -15,6 +16,8 @@ import {
   BROWN,
   CHROME,
   CREAM_LIGHT,
+  GLOW,
+  GLOW_DEEP,
   GLOW_SOFT,
   GOLD,
   GRAY,
@@ -215,15 +218,16 @@ function LandingDeck({ worn }: { worn?: boolean }) {
       <Wharf
         x={14}
         y={210}
-        w={140}
+        w={292}
         depth={8}
         legs={14}
         worn={worn}
         broken={worn ? [6, 7, 22, 30] : []}
         water={worn ? MURK_DARK : RIVER_DARK}
       />
-      <Bollard x={24} y={212} worn={worn} s={0.8} />
-      <Bollard x={146} y={212} worn={worn} s={0.8} />
+      {[24, 150, 296].map((bx) => (
+        <Bollard key={bx} x={bx} y={212} worn={worn} s={0.8} />
+      ))}
     </g>
   );
 }
@@ -356,43 +360,74 @@ function FuelPump({ worn }: { worn?: boolean }) {
 
 const TIRE_HOSE = "#3a3530";
 
+/** The building frame without its lawn, for a landing set straight onto a map's river. */
+function RiverFrame({
+  ids,
+  name: _name,
+  svg,
+  children,
+}: {
+  name: string;
+  ids: BuildingIds;
+  svg: Omit<SVGProps<SVGSVGElement>, "children">;
+  children: ReactNode;
+}) {
+  return (
+    <svg
+      viewBox="0 0 320 280"
+      role="img"
+      textRendering="geometricPrecision"
+      aria-label={`Riverton Steamboat Landing, ${ids.jobs} of 8 jobs done`}
+      {...svg}
+    >
+      <defs>
+        <radialGradient id={ids.glow}>
+          <stop offset="0" stopColor={GLOW} stopOpacity="0.85" />
+          <stop offset="0.5" stopColor={GLOW_DEEP} stopOpacity="0.3" />
+          <stop offset="1" stopColor={GLOW} stopOpacity="0" />
+        </radialGradient>
+        <filter id={ids.neon} x="-20%" y="-40%" width="140%" height="180%">
+          <feGaussianBlur stdDeviation="2.2" />
+        </filter>
+      </defs>
+      {children}
+    </svg>
+  );
+}
+
 /**
  * Building 17: Riverton's steamboat landing, a white board-and-batten landing office with a
  * navy hip roof on a plank wharf, the PRAIRIE BELLE paddle-wheel excursion boat tied up
  * alongside with its twin stacks and stern wheel, a marine gas pump and the gangplank down.
  * Restored, the boat is strung with lights and the RIVERTON LANDING sign is lit.
  */
-export function RivertonSteamboatLanding({ completedJobs = 8, ...svg }: BuildingProps) {
+export function RivertonSteamboatLanding({
+  completedJobs = 8,
+  water = true,
+  ...svg
+}: BuildingProps & {
+  /** Draw the landing's own patch of river; off when a map supplies the water around it. */
+  water?: boolean;
+}) {
   const { ids, until } = useMini(completedJobs);
   const { glow, overlay, layer } = ids;
+  const Frame = water ? BuildingSvg : RiverFrame;
   return (
-    <BuildingSvg name="Riverton Steamboat Landing" ids={ids} svg={svg}>
-      <LandingWater murky />
-      <g {...layer(8)}>
-        <LandingWater />
-      </g>
-      <g {...until(8)}>
-        <Paddlewheeler x={222} y={231} s={0.84} wear={1} />
-      </g>
-      <g {...layer(8)}>
-        <Paddlewheeler x={222} y={231} s={0.84} lit glow={glow} />
-      </g>
-      <path d="M300 236v-14" stroke={WOOD_DARK} strokeWidth="3" />
+    <Frame name="Riverton Steamboat Landing" ids={ids} svg={svg}>
+      {water && <LandingWater murky />}
+      <g {...layer(8)}>{water && <LandingWater />}</g>
       <LandingWashroom p={LAND_WORN} worn />
       <LandingOffice p={LAND_WORN} worn />
       <LandingDeck worn />
       <g {...until(8)}>
         <FuelPump worn />
-        <MooringLine x1={146} y1={204} x2={150} y2={222} sag={1} width={1.2} frayed />
-        <MooringLine x1={300} y1={222} x2={280} y2={218} sag={2} width={1.2} frayed />
         <LandingSign worn />
-        <path d="M142 211l22 8" stroke={PLANK} strokeWidth="2.6" transform="rotate(12 142 211)" />
       </g>
 
       <g {...overlay(1)}>
         <LandingDeck />
         <LampPost x={16} y={212} lit scale={0.5} />
-        <LampPost x={154} y={212} lit scale={0.5} />
+        <LampPost x={304} y={212} lit scale={0.5} />
       </g>
       <g {...overlay(3)}>
         <LandingWashroom p={LAND} />
@@ -434,6 +469,16 @@ export function RivertonSteamboatLanding({ completedJobs = 8, ...svg }: Building
         <AlarmBell x={108} y={196} s={0.48} />
       </g>
 
+      <g {...until(8)}>
+        <Paddlewheeler x={210} y={256} s={0.78} wear={1} />
+        <MooringLine x1={150} y1={204} x2={136} y2={244} sag={2} width={1.2} frayed />
+        <MooringLine x1={296} y1={204} x2={284} y2={238} sag={2} width={1.2} frayed />
+        <path d="M146 220l4 22" stroke={PLANK} strokeWidth="3" transform="rotate(14 146 220)" />
+      </g>
+      <g {...layer(8)}>
+        <Paddlewheeler x={210} y={256} s={0.78} lit glow={glow} />
+      </g>
+
       <g {...ids.clutter()}>
         <Weedy
           spots={[
@@ -452,11 +497,11 @@ export function RivertonSteamboatLanding({ completedJobs = 8, ...svg }: Building
           <circle cx="0" cy="-3.6" r="1.8" fill="#e8483a" />
           <circle cx="0" cy="-3.6" r="4.4" fill={`url(#${glow})`} />
         </g>
-        <MooringLine x1={146} y1={204} x2={156} y2={221} sag={1} width={1.2} />
-        <MooringLine x1={300} y1={222} x2={280} y2={218} sag={1.4} width={1.2} />
+        <MooringLine x1={150} y1={204} x2={136} y2={244} sag={1.4} width={1.2} />
+        <MooringLine x1={296} y1={204} x2={284} y2={238} sag={1.4} width={1.2} />
         <g>
-          <path d="M142 211l24 9" stroke={WOOD} strokeWidth="2.8" />
-          <path d="M142 205l24 9M142 211v-6M166 220v-6" stroke={STEAMBOAT} strokeWidth="0.7" />
+          <path d="M144 220l8 24" stroke={WOOD} strokeWidth="4" />
+          <path d="M140 213l8 24M148 211l8 24" stroke={STEAMBOAT} strokeWidth="0.7" />
         </g>
         <LandingSign />
         {Array.from({ length: 13 }, (_, i) => (
@@ -470,7 +515,7 @@ export function RivertonSteamboatLanding({ completedJobs = 8, ...svg }: Building
         <CottonBale x={114} y={210} s={0.7} />
         <RopeCoil x={40} y={213} s={0.7} />
       </g>
-    </BuildingSvg>
+    </Frame>
   );
 }
 
