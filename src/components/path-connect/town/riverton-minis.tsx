@@ -404,10 +404,13 @@ function RiverFrame({
 export function RivertonSteamboatLanding({
   completedJobs = 8,
   water = true,
+  boat = true,
   ...svg
 }: BuildingProps & {
   /** Draw the landing's own patch of river; off when a map supplies the water around it. */
   water?: boolean;
+  /** Moor the PRAIRIE BELLE alongside; off when a map moors its own boat. */
+  boat?: boolean;
 }) {
   const { ids, until } = useMini(completedJobs);
   const { glow, overlay, layer } = ids;
@@ -469,15 +472,15 @@ export function RivertonSteamboatLanding({
         <AlarmBell x={108} y={196} s={0.48} />
       </g>
 
-      <g {...until(8)}>
-        <Paddlewheeler x={210} y={256} s={0.78} wear={1} />
-        <MooringLine x1={150} y1={204} x2={136} y2={244} sag={2} width={1.2} frayed />
-        <MooringLine x1={296} y1={204} x2={284} y2={238} sag={2} width={1.2} frayed />
-        <path d="M146 220l4 22" stroke={PLANK} strokeWidth="3" transform="rotate(14 146 220)" />
-      </g>
-      <g {...layer(8)}>
-        <Paddlewheeler x={210} y={256} s={0.78} lit glow={glow} />
-      </g>
+      {boat && (
+        <g {...until(8)}>
+          <Paddlewheeler x={210} y={256} s={0.78} wear={1} />
+          <MooringLine x1={150} y1={204} x2={136} y2={244} sag={2} width={1.2} frayed />
+          <MooringLine x1={296} y1={204} x2={284} y2={238} sag={2} width={1.2} frayed />
+          <path d="M146 220l4 22" stroke={PLANK} strokeWidth="3" transform="rotate(14 146 220)" />
+        </g>
+      )}
+      <g {...layer(8)}>{boat && <Paddlewheeler x={210} y={256} s={0.78} lit glow={glow} />}</g>
 
       <g {...ids.clutter()}>
         <Weedy
@@ -497,12 +500,14 @@ export function RivertonSteamboatLanding({
           <circle cx="0" cy="-3.6" r="1.8" fill="#e8483a" />
           <circle cx="0" cy="-3.6" r="4.4" fill={`url(#${glow})`} />
         </g>
-        <MooringLine x1={150} y1={204} x2={136} y2={244} sag={1.4} width={1.2} />
-        <MooringLine x1={296} y1={204} x2={284} y2={238} sag={1.4} width={1.2} />
-        <g>
-          <path d="M144 220l8 24" stroke={WOOD} strokeWidth="4" />
-          <path d="M140 213l8 24M148 211l8 24" stroke={STEAMBOAT} strokeWidth="0.7" />
-        </g>
+        {boat && (
+          <g>
+            <MooringLine x1={150} y1={204} x2={136} y2={244} sag={1.4} width={1.2} />
+            <MooringLine x1={296} y1={204} x2={284} y2={238} sag={1.4} width={1.2} />
+            <path d="M144 220l8 24" stroke={WOOD} strokeWidth="4" />
+            <path d="M140 213l8 24M148 211l8 24" stroke={STEAMBOAT} strokeWidth="0.7" />
+          </g>
+        )}
         <LandingSign />
         {Array.from({ length: 13 }, (_, i) => (
           <g key={i}>
