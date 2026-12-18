@@ -694,22 +694,7 @@ function VacancyArrow({ lit, neon, worn }: { lit?: boolean; neon?: string; worn?
       <ellipse cx="296" cy="236.6" rx="6" ry="1.4" fill={SHADOW} />
       <rect x="294" y="122" width="4" height="114" fill={worn ? GRAY : NAVY} />
       <rect x="292" y="232" width="8" height="4" fill={worn ? GRAY : NAVY_DARK} />
-      <rect x="288" y="118" width="16" height="9" rx="1" fill={worn ? "#7d7a74" : NAVY_DARK} />
-      <text
-        x="296"
-        y="124.6"
-        textAnchor="middle"
-        fontSize="5"
-        fontWeight="800"
-        letterSpacing="0.3"
-        fill="none"
-        stroke={GRAY_LIGHT}
-        strokeWidth="0.5"
-        opacity="0.6"
-        fontFamily={SANS}
-      >
-        NO
-      </text>
+      <circle cx="296" cy="121" r="3" fill={worn ? GRAY : NAVY_DARK} />
       <path d={ARROW} fill={worn ? "#7d7a74" : NAVY_DARK} />
       <path
         d={ARROW}
