@@ -11,7 +11,7 @@ import {
   SKY,
 } from "./bluebird-lake";
 import { Sailboat, SERIF } from "./bluebird-lake-kit";
-import { BROWN, CORAL, CREAM_LIGHT, GOLD, SHADOW, svgId, WOOD } from "./palette";
+import { BROWN, CORAL, CREAM_LIGHT, GOLD, mix, SHADOW, svgId, WOOD } from "./palette";
 
 const SKIN = "#f4cba8";
 const SKIN_SHADE = "#e3ad8a";
@@ -106,6 +106,11 @@ export function DottyCarmichaelPortrait({
         <clipPath id={clip}>
           <ellipse cx="60" cy="66" rx="50" ry="58" />
         </clipPath>
+        <linearGradient id={`${clip}-hair`} x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0" stopColor={HAIR} />
+          <stop offset="0.5" stopColor={mix(HAIR, HAIR_DARK, 0.22)} />
+          <stop offset="1" stopColor={HAIR} />
+        </linearGradient>
       </defs>
       <ellipse cx="62" cy="69" rx="54" ry="62" fill={SHADOW} />
       <ellipse cx="60" cy="66" rx="54" ry="62" fill={WOOD} />
@@ -130,7 +135,7 @@ export function DottyCarmichaelPortrait({
         <Sailboat x={100} y={88} s={0.36} />
         <circle cx="60" cy="60" r="36" fill="#f6ead6" opacity="0.85" />
 
-        <path d="M37 62c-1.6 14-2.6 28-3 40h52c-0.4-12-1.4-26-3-40z" fill={HAIR_DARK} />
+        <path d="M37 62c-1.6 14-2.6 28-3 40h52c-0.4-12-1.4-26-3-40z" fill={`url(#${clip}-hair)`} />
         <path
           d="M45 74c-1 9 0 18 3 24M75 74c1 9 0 18-3 24"
           stroke={HAIR}
