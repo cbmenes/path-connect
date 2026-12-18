@@ -294,6 +294,7 @@ export function BettyDoylePortrait({ showBanner = true, ...svg }: CrewPortraitPr
       <rect x="23.4" y="119.4" width="11.2" height="5" rx="1.4" fill={denimLight} />
       <path d="M23.8 121.8h10.4" stroke={denimDark} strokeWidth="0.7" />
       <ellipse cx="79" cy="72" rx="3.2" ry="5" fill={shade} />
+      <ellipse cx="47" cy="55" rx="8" ry="10" fill={hair} />
       <ellipse cx="60" cy="70" rx="19" ry="22" fill={skin} />
       <path d={FACE_SHADE} fill={shade} opacity="0.5" />
       <circle cx="79" cy="78.4" r="1.8" fill={CREAM_LIGHT} />
