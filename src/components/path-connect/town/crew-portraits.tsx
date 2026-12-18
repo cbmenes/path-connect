@@ -600,8 +600,9 @@ function MalteseCross({ x, y, scale = 1 }: { x: number; y: number; scale?: numbe
 
 /**
  * Chief Hank Burrows, fire marshal: salt-and-pepper temples under a brick-red leather fireman's
- * helmet with a brass front shield, a steady wink, and a tan canvas turnout coat with brass
- * clasps and a chief's badge, worn open over a cream henley work shirt.
+ * helmet with a brass front shield, a square jaw, a silver chevron mustache and a steady wink,
+ * and a slate-blue canvas turnout coat with brass clasps and a chief's badge, worn open over a
+ * cream henley work shirt.
  */
 export function HankBurrowsPortrait({ showBanner = true, ...svg }: CrewPortraitProps) {
   const skin = "#ecbe98";
@@ -609,14 +610,16 @@ export function HankBurrowsPortrait({ showBanner = true, ...svg }: CrewPortraitP
   const deep = "#bb8660";
   const hairDark = "#5a4a3f";
   const hairGray = "#b8b1a6";
-  const brows = "#857869";
-  const canvas = "#c9a46e";
-  const canvasDark = "#a5814d";
-  const canvasLight = "#dfc196";
+  const brows = "#a39a8f";
+  const stache = "#cdc7bc";
+  const stacheShade = "#948c80";
+  const canvas = "#58728e";
+  const canvasDark = "#3d5169";
+  const stitch = "#2b3a4e";
   return (
     <PortraitFrame member={crewMember("hank")} showBanner={showBanner} svg={svg}>
       <Body fill={canvas} shade={canvasDark} />
-      <path d={NECK} fill={shade} />
+      <path d="M49.4 86h21.2v14c-5 4.4-16.2 4.4-21.2 0z" fill={shade} />
       <path d="M45 99h30l-15 18z" fill={CREAM_LIGHT} />
       <path d="M51 98.4q9 6.4 18 0" stroke={CREAM_SHADE} strokeWidth="1.8" fill="none" />
       <path d="M58.6 102v9.4h2.8V102" stroke={CREAM_SHADE} strokeWidth="0.8" fill="none" />
@@ -635,10 +638,17 @@ export function HankBurrowsPortrait({ showBanner = true, ...svg }: CrewPortraitP
         opacity="0.45"
       />
       <Shine d="M24 122c2-8 8-14 16-17" width={1.6} opacity={0.45} />
-      <path d="M60 116v24" stroke={canvasDark} strokeWidth="1" />
+      <path
+        d="M47.6 101.6l11 12.6v26M72.4 101.6l-11 12.6v26M26 126c3-9 9-15 17-18.6M94 126c-3-9-9-15-17-18.6"
+        stroke={stitch}
+        strokeWidth="0.7"
+        strokeDasharray="1.4 1"
+        fill="none"
+        opacity="0.8"
+      />
       {["M47.4 95.6l6.6 12.2-9.2 1.8-4.6-10.4z", "M72.6 95.6l-6.6 12.2 9.2 1.8 4.6-10.4z"].map(
         (d) => (
-          <path key={d} d={d} fill={canvasLight} stroke={canvasDark} strokeWidth="0.8" />
+          <path key={d} d={d} fill={canvasDark} stroke={stitch} strokeWidth="0.8" />
         ),
       )}
       {[118, 124].map((y) => (
@@ -648,14 +658,27 @@ export function HankBurrowsPortrait({ showBanner = true, ...svg }: CrewPortraitP
           <circle cx="62.6" cy={y} r="0.7" fill={BRASS_LIGHT} />
         </g>
       ))}
-      <path d="M68 117h14l-1 4-6 1.4-6-1.4z" fill={canvasDark} opacity="0.7" />
+      <path d="M68 117h14l-1 4-6 1.4-6-1.4z" fill={canvasDark} />
       <g transform="translate(75.6 113)">
         <path d="M0 -7l6 2c0 6-2 10-6 12.4-4-2.4-6-6.4-6-12.4z" fill={BRASS} />
         <path d="M0 -4.6l3.8 1.3c0 4-1.4 6.8-3.8 8.4-2.4-1.6-3.8-4.4-3.8-8.4z" fill={BRASS_LIGHT} />
         <MalteseCross x={0} y={0.2} scale={0.42} />
         <Shine d="M-4.4 -4.2l2.6-0.9" width={0.9} opacity={0.7} />
       </g>
-      <Head skin={skin} shade={shade} rx={19.4} />
+      <ellipse cx="40.4" cy="72" rx="3.2" ry="5" fill={shade} />
+      <ellipse cx="79.6" cy="72" rx="3.2" ry="5" fill={shade} />
+      <path
+        d="M40.6 66c0-13 8.6-18 19.4-18s19.4 5 19.4 18v8c0 6-2 10-5.6 13.4-3.6 3.6-8.4 5.4-13.8 5.4s-10.2-1.8-13.8-5.4c-3.6-3.4-5.6-7.4-5.6-13.4z"
+        fill={skin}
+      />
+      <path d={FACE_SHADE} fill={shade} opacity="0.5" />
+      <path
+        d="M43.6 84.6q4 5.6 10 7.4M76.4 84.6q-4 5.6-10 7.4"
+        stroke={shade}
+        strokeWidth="1.2"
+        strokeLinecap="round"
+        fill="none"
+      />
       <path d="M40.4 58c-2 5-2 11 0 15 1-2 2-4 3-5-1-3-1-7 0-10z" fill={hairGray} />
       <path d="M79.6 58c2 5 2 11 0 15-1-2-2-4-3-5 1-3 1-7 0-10z" fill={hairGray} />
       <path
@@ -700,9 +723,17 @@ export function HankBurrowsPortrait({ showBanner = true, ...svg }: CrewPortraitP
       <path
         d="M46 67q4.4-2 9-0.4M65.4 67.4q4.6-0.6 9 1.4"
         stroke={brows}
-        strokeWidth="2"
+        strokeWidth="2.8"
         strokeLinecap="round"
         fill="none"
+      />
+      <path
+        d="M47 67.6q4-1.4 7.6-0.2M66.2 68.2q4-0.2 7.6 1.2"
+        stroke={hairDark}
+        strokeWidth="0.9"
+        strokeLinecap="round"
+        fill="none"
+        opacity="0.7"
       />
       <ellipse cx="50.6" cy="71" rx="1.9" ry="2.3" fill={BROWN} />
       <circle cx="51.2" cy="70.3" r="0.6" fill="white" />
@@ -727,23 +758,20 @@ export function HankBurrowsPortrait({ showBanner = true, ...svg }: CrewPortraitP
         fill="none"
         opacity="0.55"
       />
-      <Cheeks y={79.6} opacity={0.4} />
       <Nose color={deep} big />
+      <path d="M53.8 84.2q6.2 4.6 12.4 0-6.2 1.4-12.4 0z" fill="#6a3f2c" />
+      <path d="M55 84.6q5 0.9 10 0l-0.7 1.3q-4.3 0.7-8.6 0z" fill="white" />
       <path
-        d="M52.6 82.4q7.4 5 14.8-0.6"
-        stroke="#9b4a3a"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        fill="none"
+        d="M51.4 81c2.6-1.8 5.6-2.4 8.6-1.4 3-1 6-0.4 8.6 1.4 0.4 1.8-0.8 3-2.8 2.8-2-0.2-3.8-0.6-5.8-0.6s-3.8 0.4-5.8 0.6c-2 0.2-3.2-1-2.8-2.8z"
+        fill={stache}
       />
       <path
-        d="M56 85.6q4 1.2 8 0"
-        stroke={deep}
-        strokeWidth="0.9"
+        d="M54 81.4l1 1.4M57 80.8l0.6 1.6M63 80.8l-0.6 1.6M66 81.4l-1 1.4"
+        stroke={stacheShade}
+        strokeWidth="0.6"
         strokeLinecap="round"
-        fill="none"
-        opacity="0.6"
       />
+      <path d="M60 90.6v1.2" stroke={deep} strokeWidth="0.8" strokeLinecap="round" />
     </PortraitFrame>
   );
 }
