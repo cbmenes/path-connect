@@ -133,32 +133,25 @@ export function DottyCarmichaelPortrait({
         <Sailboat x={100} y={88} s={0.36} />
         <circle cx="60" cy="60" r="36" fill="#f6ead6" opacity="0.85" />
 
-        <path d="M37 62c-1.6 14-2.6 28-3 40h52c-0.4-12-1.4-26-3-40z" fill={`url(#${clip}-hair)`} />
         <path
-          d="M45 74c-1 9 0 18 3 24M75 74c1 9 0 18-3 24"
-          stroke={HAIR}
+          d="M60 33C42 33 33 46 35 64c1 10-2 20-3 28-0.6 6 2.6 10 7.4 10 3.6 0 5.6-2.6 4.6-6h32c-1 3.4 1 6 4.6 6 4.8 0 8-4 7.4-10-1-8-4-18-3-28 2-18-7-31-25-31z"
+          fill={`url(#${clip}-hair)`}
+        />
+        <path
+          d="M38.4 62c-0.8 9 0.8 15-0.8 23s-0.4 11 2.2 14M81.6 62c0.8 9-0.8 15 0.8 23s0.4 11-2.2 14"
+          stroke={HAIR_LIGHT}
           strokeWidth="1.2"
           strokeLinecap="round"
           fill="none"
-          opacity="0.6"
+          opacity="0.55"
         />
         <path
-          d="M36 64c-3-18 7-31 24-31s27 13 24 31c3 10 6 20 3 28-2 6-10 7-13 2 1-8 0-16-3-22H49c-3 6-4 14-3 22-3 5-11 4-13-2-3-8 0-18 3-28z"
-          fill={HAIR}
-        />
-        <path
-          d="M37 78c-2 6-2 12 0 15M83 78c2 6 2 12 0 15"
+          d="M41.6 68c-0.6 8 0.4 15-1.4 22M78.4 68c0.6 8-0.4 15 1.4 22"
           stroke={HAIR_DARK}
-          strokeWidth="1"
-          fill="none"
-          opacity="0.6"
-        />
-        <path
-          d="M33 90c2 5 8 6 11 3M87 90c-2 5-8 6-11 3"
-          stroke={HAIR_LIGHT}
-          strokeWidth="1.4"
+          strokeWidth="0.9"
           strokeLinecap="round"
           fill="none"
+          opacity="0.35"
         />
 
         <path d="M14 140v-14c2-17 16-27 32-29h28c16 2 30 12 32 29v14z" fill={BIRCH} />
