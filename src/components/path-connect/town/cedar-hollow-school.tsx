@@ -463,16 +463,18 @@ function Pavilion({ p, worn }: { p: Paint; worn?: boolean }) {
       <rect x="138" y="152" width="44" height="11" rx="1.4" fill={p.trim} />
       <text
         x="160"
-        y="159.8"
         textAnchor="middle"
-        fontSize="5"
+        fontSize="4.2"
         fontWeight="800"
-        textLength="40"
-        lengthAdjust="spacingAndGlyphs"
         fill={worn ? GRAY : CEDAR_DARK}
         fontFamily={SERIF}
       >
-        {worn ? "CED R HOLL W SCH OL" : "CEDAR HOLLOW SCHOOL"}
+        <tspan x="160" y="156.8">
+          {worn ? "CED R HOLL W" : "CEDAR HOLLOW"}
+        </tspan>
+        <tspan x="160" y="161.6">
+          {worn ? "SCH OL" : "SCHOOL"}
+        </tspan>
       </text>
       <path d={archPath(146, 184, 28, 42, 4)} fill={p.trim} />
       <path d="M156 166.6h8l-1 4h-6z" fill={p.trimShade} />

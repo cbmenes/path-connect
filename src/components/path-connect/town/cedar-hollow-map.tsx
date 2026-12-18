@@ -337,10 +337,8 @@ function TuckedStore({
           x="0"
           y={-h * 0.72}
           textAnchor="middle"
-          fontSize={h * 0.11}
+          fontSize={h * 0.12}
           fontWeight="800"
-          textLength={w * 0.74}
-          lengthAdjust="spacingAndGlyphs"
           fill={
             wear > 0 ? mix(soft(CREAM_LIGHT, 0.2), GRAY, r2(wear * 0.45)) : soft(CREAM_LIGHT, 0.2)
           }
@@ -487,10 +485,8 @@ export function CedarHollowWelcomeSign({
           x="0.6"
           y="-42.6"
           textAnchor="middle"
-          fontSize="14"
+          fontSize="12"
           fontWeight="800"
-          textLength="80"
-          lengthAdjust="spacingAndGlyphs"
           fill={CEDAR_DARK}
           opacity="0.6"
           fontFamily={SERIF}
@@ -501,10 +497,8 @@ export function CedarHollowWelcomeSign({
           x="0"
           y="-43.4"
           textAnchor="middle"
-          fontSize="14"
+          fontSize="12"
           fontWeight="800"
-          textLength="80"
-          lengthAdjust="spacingAndGlyphs"
           fill={CREAM}
           fontFamily={SERIF}
         >
@@ -523,9 +517,7 @@ export function CedarHollowWelcomeSign({
             textAnchor="middle"
             fontSize="5"
             fontWeight="800"
-            letterSpacing="0.4"
-            textLength="62"
-            lengthAdjust="spacingAndGlyphs"
+            letterSpacing="0.7"
             fill={CREAM_LIGHT}
             fontFamily="inherit"
           >
@@ -622,7 +614,13 @@ export function WaltPruittPortrait({
 }: { showBanner?: boolean } & Omit<SVGProps<SVGSVGElement>, "children">) {
   const clip = svgId(useId());
   return (
-    <svg viewBox={`0 0 120 ${showBanner ? 152 : 132}`} role="img" aria-label="Walt Pruitt" {...svg}>
+    <svg
+      viewBox={`0 0 120 ${showBanner ? 152 : 132}`}
+      role="img"
+      textRendering="geometricPrecision"
+      aria-label="Walt Pruitt"
+      {...svg}
+    >
       <defs>
         <clipPath id={clip}>
           <ellipse cx="60" cy="66" rx="50" ry="58" />
@@ -866,8 +864,6 @@ export function WaltPruittPortrait({
             textAnchor="middle"
             fontSize="8"
             fontWeight="700"
-            textLength="52"
-            lengthAdjust="spacingAndGlyphs"
             fill={CREAM_LIGHT}
             fontFamily={SERIF}
           >
@@ -959,11 +955,9 @@ function CedarMill({ progress }: { progress: number }) {
         x="162"
         y="738.4"
         textAnchor="middle"
-        fontSize="5.4"
+        fontSize="4.8"
         fontWeight="800"
-        letterSpacing="0.6"
-        textLength="64"
-        lengthAdjust="spacingAndGlyphs"
+        letterSpacing="0.4"
         fill={lit ? CREAM_LIGHT : "#cfc8bb"}
         fontFamily={SERIF}
       >
@@ -1581,6 +1575,13 @@ export function CedarHollowMap({ completedLevels, ...svg }: CedarHollowMapProps)
             width={slot.width}
             height={h}
           />
+        </g>
+      ),
+    });
+    items.push({
+      y: MAP_H,
+      node: (
+        <g key={`${building.id}-label`}>
           <rect
             x={slot.cx - labelW / 2}
             y={groundY + 6}
@@ -1839,6 +1840,7 @@ export function CedarHollowMap({ completedLevels, ...svg }: CedarHollowMapProps)
     <svg
       viewBox={`0 0 ${MAP_W} ${MAP_H}`}
       role="img"
+      textRendering="geometricPrecision"
       aria-label={`Cedar Hollow town map, ${levels} of ${CEDAR_HOLLOW_LEVELS} levels done`}
       {...svg}
     >

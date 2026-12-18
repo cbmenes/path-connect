@@ -524,7 +524,7 @@ function Marquee({
         y={90.4}
         text={broken ? "STARL GHT" : "STARLIGHT"}
         size={19}
-        width={128}
+        spacing={1}
         lit={lit}
         neon={neon}
         font={SERIF}
@@ -538,7 +538,7 @@ function Marquee({
         y={114}
         text={broken ? "DI ER" : "DINER"}
         size={8}
-        width={34}
+        spacing={1.2}
         lit={lit}
         neon={neon}
         tube={TURQUOISE}

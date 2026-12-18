@@ -322,8 +322,6 @@ function SignLettering({ worn }: { worn?: boolean }) {
       fontSize="8.4"
       fontWeight="800"
       letterSpacing="0.6"
-      textLength="140"
-      lengthAdjust="spacingAndGlyphs"
       fill={worn ? GRAY_LIGHT : CREAM_LIGHT}
       opacity={worn ? 0.55 : 1}
       fontFamily={SERIF}
@@ -579,7 +577,6 @@ function BladeSign({ lit, neon }: { lit: boolean; neon?: string }) {
           y={65 + i * 12.6}
           text={ch}
           size={11}
-          width={9}
           lit={lit}
           neon={neon}
           {...tube}
@@ -587,7 +584,16 @@ function BladeSign({ lit, neon }: { lit: boolean; neon?: string }) {
       ))}
       <rect x="214" y="125" width="46" height="14" rx="7" fill={edge} />
       <rect x="216" y="127" width="42" height="10" rx="5" fill={face} />
-      <NeonWord x={237} y={135.4} text="SODA" size={9} width={30} lit={lit} neon={neon} {...tube} />
+      <NeonWord
+        x={237}
+        y={135.4}
+        text="SODA"
+        size={9}
+        spacing={0.8}
+        lit={lit}
+        neon={neon}
+        {...tube}
+      />
       {lit && (
         <rect
           x="216"

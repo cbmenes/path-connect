@@ -578,8 +578,6 @@ function SignLettering({ worn }: { worn?: boolean }) {
       fontSize="10"
       fontWeight="800"
       letterSpacing="0.6"
-      textLength="112"
-      lengthAdjust="spacingAndGlyphs"
       fill={worn ? GRAY_LIGHT : CREAM_LIGHT}
       opacity={worn ? 0.5 : 1}
       fontFamily={SERIF}

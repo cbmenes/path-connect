@@ -400,9 +400,7 @@ function Entry({ p, worn }: { p: Paint; worn?: boolean }) {
         textAnchor="middle"
         fontSize="5"
         fontWeight="800"
-        letterSpacing="0.6"
-        textLength="36"
-        lengthAdjust="spacingAndGlyphs"
+        letterSpacing="0.4"
         fill={worn ? GRAY : CEDAR_DARK}
         fontFamily={SERIF}
       >
@@ -509,14 +507,12 @@ function BrassLamp({ x, lit, glow }: { x: number; lit: boolean; glow?: string })
 function Lettering({ worn }: { worn?: boolean }) {
   return (
     <text
-      x="161"
+      x="162.3"
       y="120.4"
       textAnchor="middle"
       fontSize="12"
       fontWeight="800"
-      letterSpacing="2"
-      textLength="168"
-      lengthAdjust="spacingAndGlyphs"
+      letterSpacing="2.6"
       fill={worn ? TARNISH : GOLD}
       stroke={worn ? undefined : GOLD_DARK}
       strokeWidth={worn ? undefined : 0.5}

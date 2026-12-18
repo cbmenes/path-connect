@@ -170,8 +170,6 @@ export function MapleFallsWelcomeSign({
         textAnchor="middle"
         fontSize="14"
         fontWeight="800"
-        textLength="80"
-        lengthAdjust="spacingAndGlyphs"
         fill={MAPLE}
         fontFamily="Fraunces, Georgia, serif"
       >
@@ -235,6 +233,7 @@ export function EleanorHendersonPortrait({
     <svg
       viewBox={`0 0 120 ${label ? 152 : 132}`}
       role="img"
+      textRendering="geometricPrecision"
       aria-label="Mrs. Eleanor Henderson"
       {...svg}
     >
@@ -403,10 +402,8 @@ export function EleanorHendersonPortrait({
             x="60"
             y="144.6"
             textAnchor="middle"
-            fontSize="7.6"
+            fontSize="6.6"
             fontWeight="700"
-            textLength="80"
-            lengthAdjust="spacingAndGlyphs"
             fill={CREAM_LIGHT}
             fontFamily="Fraunces, Georgia, serif"
           >
@@ -639,6 +636,7 @@ export function MapleFallsMap({ completedLevels, ...svg }: MapleFallsMapProps) {
     <svg
       viewBox={`0 0 ${MAP_W} ${MAP_H}`}
       role="img"
+      textRendering="geometricPrecision"
       aria-label={`Maple Falls town map, ${levels} of ${MAPLE_FALLS_LEVELS} levels done`}
       {...svg}
     >
