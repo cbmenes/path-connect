@@ -1544,3 +1544,203 @@ export function RivertonPill({
 
 /** Brick red, steamboat white, navy and rope tan: the restored town's bunting colors. */
 export const RIVERTON_FESTIVE = [BRICK_RED, STEAMBOAT, NAVY, ROPE] as const;
+
+/**
+ * The PRAIRIE BELLE seen from above for a north–south river, hull center (`x`, `y`) with the bow
+ * upriver and the brick-red stern wheel downriver, about 26 wide and 104 long at `s` 1. `lit`
+ * strings bulbs around the texas deck and glows the cabins; `wear` (0–1) peels, rusts and lists
+ * it, boards the windows and strips the wheel.
+ */
+export function PaddlewheelerTop({
+  x,
+  y,
+  s = 1,
+  wear = 0,
+  lit,
+  glow,
+}: {
+  x: number;
+  y: number;
+  s?: number;
+  wear?: number;
+  lit?: boolean;
+  glow?: string;
+}) {
+  const t = clamp01(wear);
+  const white = aged(STEAMBOAT, t);
+  const shade = aged(STEAMBOAT_SHADE, t);
+  const navy = aged(NAVY, t);
+  const crown = aged(GOLD, t);
+  const stack = t > 0 ? mix(IRON, RUST, t * 0.6) : IRON;
+  const glass = lit ? GLOW_SOFT : t > 0.5 ? "#6f6a62" : "#8fa8b4";
+  const hull = "M0 -52C9 -48 13 -38 13 -26V40H-13V-26C-13 -38 -9 -48 0 -52Z";
+  const windows = Array.from({ length: 15 }, (_, i) => -26 + i * 4.2);
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})${t > 0 ? ` rotate(${r2(3 * t)})` : ""}`}>
+      {lit && glow && (
+        <ellipse cx="0" cy="-4" rx="26" ry="62" fill={`url(#${glow})`} opacity="0.6" />
+      )}
+      <ellipse cx="1.6" cy="2" rx="15" ry="54" fill={SHADOW} opacity="0.5" />
+      <path d={hull} fill={white} stroke={navy} strokeWidth="1.2" />
+      <path
+        d="M0 -48.4C7.4 -45 10.6 -36.6 10.6 -26V38"
+        stroke={navy}
+        strokeWidth="0.5"
+        strokeDasharray="0.8 1.2"
+        fill="none"
+      />
+      <path
+        d="M0 -48.4C-7.4 -45 -10.6 -36.6 -10.6 -26V38"
+        stroke={navy}
+        strokeWidth="0.5"
+        strokeDasharray="0.8 1.2"
+        fill="none"
+      />
+      <rect x="-9.4" y="-32" width="18.8" height="68" rx="1.6" fill={shade} />
+      {windows.map((wy, i) => {
+        const boarded = t > 0.5 && i % 3 === 1;
+        return (
+          <g key={wy}>
+            <rect x="-9.4" y={wy} width="1.6" height="2.8" fill={boarded ? PLANK_WORN : glass} />
+            <rect x="7.8" y={wy} width="1.6" height="2.8" fill={boarded ? PLANK_WORN : glass} />
+          </g>
+        );
+      })}
+      <rect x="-7" y="-22" width="14" height="50" rx="1.2" fill={white} />
+      <path d="M-7 -22h14M-7 28h14" stroke={navy} strokeWidth="0.6" />
+      <rect x="-4.6" y="-28" width="9.2" height="8" rx="0.8" fill={navy} />
+      <path d="M-3 -24h6" stroke={glass} strokeWidth="1.4" />
+      <circle cx="0" cy="-28.6" r="1" fill={crown} />
+      {[-4.4, 4.4].map((sx, i) => (
+        <g key={sx} transform={t > 0.4 && i === 0 ? "translate(-0.8 1)" : undefined}>
+          <circle cx={sx} cy="-12" r="3.6" fill="none" stroke={crown} strokeWidth="1" />
+          <circle cx={sx} cy="-12" r="2.6" fill={stack} />
+          <circle cx={sx} cy="-12" r="1.2" fill="#14171c" />
+        </g>
+      ))}
+      <path d="M0 -52v-6" stroke={aged(WOOD_DARK, t)} strokeWidth="0.9" />
+      <path d="M0 -58l4 1.4-4 1.4z" fill={aged(BRICK_RED, t)} />
+      <rect x="-11.4" y="40" width="22.8" height="11" rx="1" fill={aged(BRICK_RED_DARK, t)} />
+      {Array.from({ length: 6 }, (_, i) => 41.6 + i * 1.7)
+        .filter((_, i) => !(t > 0.5 && (i === 1 || i === 4)))
+        .map((wy) => (
+          <path key={wy} d={`M-10.4 ${wy}h20.8`} stroke={aged(BRICK_RED, t)} strokeWidth="0.9" />
+        ))}
+      <path d="M-13 40h26" stroke={navy} strokeWidth="1.2" />
+      {t > 0.3 && (
+        <g opacity={r2(t)}>
+          <path d="M-12 -6c1 4 0 8 1 12M12 10c-1 4 0 7-1 10" stroke={RUST} strokeWidth="1" />
+          <path d="M-3 4h5l-1 3h-4z" fill={HOLE} opacity="0.7" />
+        </g>
+      )}
+      {lit && (
+        <g>
+          {Array.from({ length: 12 }, (_, i) => {
+            const side = i < 6 ? -1 : 1;
+            const k = i % 6;
+            return <circle key={i} cx={side * 8.6} cy={-20 + k * 9.4} r="0.8" fill={GOLD} />;
+          })}
+        </g>
+      )}
+    </g>
+  );
+}
+
+/**
+ * A diesel towboat pushing a cotton barge upriver, seen from above: the barge's bow at (`x`,
+ * `y` - 34) and the towboat's stern at (`x`, `y` + 26). `derelict` is a half-sunk, listing hulk
+ * with the towboat gone.
+ */
+export function TowedBargeTop({
+  x,
+  y,
+  s = 1,
+  derelict,
+  water = RIVER_DARK,
+}: {
+  x: number;
+  y: number;
+  s?: number;
+  derelict?: boolean;
+  water?: string;
+}) {
+  if (derelict) {
+    return (
+      <g transform={`translate(${x} ${y}) scale(${s}) rotate(-9)`}>
+        <path d="M-9 -32h18v40H-9z" fill="#6e5a48" />
+        <path d="M-9 -2h18v10H-9z" fill={water} opacity="0.85" />
+        <path d="M-7 -30h14M-7 -20h14M-7 -10h14" stroke="#5a4a3c" strokeWidth="1" />
+        <path d="M-12 -1c6 2 18 2 24 0" stroke={water} strokeWidth="2" opacity="0.8" />
+      </g>
+    );
+  }
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <path d="M-10 -34h20v44h-20z" fill="#5d5650" />
+      <path d="M-10 -34h20" stroke={ROPE} strokeWidth="1" />
+      {[-28, -18, -8, 2].map((by) =>
+        [-4.6, 4.6].map((bx) => (
+          <rect
+            key={`${bx}${by}`}
+            x={bx - 3.6}
+            y={by}
+            width="7.2"
+            height="7.4"
+            rx="1"
+            fill={BURLAP}
+            stroke={BURLAP_DARK}
+            strokeWidth="0.6"
+          />
+        )),
+      )}
+      <path
+        d="M-7 12h14l2 4v8c0 2-2 3-4 3h-10c-2 0-4-1-4-3v-8z"
+        fill={STEAMBOAT}
+        stroke={NAVY}
+        strokeWidth="0.8"
+      />
+      <rect x="-4" y="14" width="8" height="6" rx="0.6" fill={NAVY} />
+      <path d="M-2.6 16h5.2" stroke="#8fa8b4" strokeWidth="1.2" />
+      <circle cx="0" cy="23" r="1.6" fill={IRON} />
+      <path d="M-9 11h18" stroke={IRON} strokeWidth="1.4" />
+    </g>
+  );
+}
+
+/** A small skiff seen from above, bow up at (`x`, `y` - 9); `oars` lays the oars out. */
+export function SkiffTop({
+  x,
+  y,
+  s = 1,
+  color = BRICK_RED,
+  oars,
+  beached,
+}: {
+  x: number;
+  y: number;
+  s?: number;
+  color?: string;
+  oars?: boolean;
+  beached?: boolean;
+}) {
+  const paint = beached ? "#8f857a" : color;
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})${beached ? " rotate(24)" : ""}`}>
+      <ellipse cx="1" cy="1" rx="4.6" ry="10" fill={SHADOW} opacity="0.45" />
+      <path d="M0 -10C4 -7 4.6 -2 4.4 3 4.2 7 3 9 0 9s-4.2-2-4.4-6C-4.6-2-4-7 0-10z" fill={paint} />
+      <path
+        d="M0 -7.6C2.6 -5.4 3 -1.6 2.8 3 2.6 6 1.6 7 0 7s-2.6-1-2.8-4C-3-1.6-2.6-5.4 0-7.6z"
+        fill={beached ? "#a89a86" : WOOD_LIGHT}
+      />
+      <path d="M-2.8 -2h5.6M-2.8 3.4h5.6" stroke={WOOD_DARK} strokeWidth="0.9" />
+      {oars && (
+        <path
+          d="M-2 0.6l-7 3M2 0.6l7 3"
+          stroke={WOOD_DARK}
+          strokeWidth="0.8"
+          strokeLinecap="round"
+        />
+      )}
+    </g>
+  );
+}
