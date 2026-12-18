@@ -70,45 +70,45 @@ export const LAKESIDE_DANCE_PAVILION_JOBS = jobsFrom(81, [
 ]);
 
 export const BLUEBIRD_LAKE_BANDSTAND_JOBS = jobsFrom(89, [
-  "Bandstand footlights",
-  "Lamppost globe",
+  "Bandstand lights",
+  "Village green path lights",
+  "Fountain pump",
   "Drinking fountain",
-  "Comfort station sink",
-  "Band shell speaker",
-  "Bandleader's mic",
-  "Comfort station smoke alarm",
-  "Green alarm bell",
+  "Bandstand speakers",
+  "Village green PA horn",
+  "Bandstand alarm bell",
+  "Village green alarm box",
 ]);
 
 export const LAKESIDE_SWIMMING_POOL_JOBS = jobsFrom(97, [
-  "Bathhouse lights",
-  "Pool deck lamps",
-  "Shower stalls",
-  "Bathhouse washroom",
-  "Lifeguard PA horn",
-  "Snack bar intercom",
-  "Bathhouse smoke alarm",
-  "Pool deck alarm bell",
+  "Pool deck lights",
+  "Gate lights",
+  "Pool showers",
+  "Poolside taps",
+  "Pool PA horn",
+  "Lifeguard speaker",
+  "Pool alarm bell",
+  "Pool house alarm",
 ]);
 
 export const BLUEBIRD_LAKE_LIBRARY_JOBS = jobsFrom(105, [
   "Reading room lights",
-  "Porch lamps",
-  "Staff washroom sink",
-  "Basement washroom",
+  "Reading lamps",
+  "Staff kitchen sink",
+  "Library washroom",
   "Front desk intercom",
-  "Story hour speaker",
-  "Stacks smoke alarm",
-  "Lobby alarm bell",
+  "Reading room speaker",
+  "Library smoke alarm",
+  "Stacks alarm bell",
 ]);
 
 export const LAKESIDE_BOATHOUSE_JOBS = jobsFrom(113, [
-  "Boat bay lights",
-  "Dock lanterns",
-  "Bait sink",
-  "Boat wash spigot",
-  "Dockmaster's intercom",
-  "Dock PA horn",
+  "Bay window lights",
+  "Coat room lights",
+  "Boathouse washroom",
+  "Dockside tap",
+  "Boathouse speaker",
+  "Dock paging horn",
   "Boathouse smoke alarm",
   "Dock alarm bell",
 ]);
