@@ -56,6 +56,7 @@ export function BuildingSvg({
     <svg
       viewBox="0 0 320 280"
       role="img"
+      textRendering="geometricPrecision"
       aria-label={`${name}, ${ids.jobs} of 8 jobs done`}
       {...svg}
     >
@@ -746,7 +747,8 @@ export interface NeonProps {
   y: number;
   text: string;
   size: number;
-  width: number;
+  /** Extra advance after each letter; the word stays centered on `x`. */
+  spacing?: number;
   lit: boolean;
   neon?: string;
   tube?: string;
@@ -764,7 +766,7 @@ export function NeonWord({
   y,
   text,
   size,
-  width,
+  spacing = 0,
   lit,
   neon,
   tube = NEON_PINK,
@@ -772,13 +774,12 @@ export function NeonWord({
   font = "Fraunces, Georgia, serif",
 }: NeonProps) {
   const common = {
-    x,
+    x: x + spacing / 2,
     y,
     textAnchor: "middle" as const,
     fontSize: size,
     fontWeight: 800,
-    textLength: width,
-    lengthAdjust: "spacingAndGlyphs" as const,
+    letterSpacing: spacing || undefined,
     fontFamily: font,
   };
   if (!lit) {

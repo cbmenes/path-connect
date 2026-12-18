@@ -662,10 +662,8 @@ function NameSign({ worn }: { worn?: boolean }) {
             x="31"
             y="208.6"
             textAnchor="middle"
-            fontSize="6"
+            fontSize="4.4"
             fontWeight="800"
-            textLength="30"
-            lengthAdjust="spacingAndGlyphs"
             fill={GRAY}
             opacity="0.7"
             fontFamily="Fraunces, Georgia, serif"
@@ -700,10 +698,8 @@ function NameSign({ worn }: { worn?: boolean }) {
         x="31"
         y="203.4"
         textAnchor="middle"
-        fontSize="6.6"
+        fontSize="5"
         fontWeight="800"
-        textLength="34"
-        lengthAdjust="spacingAndGlyphs"
         fill={MAPLE}
         fontFamily="Fraunces, Georgia, serif"
       >
@@ -714,10 +710,8 @@ function NameSign({ worn }: { worn?: boolean }) {
         x="31"
         y="211.6"
         textAnchor="middle"
-        fontSize="3.6"
+        fontSize="3.2"
         fontWeight="700"
-        textLength="32"
-        lengthAdjust="spacingAndGlyphs"
         fill={SAGE_DARK}
         fontFamily="inherit"
       >
@@ -969,6 +963,7 @@ export function HendersonCottage({ completedJobs, ...svg }: HendersonCottageProp
     <svg
       viewBox="0 0 320 280"
       role="img"
+      textRendering="geometricPrecision"
       aria-label={`Henderson Cottage, ${jobs} of 8 jobs done`}
       {...svg}
     >

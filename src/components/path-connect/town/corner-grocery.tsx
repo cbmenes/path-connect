@@ -469,18 +469,17 @@ function WornStreet({ clutter }: { clutter: ReturnType<BuildingIds["clutter"]> }
       />
       <g {...clutter}>
         <text
-          x="136"
-          y="152.4"
+          x="138.5"
+          y="153"
           textAnchor="middle"
-          fontSize="10"
+          fontSize="12"
           fontWeight="800"
-          textLength="96"
-          lengthAdjust="spacingAndGlyphs"
+          letterSpacing="5"
           fill={GRAY}
           opacity="0.55"
           fontFamily="Fraunces, Georgia, serif"
         >
-          GR CER
+          GR<tspan opacity="0">O</tspan>CER<tspan opacity="0">Y</tspan>
         </text>
         <StripedAwning x={46} y={160} w={180} h={14} stripes={16} a={MAPLE} b={CREAM_LIGHT} worn />
         <Crate x={60} y={248} w={20} worn />
@@ -533,7 +532,7 @@ function FreshStreet({ neon, glow }: { neon: string; glow: string }) {
         filter={`url(#${neon})`}
       />
       <rect x="58" y="143.4" width="156" height="11.4" rx="1.4" fill={MAPLE_DARK} opacity="0.92" />
-      <NeonWord x={136} y={153} text="GROCERY" size={11} width={100} lit neon={neon} />
+      <NeonWord x={136} y={153} text="GROCERY" size={12} spacing={5} lit neon={neon} />
       <StripedAwning x={46} y={160} w={180} h={14} stripes={16} a={MAPLE} b={CREAM_LIGHT} />
       <GlowSpot cx={86} cy={198} r={34} glow={glow} />
       <GlowSpot cx={187} cy={198} r={30} glow={glow} />
