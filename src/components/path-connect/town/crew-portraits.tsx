@@ -209,6 +209,24 @@ export function BettyDoylePortrait({ showBanner = true, ...svg }: CrewPortraitPr
           <stop offset="1" stopColor={GLOW_DEEP} stopOpacity="0" />
         </radialGradient>
       </defs>
+      <path
+        d="M64 64c6-2.4 12.4-1.6 16.6 2l0.8 32c-4.6 2-10.4 2.2-17.4 0.4z"
+        fill={mix(hair, hairShade, 0.5)}
+      />
+      <ellipse cx="76" cy="58" rx="9" ry="16" fill={hair} />
+      <path
+        d="M68 40c9-4 18-1 21 7 3 8 1.6 16-0.4 24-2 8-1.6 15 1.4 21 2 4 2.6 9.4 1 13.6-1.2 3.2-4 4.6-7 4-3.6-1.4-5-5.6-5-10-1.6-8-1-17 0.6-27 1.4-7 1-13-2.4-17.6-2.2-3-5.4-5-9.2-5.6z"
+        fill={hair}
+      />
+      <path
+        d="M83 46c3 6 3.4 13 1.6 20.6-1.6 7-1.8 14 0 20 1.4 3.4 1.6 7 0.8 10.4M78 45c2.4 4.6 2.8 10 1.6 15.4"
+        stroke={hairShade}
+        strokeWidth="1"
+        strokeLinecap="round"
+        fill="none"
+        opacity="0.7"
+      />
+      <Shine d="M86.6 52c1 4 1 8 0.2 12" width={1} opacity={0.35} />
       <path d="M24 140v-12c1.4-16 11-25.6 25-29h20c18 2 32 12.4 34 30v11z" fill={denim} />
       <path
         d="M103 140v-11c-2-14-10-22.6-20-26.6 8 6 12 14.6 12 26.6v11z"
@@ -255,20 +273,6 @@ export function BettyDoylePortrait({ showBanner = true, ...svg }: CrewPortraitPr
       <circle cx="70.4" cy="102.6" r="3" fill={BRASS} />
       <circle cx="70.4" cy="102.6" r="3" fill="none" stroke={GOLD_DARK} strokeWidth="0.6" />
       <path d="M71 100.4l-1.8 2.6h1.4l-0.8 2.2 2.4-3h-1.5l1-1.8z" fill={CREAM_LIGHT} />
-      <ellipse cx="76" cy="58" rx="9" ry="16" fill={hair} />
-      <path
-        d="M68 40c9-4 18-1 21 7 3 8 1.6 16-0.4 24-2 8-1.6 15 1.4 21 2 4 2.6 9.4 1 13.6-1.2 3.2-4 4.6-7 4-3.6-1.4-5-5.6-5-10-1.6-8-1-17 0.6-27 1.4-7 1-13-2.4-17.6-2.2-3-5.4-5-9.2-5.6z"
-        fill={hair}
-      />
-      <path
-        d="M83 46c3 6 3.4 13 1.6 20.6-1.6 7-1.8 14 0 20 1.4 3.4 1.6 7 0.8 10.4M78 45c2.4 4.6 2.8 10 1.6 15.4"
-        stroke={hairShade}
-        strokeWidth="1"
-        strokeLinecap="round"
-        fill="none"
-        opacity="0.7"
-      />
-      <Shine d="M86.6 52c1 4 1 8 0.2 12" width={1} opacity={0.35} />
       <circle cx="29" cy="99" r="17" fill={`url(#${glow})`} />
       <path
         d="M29 92.4a6 6 0 0 0-3.4 10.8c0.8 0.6 1.2 1.4 1.2 2.4h4.4c0-1 0.4-1.8 1.2-2.4A6 6 0 0 0 29 92.4z"
