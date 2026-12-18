@@ -364,6 +364,42 @@ function LakeCottage({
   );
 }
 
+/** The plank ramp stepping down from the left end of Dotty's deck onto the beach sand. */
+function BeachRamp({ worn }: { worn: boolean }) {
+  const top = worn ? PLANK : WOOD_LIGHT;
+  const line = worn ? "#9a8a72" : WOOD;
+  const planks = Array.from({ length: 5 }, (_, i) => {
+    const u = (i + 0.5) / 5;
+    return [r2(196.4 - 15 * u), r2(748 + 1.6 * u)] as const;
+  });
+  return (
+    <g>
+      <ellipse cx="182.2" cy="751.6" rx="5.4" ry="1.2" fill={SHADOW} />
+      <path d="M196.4 750.2L181.4 751.4V751.8L196.4 753.4Z" fill={worn ? "#8d7c66" : WOOD_DARK} />
+      <path d="M196.4 748L181.4 749.6V751.4L196.4 750.2Z" fill={top} />
+      {planks.map(([x, y], i) =>
+        worn && i === 2 ? (
+          <path
+            key={x}
+            d={`M${r2(x - 1.4)} ${r2(y + 0.3)}l2.8 -0.6v2.4l-2.8 0.6z`}
+            fill={HOLE}
+            opacity="0.55"
+          />
+        ) : (
+          <path
+            key={x}
+            d={`M${x} ${r2(y + 0.1)}v2`}
+            stroke={line}
+            strokeWidth="0.5"
+            transform={worn && i === 4 ? `rotate(14 ${x} ${r2(y + 1.3)})` : undefined}
+          />
+        ),
+      )}
+      <path d="M196.4 748L181.4 749.6" stroke={line} strokeWidth="0.5" />
+    </g>
+  );
+}
+
 /** Dotty's boat rental and snack shack on stilts at the water's edge. */
 function SnackShack({ x, y, wear }: { x: number; y: number; wear: number }) {
   const paint = (hex: string) => restoring(hex, 1 - wear);
@@ -974,19 +1010,7 @@ export function BluebirdLakeMap({ completedLevels, ...svg }: BluebirdLakeMapProp
           />
         </g>
 
-        <path
-          d="M184 712C192 724 200 734 206 744"
-          stroke={dockWorn ? PLANK : WOOD_LIGHT}
-          strokeWidth="7"
-          fill="none"
-        />
-        <path
-          d="M184 712C192 724 200 734 206 744"
-          stroke={dockWorn ? "#9a8a72" : WOOD}
-          strokeWidth="7"
-          strokeDasharray="0.8 3"
-          fill="none"
-        />
+        <BeachRamp worn={dockWorn} />
         {[260, 280, 300, 320, 336].map((px, i) => (
           <Piling
             key={`dock-${px}`}
