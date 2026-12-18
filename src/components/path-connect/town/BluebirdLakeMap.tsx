@@ -39,16 +39,14 @@ import {
   Sparkles,
   StationWagon,
 } from "./bluebird-lake-kit";
-import {
-  BluebirdLakeBandstand,
-  BluebirdLakeLibrary,
-  LakesideBoathouse,
-  LakesideSwimmingPool,
-} from "./bluebird-lake-minis";
+import { BluebirdLakeBandstand } from "./BluebirdLakeBandstand";
+import { BluebirdLakeLibrary } from "./BluebirdLakeLibrary";
 import { BluebirdLakeWelcomeSign } from "./BluebirdLakeWelcomeSign";
 import { MissingShingles, ScrubTuft } from "./cedar-hollow-kit";
 import { LampPost, Sedan, WorkTruck } from "./kit";
+import { LakesideBoathouse } from "./LakesideBoathouse";
 import { LakesideDancePavilion } from "./LakesideDancePavilion";
+import { LakesideSwimmingPool } from "./LakesideSwimmingPool";
 import { buildingJobs } from "./maple-falls";
 import {
   CORAL,
