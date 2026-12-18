@@ -13,43 +13,81 @@ import {
 import { Sailboat, SERIF } from "./bluebird-lake-kit";
 import { BROWN, CORAL, CREAM_LIGHT, GOLD, SHADOW, svgId, WOOD } from "./palette";
 
-const SKIN = "#f2c6a0";
-const SKIN_SHADE = "#dfa682";
-const SKIN_DEEP = "#bf8460";
-const HAIR = "#9a5230";
-const HAIR_DARK = "#73391f";
-const HAIR_LIGHT = "#c0764a";
-const LIPSTICK = "#c8423c";
-const LENS = "#2f4d5c";
-const LENS_LIGHT = "#5f8fa6";
+const SKIN = "#f4cba8";
+const SKIN_SHADE = "#e3ad8a";
+const SKIN_DEEP = "#c48a66";
+const SKIN_GLOW = "#fde3cc";
+const HAIR = "#9b4a26";
+const HAIR_DARK = "#6e2f17";
+const HAIR_LIGHT = "#c9733f";
+const IRIS = "#6b4426";
+const LASH = "#2e1d16";
+const LIPSTICK = "#c43a36";
+const LIPSTICK_DARK = "#9c2a28";
+const LENS = "#3f6577";
 const FRAME = "#3b2a26";
 const PEARL = "#f7f1e6";
 
-const SCARF_DOTS: [number, number][] = [
-  [44, 46],
-  [52, 40],
-  [61, 37],
-  [70, 40],
-  [77, 47],
-  [48, 54],
-  [57, 46],
-  [66, 46],
-  [73, 54],
-  [39, 58],
-  [81, 59],
-  [36, 70],
-  [84, 71],
-  [38, 82],
-  [82, 83],
+const r = (n: number) => +n.toFixed(2);
+
+/** Silk-print rosettes on the headscarf band, as (x, y). */
+const SCARF_PRINT: [number, number][] = [
+  [42.4, 49.6],
+  [48.4, 43.8],
+  [55.6, 40.6],
+  [63.4, 40.4],
+  [70.8, 43.2],
+  [77, 48.6],
 ];
 
-const CURLS = [46, 51.4, 56.8, 63.2, 68.6, 74];
+/** One almond eye with winged liner and lashes; `side` -1 is her right (viewer's left). */
+function Eye({ cx, side }: { cx: number; side: -1 | 1 }) {
+  const o = side;
+  const outer = cx + 3.8 * o;
+  const inner = cx - 3.4 * o;
+  return (
+    <g>
+      <path d={`M${inner} 67.6Q${cx} 63.6 ${outer} 66.8Q${cx} 69.8 ${inner} 67.6z`} fill="white" />
+      <circle cx={cx + 0.3 * o} cy="67" r="1.9" fill={IRIS} />
+      <circle cx={cx + 0.3 * o} cy="67" r="0.9" fill={LASH} />
+      <circle cx={cx + 0.9 * o} cy="66.3" r="0.55" fill="white" />
+      <path
+        d={`M${inner - 0.2 * o} 67.4Q${cx} 63 ${outer} 66.6l${r(1.8 * o)} -1.6`}
+        stroke={LASH}
+        strokeWidth="1.1"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        fill="none"
+      />
+      <path
+        d={`M${cx + 1.6 * o} 64.6l${r(0.5 * o)} -1.2M${cx + 2.8 * o} 65.2l${r(0.8 * o)} -1.1`}
+        stroke={LASH}
+        strokeWidth="0.6"
+        strokeLinecap="round"
+      />
+      <path
+        d={`M${inner + 0.6 * o} 64.6Q${cx} 62.4 ${outer - 0.2 * o} 64.4`}
+        stroke={SKIN_SHADE}
+        strokeWidth="0.6"
+        fill="none"
+        opacity="0.7"
+      />
+      <path
+        d={`M${inner - 0.6 * o} 62.4Q${cx - 0.4 * o} 59.4 ${outer + 0.6 * o} 61.6`}
+        stroke={HAIR_DARK}
+        strokeWidth="1.1"
+        strokeLinecap="round"
+        fill="none"
+      />
+    </g>
+  );
+}
 
 /**
- * Dotty Carmichael: runs the boat rental and snack shack on the beach. A lake-blue polka-dot
- * headscarf with a pennant-red border tied under the chin over auburn pin curls, cat-eye
- * sunglasses, a red-lipstick grin, pearl studs and a crisp white blouse with a pointed collar,
- * red piping and a bluebird brooch.
+ * Dotty Carmichael: runs the boat rental and snack shack on the beach, a bright, confident woman
+ * in her early forties. Glossy auburn 1950s waves under a lake-blue silk headscarf knotted at the
+ * side, cat-eye sunglasses perched on top, winged liner, classic red lipstick, pearl studs and a
+ * crisp white open-collar summer blouse with red piping and a small bluebird brooch.
  */
 export function DottyCarmichaelPortrait({
   showBanner = true,
@@ -90,7 +128,26 @@ export function DottyCarmichaelPortrait({
         <path d="M0 92q30-4 60-2t60 0V132H0z" fill={LAKE} opacity="0.8" />
         <path d="M8 88h10M98 90h12M20 98h8" stroke="white" strokeWidth="0.8" opacity="0.6" />
         <Sailboat x={100} y={88} s={0.36} />
-        <circle cx="60" cy="58" r="36" fill="#f6ead6" opacity="0.85" />
+        <circle cx="60" cy="60" r="36" fill="#f6ead6" opacity="0.85" />
+
+        <path
+          d="M36 64c-3-18 7-31 24-31s27 13 24 31c3 10 6 20 3 28-2 6-10 7-13 2 1-8 0-16-3-22H49c-3 6-4 14-3 22-3 5-11 4-13-2-3-8 0-18 3-28z"
+          fill={HAIR}
+        />
+        <path
+          d="M37 78c-2 6-2 12 0 15M83 78c2 6 2 12 0 15"
+          stroke={HAIR_DARK}
+          strokeWidth="1"
+          fill="none"
+          opacity="0.6"
+        />
+        <path
+          d="M33 90c2 5 8 6 11 3M87 90c-2 5-8 6-11 3"
+          stroke={HAIR_LIGHT}
+          strokeWidth="1.4"
+          strokeLinecap="round"
+          fill="none"
+        />
 
         <path d="M14 140v-14c2-17 16-27 32-29h28c16 2 30 12 32 29v14z" fill={BIRCH} />
         <path d="M106 140v-14c-2-14-10-22-20-26 8 6 12 14 12 26v14z" fill={BIRCH_SHADE} />
@@ -101,8 +158,28 @@ export function DottyCarmichaelPortrait({
           strokeLinecap="round"
           fill="none"
         />
-        <path d="M60 104v30" stroke={BIRCH_SHADE} strokeWidth="1" />
-        {[112, 122].map((y) => (
+
+        <path d="M54.4 84h11.2v12c-3 3-8.2 3-11.2 0z" fill={SKIN_SHADE} />
+        <path d="M48 97c4 0 8-1 12-3 4 2 8 3 12 3l-12 17z" fill={SKIN} />
+        <path
+          d="M54 99c2 1.6 4 2.4 6 2.4s4-0.8 6-2.4"
+          stroke={SKIN_SHADE}
+          strokeWidth="0.7"
+          fill="none"
+        />
+        <path d="M58 104.6a2 1.2 0 0 0 4 0" stroke={SKIN_SHADE} strokeWidth="0.6" fill="none" />
+
+        <path d="M48 96l12 18-16 6-9-16c3-4 8-7 13-8z" fill={BIRCH} />
+        <path d="M72 96l-12 18 16 6 9-16c-3-4-8-7-13-8z" fill={BIRCH} />
+        <path
+          d="M48 96l12 18-16 6-9-16M72 96l-12 18 16 6 9-16"
+          stroke={PENNANT}
+          strokeWidth="1.1"
+          strokeLinejoin="round"
+          fill="none"
+        />
+        <path d="M60 114v20" stroke={BIRCH_SHADE} strokeWidth="1" />
+        {[120, 129].map((y) => (
           <circle
             key={y}
             cx="60"
@@ -114,184 +191,193 @@ export function DottyCarmichaelPortrait({
           />
         ))}
 
-        <path d="M52 86h16v12c-4 5-12 5-16 0z" fill={SKIN_SHADE} />
-        <path d="M51 96c3 4 6 6 9 7 3-1 6-3 9-7l1 4c-3 4-7 6-10 7-3-1-7-3-10-7z" fill={SKIN} />
-
-        <path d="M50 96l10 9-13 9-11-12c4-3 9-5 14-6z" fill={BIRCH} />
-        <path d="M70 96l-10 9 13 9 11-12c-4-3-9-5-14-6z" fill={BIRCH} />
-        <path
-          d="M50 96l10 9-13 9-11-12M70 96l-10 9 13 9 11-12"
-          stroke={PENNANT}
-          strokeWidth="1.2"
-          strokeLinejoin="round"
-          fill="none"
-        />
-        <path d="M47 114l-2 1M73 114l2 1" stroke={BIRCH_SHADE} strokeWidth="0.8" />
-
-        <g transform="translate(80 118)">
-          <ellipse cx="0" cy="0" rx="4.4" ry="2.8" fill={LAKE} />
+        <g transform="translate(73 110) rotate(-16)">
+          <ellipse cx="0" cy="0" rx="4.2" ry="2.6" fill={LAKE} />
           <path d="M-1 0c2-1 4 0 4 2-2 1-4 0-4-2z" fill="#d9784e" />
-          <circle cx="3.4" cy="-1.6" r="1.8" fill={LAKE} />
-          <path d="M5 -1.8l1.6 0.4-1.6 0.6z" fill={GOLD} />
-          <path d="M-4.4 0.6l-2.6 1.4 0.6-2z" fill={LAKE_DARK} />
-          <circle cx="3.8" cy="-1.9" r="0.4" fill={BROWN} />
+          <circle cx="3.2" cy="-1.5" r="1.7" fill={LAKE} />
+          <path d="M4.7 -1.7l1.5 0.4-1.5 0.6z" fill={GOLD} />
+          <path d="M-4.2 0.6l-2.4 1.3 0.6-1.9z" fill={LAKE_DARK} />
+          <path d="M-2.6 -0.8c1.4-1 3-1 4-0.2" stroke={LAKE_DARK} strokeWidth="0.6" fill="none" />
+          <circle cx="3.6" cy="-1.8" r="0.4" fill={BROWN} />
         </g>
 
         <path
-          d="M33 74c-2-16 2-34 12-42 9-6 21-6 30 0 10 8 14 26 12 42l-6 14H39z"
+          d="M43.6 64c0-13 7.2-20.4 16.4-20.4S76.4 51 76.4 64v5c0 12-7.6 20.6-16.4 20.6S43.6 81 43.6 69z"
+          fill={SKIN}
+        />
+        <path
+          d="M72.4 54c3.6 6 4.6 13 3.8 19.6-1.4 8-6.4 13.6-13 15.4 6.4-4.6 9.8-10.6 10-18.4 0.2-6-0.2-11.6-0.8-16.6z"
+          fill={SKIN_SHADE}
+          opacity="0.4"
+        />
+        <path
+          d="M45.6 74c1.6 3.4 3.6 5.4 5.6 6.4M74.4 74c-1.6 3.4-3.6 5.4-5.6 6.4"
+          stroke={SKIN_SHADE}
+          strokeWidth="1.4"
+          strokeLinecap="round"
+          fill="none"
+          opacity="0.55"
+        />
+        <ellipse
+          cx="49.4"
+          cy="71.6"
+          rx="3.4"
+          ry="1.6"
+          fill={SKIN_GLOW}
+          opacity="0.8"
+          transform="rotate(-18 49.4 71.6)"
+        />
+        <ellipse
+          cx="70.6"
+          cy="71.6"
+          rx="3.4"
+          ry="1.6"
+          fill={SKIN_GLOW}
+          opacity="0.8"
+          transform="rotate(18 70.6 71.6)"
+        />
+        <ellipse cx="49" cy="74.4" rx="4" ry="2.6" fill={CORAL} opacity="0.32" />
+        <ellipse cx="71" cy="74.4" rx="4" ry="2.6" fill={CORAL} opacity="0.32" />
+
+        <path
+          d="M40.6 70c-2-14 4-26 19.4-27 10.6-0.6 19 6 20 17-4-7-9-10.4-15.4-10.6-4.4 3.4-10.6 5.4-17.6 5.6-2.4 4-3.4 9.4-2.6 15-1.6 0-3-0.4-3.8 0z"
+          fill={HAIR}
+        />
+        <path
+          d="M44 58c4-1 10-3 14-7M50 48c4-1 8-2 11-4M66 50c4 0 8 2 11 6"
+          stroke={HAIR_LIGHT}
+          strokeWidth="1.2"
+          strokeLinecap="round"
+          fill="none"
+        />
+        <path
+          d="M43 64c0-4 1-8 3-10M46.6 54.4c5.6-0.8 11-3 14.6-6"
+          stroke={HAIR_DARK}
+          strokeWidth="0.8"
+          strokeLinecap="round"
+          fill="none"
+          opacity="0.7"
+        />
+        <path d="M77 58c2 4 3 9 2.4 14 1.6 0 3-0.4 3.6 0 1-6 0-11-2-15z" fill={HAIR} />
+
+        <path
+          d="M37.4 56c3.6-11 12-17.6 22.6-17.6S79 45 82.6 56l-3.8 1.6C75.6 48.4 68.6 43 60 43s-15.6 5.4-18.8 14.6z"
           fill={LAKE_LIGHT}
         />
-        <path d="M80 50c5 8 7 18 6 26l-5 12h-6c5-10 6-24 5-38z" fill={LAKE} opacity="0.35" />
-
-        <path d="M42 66c0-14 8-22 18-22s18 8 18 22v7c0 12-8 19-18 19s-18-7-18-19z" fill={SKIN} />
         <path
-          d="M73 54c4 6 5 14 4 21-2 8-7 13-14 15 7-5 11-11 11-20 0-6-1-11-1-16z"
-          fill={SKIN_SHADE}
-          opacity="0.45"
+          d="M37.4 56c3.6-11 12-17.6 22.6-17.6S79 45 82.6 56M41.2 57.6C44.4 48.4 51.4 43 60 43s15.6 5.4 18.8 14.6"
+          stroke={PENNANT}
+          strokeWidth="0.9"
+          fill="none"
         />
-
-        <path d="M41 70c-3-2-3 8 1 9M79 70c3-2 3 8-1 9" fill={HAIR} />
-        {CURLS.map((cx, i) => (
+        {SCARF_PRINT.map(([cx, cy]) => (
           <g key={cx}>
-            <circle cx={cx} cy={i % 2 ? 51.6 : 52.4} r="3.4" fill={HAIR} />
-            <path
-              d={`M${cx - 1.6} ${i % 2 ? 51 : 51.8}a1.8 1.8 0 1 1 2.6 2`}
-              stroke={HAIR_DARK}
-              strokeWidth="0.8"
-              fill="none"
-            />
-            <path
-              d={`M${cx - 2} ${i % 2 ? 49.6 : 50.4}q1.4-1 3 -0.4`}
-              stroke={HAIR_LIGHT}
-              strokeWidth="0.6"
-              fill="none"
-            />
+            <circle cx={cx} cy={cy} r="1.3" fill="white" />
+            <circle cx={cx} cy={cy} r="0.55" fill={PENNANT} />
           </g>
         ))}
-        <path d="M38 70c-1-4 1-9 4-12 1 4 1 9 0 13zM82 70c1-4-1-9-4-12-1 4-1 9 0 13z" fill={HAIR} />
+        <path
+          d="M82 55c3-2 6-1 6.6 1.6 0.6 2.6-1.6 4.6-4.6 4.2-2.4-0.4-3.6-3.2-2-5.8z"
+          fill={LAKE_LIGHT}
+          stroke={PENNANT}
+          strokeWidth="0.8"
+        />
+        <path
+          d="M86 60c2 4 3.6 9 3 14l-3.4-2c0.4-4 0-8-1.6-11.4z"
+          fill={LAKE_LIGHT}
+          stroke={PENNANT}
+          strokeWidth="0.7"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M88 58c3.6 2 6 5.6 7 10l-3.4-0.4c-1-3.4-2.6-6-4.8-7.8z"
+          fill={LAKE}
+          stroke={PENNANT}
+          strokeWidth="0.7"
+          strokeLinejoin="round"
+        />
+        <circle cx="86.6" cy="66" r="0.8" fill="white" />
+
+        <g transform="translate(0 3.4)">
+          <path
+            d="M47 37.6c0.6-1.6 2-2.4 3.6-2.4h5.6c1.2 0 1.8 0.8 1.6 2-0.4 2.6-2.4 4.2-5 4.2-2.8 0-5.2-1.4-5.8-3.8zM73 37.6c-0.6-1.6-2-2.4-3.6-2.4h-5.6c-1.2 0-1.8 0.8-1.6 2 0.4 2.6 2.4 4.2 5 4.2 2.8 0 5.2-1.4 5.8-3.8z"
+            fill={LENS}
+            opacity="0.9"
+          />
+          <path
+            d="M44.6 34.6l2.6 1.4c0.6-0.6 1.6-0.8 3.4-0.8h5.6c1.2 0 1.8 0.8 1.6 2-0.4 2.6-2.4 4.2-5 4.2-2.8 0-5.2-1.4-5.8-3.8M75.4 34.6l-2.6 1.4c-0.6-0.6-1.6-0.8-3.4-0.8h-5.6c-1.2 0-1.8 0.8-1.6 2 0.4 2.6 2.4 4.2 5 4.2 2.8 0 5.2-1.4 5.8-3.8M58.2 36.4q1.8-1 3.6 0"
+            stroke={FRAME}
+            strokeWidth="1.3"
+            strokeLinejoin="round"
+            strokeLinecap="round"
+            fill="none"
+          />
+          <path
+            d="M49 36.6l3.4 3M65 36.6l2.4 2.2"
+            stroke="white"
+            strokeWidth="0.6"
+            opacity="0.55"
+          />
+          <circle cx="45.4" cy="35.2" r="0.6" fill={GOLD} />
+          <circle cx="74.6" cy="35.2" r="0.6" fill={GOLD} />
+        </g>
+
+        <Eye cx={52.6} side={-1} />
+        <Eye cx={67.4} side={1} />
 
         <path
-          d="M37 58c1-16 10-26 23-26s22 10 23 26c-8-6-15-8-23-8s-15 2-23 8z"
-          fill={LAKE_LIGHT}
-        />
-        <path
-          d="M37 58c8-6 15-8 23-8s15 2 23 8"
-          stroke={PENNANT}
-          strokeWidth="2.6"
+          d="M59.4 72.6q-1 2 0.2 2.8 1.2 0.6 2.6-0.2"
+          stroke={SKIN_DEEP}
+          strokeWidth="0.9"
           strokeLinecap="round"
           fill="none"
         />
         <path
-          d="M37.4 56.4c8-5.6 14.6-7.4 22.6-7.4s14.6 1.8 22.6 7.4"
-          stroke="white"
+          d="M59.6 68.4v4.4"
+          stroke={SKIN_GLOW}
+          strokeWidth="1"
+          strokeLinecap="round"
+          opacity="0.7"
+        />
+
+        <path
+          d="M53.6 80.4c2-1.6 3.8-2.2 5.2-1.4 0.8 0.4 1.6 0.4 2.4 0 1.4-0.8 3.2-0.2 5.2 1.4-4.2 1-8.6 1-12.8 0z"
+          fill={LIPSTICK}
+        />
+        <path
+          d="M53.6 80.4c4.2 1 8.6 1 12.8 0-1.6 4.6-4 6.4-6.4 6.4s-4.8-1.8-6.4-6.4z"
+          fill={LIPSTICK}
+        />
+        <path
+          d="M55.2 81.2c3.2 0.8 6.4 0.8 9.6 0-0.8 1.6-2.4 2.2-4.8 2.2s-4-0.6-4.8-2.2z"
+          fill="white"
+        />
+        <path
+          d="M57.4 85.2q2.6 0.8 5.2 0"
+          stroke={SKIN_GLOW}
           strokeWidth="0.6"
-          strokeDasharray="1.4 1.4"
-          fill="none"
-          opacity="0.8"
-        />
-        <path
-          d="M34 62c-1 10 1 20 5 26l4-2c-3-7-5-16-4-24zM86 62c1 10-1 20-5 26l-4-2c3-7 5-16 4-24z"
-          fill={LAKE_LIGHT}
-        />
-        <path
-          d="M39 64c-1 8 1 16 4 22M81 64c1 8-1 16-4 22"
-          stroke={PENNANT}
-          strokeWidth="1.6"
-          fill="none"
-        />
-        {SCARF_DOTS.map(([cx, cy]) => (
-          <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="1.5" fill="white" opacity="0.9" />
-        ))}
-        <path
-          d="M44 38c5-4 10-5 16-5"
-          stroke="white"
-          strokeWidth="1.4"
           strokeLinecap="round"
-          fill="none"
           opacity="0.6"
         />
-
-        <circle cx="42.6" cy="82" r="1.7" fill={PEARL} />
-        <circle cx="77.4" cy="82" r="1.7" fill={PEARL} />
-        <circle cx="42.1" cy="81.5" r="0.5" fill="white" />
-        <circle cx="76.9" cy="81.5" r="0.5" fill="white" />
-
-        <path d="M54 90c2 2 4 4 6 7 2-3 4-5 6-7l3 2c-2 3-5 6-9 9-4-3-7-6-9-9z" fill={PENNANT} />
-        <circle cx="60" cy="96.4" r="2.4" fill={PENNANT_DARK} />
-        <path d="M58 97l-8 10 4 1 6-8zM62 97l8 10-4 1-6-8z" fill={PENNANT} />
-        <path d="M59 98l-6 8M61 98l6 8" stroke={PENNANT_DARK} strokeWidth="0.6" opacity="0.6" />
-        <circle cx="54.6" cy="104" r="0.9" fill="white" opacity="0.85" />
-        <circle cx="65.4" cy="104" r="0.9" fill="white" opacity="0.85" />
-
         <path
-          d="M46 62.4q4.6-3 9.4-1.2M64.6 61.2q4.8-1.8 9.4 1.2"
-          stroke={HAIR_DARK}
-          strokeWidth="1.3"
-          strokeLinecap="round"
+          d="M53.6 80.4c4.2 1 8.6 1 12.8 0"
+          stroke={LIPSTICK_DARK}
+          strokeWidth="0.5"
           fill="none"
         />
-
         <path
-          d="M43 65.6c0-1.6 1.2-2.4 3-2.4h8.2c1.6 0 2.4 1 2.2 2.4-0.4 4-3 6.6-6.8 6.6-3.6 0-6.6-2.6-6.6-6.6z"
-          fill={LENS}
-        />
-        <path
-          d="M77 65.6c0-1.6-1.2-2.4-3-2.4h-8.2c-1.6 0-2.4 1-2.2 2.4 0.4 4 3 6.6 6.8 6.6 3.6 0 6.6-2.6 6.6-6.6z"
-          fill={LENS}
-        />
-        <path
-          d="M45 65c1.4-0.6 4-0.8 6.4-0.6l-5.4 5c-1-1.2-1.4-2.8-1-4.4zM75 65c-1.4-0.6-4-0.8-6.4-0.6l3 3.6"
-          fill={LENS_LIGHT}
-          opacity="0.75"
-        />
-        <path
-          d="M68 70.4c1 0.6 2 0.8 3 0.6"
-          stroke="white"
+          d="M52.4 79.6q0.6 1 1.4 1.2M67.6 79.6q-0.6 1-1.4 1.2"
+          stroke={SKIN_DEEP}
           strokeWidth="0.6"
           strokeLinecap="round"
-          opacity="0.5"
-        />
-        <path
-          d="M40.4 61.6l3.2 2.2c0.6-0.6 1.4-0.8 2.4-0.8h8.2c1.8 0 3 1.2 2.8 3-0.4 4.6-3.4 7.6-7.6 7.6-4 0-7.6-3-7.6-7.6 0-1-0.6-2.6-1.4-4.4z"
-          stroke={FRAME}
-          strokeWidth="1.5"
-          strokeLinejoin="round"
           fill="none"
         />
-        <path
-          d="M79.6 61.6l-3.2 2.2c-0.6-0.6-1.4-0.8-2.4-0.8h-8.2c-1.8 0-3 1.2-2.8 3 0.4 4.6 3.4 7.6 7.6 7.6 4 0 7.6-3 7.6-7.6 0-1 0.6-2.6 1.4-4.4z"
-          stroke={FRAME}
-          strokeWidth="1.5"
-          strokeLinejoin="round"
-          fill="none"
-        />
-        <path d="M56.8 65.4q3.2-1.6 6.4 0" stroke={FRAME} strokeWidth="1.3" fill="none" />
-        <circle cx="41.6" cy="62.6" r="0.7" fill={GOLD} />
-        <circle cx="78.4" cy="62.6" r="0.7" fill={GOLD} />
+        <circle cx="66.4" cy="77" r="0.45" fill={HAIR_DARK} />
 
-        <circle cx="46.6" cy="78.4" r="3.6" fill={CORAL} opacity="0.45" />
-        <circle cx="73.4" cy="78.4" r="3.6" fill={CORAL} opacity="0.45" />
-        <path
-          d="M60 70q-2 5.6-0.4 7.6 1.8 0.8 3.4-0.2"
-          stroke={SKIN_DEEP}
-          strokeWidth="1.1"
-          strokeLinecap="round"
-          fill="none"
-        />
-        <path d="M51.6 81.2c2.6 6 14.2 6 16.8 0-5.6 1.4-11.2 1.4-16.8 0z" fill={LIPSTICK} />
-        <path d="M53 81.8c2.4 3.4 11.6 3.4 14 0-4.6 0.8-9.4 0.8-14 0z" fill="white" />
-        <path
-          d="M51.6 81.2c3-1.4 5.6-1.8 8.4-0.6 2.8-1.2 5.4-0.8 8.4 0.6"
-          stroke={LIPSTICK}
-          strokeWidth="1.4"
-          fill="none"
-        />
-        <path
-          d="M51.4 80.4q-1 0.4-1.6 1.6M68.6 80.4q1 0.4 1.6 1.6"
-          stroke={SKIN_DEEP}
-          strokeWidth="0.7"
-          strokeLinecap="round"
-        />
+        <circle cx="43.8" cy="75.6" r="1.6" fill={PEARL} />
+        <circle cx="76.2" cy="75.6" r="1.6" fill={PEARL} />
+        <circle cx="43.3" cy="75.1" r="0.5" fill="white" />
+        <circle cx="75.7" cy="75.1" r="0.5" fill="white" />
       </g>
       {showBanner && (
         <g>
