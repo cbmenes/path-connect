@@ -105,7 +105,6 @@ export function CaptainEarlDobbsPortrait({
         <path d="M0 84q30-3 60-1t60 0V132H0z" fill={RIVER} />
         <path d="M6 92h12M92 96h14M20 102h8" stroke={RIVER_LIGHT} strokeWidth="0.8" />
         <Paddlewheeler x={98} y={88} s={0.15} />
-        <circle cx="60" cy="62" r="36" fill="#f6ead6" opacity="0.85" />
 
         <path d="M14 140v-14c2-17 16-27 32-29h28c16 2 30 12 32 29v14z" fill={NAVY} />
         <path d="M106 140v-14c-2-14-10-22-20-26 8 6 12 14 12 26v14z" fill={NAVY_DARK} />
@@ -159,18 +158,16 @@ export function CaptainEarlDobbsPortrait({
         <ellipse cx="71.6" cy="74" rx="4" ry="2.6" fill={CORAL} opacity="0.28" />
 
         <path
+          d="M50.4 97.8c2.8 1.8 6 2.6 9.6 2.6s6.8-0.8 9.6-2.6l0.2 1.8c-2.8 2.4-6.2 3.4-9.8 3.4s-7-1-9.8-3.4z"
+          fill={NAVY_DARK}
+          opacity="0.16"
+        />
+        <path
           d="M42.4 60v12c0 9 1.6 17 4.4 22 3 5 8 6.4 13.2 6.4s10.2-1.4 13.2-6.4c2.8-5 4.4-13 4.4-22V60h-2.4v11c0 3.4-0.6 6.2-2.2 8.6-1.4 2-3 3.6-4.6 4.8-1.2 3-4.6 5-8.4 5s-7.2-2-8.4-5c-1.6-1.2-3.2-2.8-4.6-4.8-1.6-2.4-2.2-5.2-2.2-8.6V60z"
           fill={BEARD}
         />
         <path
-          d="M47 84c2 6 6 11 13 12.4 7-1.4 11-6.4 13-12.4"
-          stroke={BEARD_SHADE}
-          strokeWidth="1"
-          strokeLinecap="round"
-          fill="none"
-        />
-        <path
-          d="M50 90c3 3 6 4.6 10 5M70 90c-3 3-6 4.6-10 5M43.8 76c0.4 4 1.4 7 2.8 9.6M76.2 76c-0.4 4-1.4 7-2.8 9.6M56 92c2.6 0.8 5.4 0.8 8 0"
+          d="M51 91c3 2.6 6 4 9 4.4M69 91c-3 2.6-6 4-9 4.4M56 92.4c2.6 0.8 5.4 0.8 8 0"
           stroke={BEARD_SHADE}
           strokeWidth="0.7"
           strokeLinecap="round"
