@@ -255,6 +255,7 @@ export function BettyDoylePortrait({ showBanner = true, ...svg }: CrewPortraitPr
       <circle cx="70.4" cy="102.6" r="3" fill={BRASS} />
       <circle cx="70.4" cy="102.6" r="3" fill="none" stroke={GOLD_DARK} strokeWidth="0.6" />
       <path d="M71 100.4l-1.8 2.6h1.4l-0.8 2.2 2.4-3h-1.5l1-1.8z" fill={CREAM_LIGHT} />
+      <ellipse cx="76" cy="58" rx="9" ry="16" fill={hair} />
       <path
         d="M68 40c9-4 18-1 21 7 3 8 1.6 16-0.4 24-2 8-1.6 15 1.4 21 1.4 2.8 0.6 5.6-2 6.6-3.6 1.4-7-1-8.4-5-2.4-6.6-1.4-14 0-21 1.4-7 1-13-2.4-17.6-2.2-3-5.4-5-9.2-5.6z"
         fill={hair}
