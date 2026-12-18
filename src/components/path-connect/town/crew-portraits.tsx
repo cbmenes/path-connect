@@ -4,10 +4,12 @@ import {
   BRASS,
   BRASS_LIGHT,
   BRICK,
+  BRICK_DARK,
   BROWN,
   BROWN_SOFT,
   CHROME,
   CORAL,
+  CREAM_EDGE,
   CREAM_LIGHT,
   CREAM_SHADE,
   GLOW,
@@ -22,7 +24,6 @@ import {
   PA_DARK,
   SHADOW,
   svgId,
-  TIRE,
   WATER,
   WATER_SOFT,
   WOOD,
@@ -535,30 +536,21 @@ export function WallyPetersonPortrait({ showBanner = true, ...svg }: CrewPortrai
       <Head skin={skin} shade={shade} rx={18.6} />
       <path d="M41.4 76q4 10 12 14" stroke={shade} strokeWidth="1" fill="none" opacity="0.6" />
       <path
-        d="M41.6 62c-1-10 2-18 8-22h20c6 4 9 12 8.8 22-3-6-9-9.6-18.4-9.6S44.6 56 41.6 62z"
+        d="M41.4 64c-1.6-9 0.4-16 5-20 4-3.6 9-5 14-5s10.4 1.4 14 5c4.6 4 6.4 11 4.8 20-1.4-5-4-8.6-8-10.6-4-2-8.6-2.6-13-2.2-5 0.4-9.6 2-12.6 6.4-1.6 2.2-3 4-4.2 6.4z"
         fill={hair}
       />
       <path d="M41.4 57.4c-0.8 3.4-0.8 6.6 0.2 9.6l2.4-1.2c-0.6-2.6-0.6-5.4 0-8z" fill={taper} />
       <path d="M78.6 57.4c0.8 3.4 0.8 6.6-0.2 9.6l-2.4-1.2c0.6-2.6 0.6-5.4 0-8z" fill={taper} />
       <path
-        d="M41.6 60c-1.2-7-0.6-13 2.6-18 4-6.6 11-10 19-10.2 8-0.2 14.4 3 16.6 8.6 1.4 3.6 1 7.6-0.6 11-0.2 3-0.4 5.6-0.8 8.6-1.2-4.6-3.4-8-6.6-10-5.4-3.2-12.4-4-19.2-2.2-4.6 1.2-8 4-11 12.2z"
-        fill={hair}
-      />
-      <path
-        d="M47.6 46c0.4-7.4 6-12.6 14.6-13.6 7.6-0.8 14 1.6 16.8 6.4-5.6-1.6-11.4-1.2-16.4 0.6-6 2.2-10.6 4.2-15 6.6z"
+        d="M47.4 46.6c3-4.4 9-6.8 16-6.6 7 0.2 12 3.4 14.6 8.6-5-3.4-10.6-4.6-16.4-4-5.4 0.6-9.6 2.4-14.2 2z"
         fill={hairShade}
-        opacity="0.55"
+        opacity="0.5"
       />
-      <path
-        d="M49 47.2c-0.6-9.6 5.4-16.8 15-17.8 8-0.8 14.4 2.4 16.2 7.6-6.4-1.8-13-1-18.4 1.6-5.4 2.6-9.4 5.4-12.8 8.6z"
-        fill={hair}
-      />
-      <path d="M47.6 44.6q-2.4 4.4-3.2 11.6" stroke={hairShade} strokeWidth="1.2" fill="none" />
+      <path d="M47.8 41.6q-1.8 5.4-2.6 12.4" stroke={taper} strokeWidth="0.9" fill="none" />
       <Shine
-        d="M52 43c4.4-6 11-9 19-8.4M51 50.6c5-4.4 11.6-6 18.6-5M72 39.6c4 1.2 6.6 4 7.4 7.6"
+        d="M51 44.4c4-3 10-4.4 16-3.6M50.6 49.4c5-3 11-4 17-3.2M70.4 44c3 1.2 5.4 3.4 6.6 6.4"
         opacity={0.42}
       />
-      <path d="M58.4 50.6c-3.2 1.4-4.4 3.8-3.8 6.4 0.8-2 2-3.2 4.2-4z" fill={hair} />
       <path
         d="M45.6 63q4.4-3.2 9.4-1.2M65.4 63.6q4.6-1.4 9 0.6"
         stroke={hair}
@@ -593,10 +585,6 @@ export function WallyPetersonPortrait({ showBanner = true, ...svg }: CrewPortrai
   );
 }
 
-const NAVY = "#34405a";
-const NAVY_DARK = "#262f44";
-const NAVY_LIGHT = "#465473";
-
 function MalteseCross({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${scale})`}>
@@ -611,9 +599,9 @@ function MalteseCross({ x, y, scale = 1 }: { x: number; y: number; scale?: numbe
 }
 
 /**
- * Chief Hank Burrows, fire marshal: salt-and-pepper temples under a navy peaked chief's cap
- * with a brass Maltese cross, a steady wink, and an open-collar navy fire-department work
- * shirt with a brick-red shoulder patch, brass snaps and a chief's shield on the pocket.
+ * Chief Hank Burrows, fire marshal: salt-and-pepper temples under a brick-red leather fireman's
+ * helmet with a brass front shield, a steady wink, and a tan canvas turnout coat with brass
+ * clasps and a chief's badge, worn open over a cream henley work shirt.
  */
 export function HankBurrowsPortrait({ showBanner = true, ...svg }: CrewPortraitProps) {
   const skin = "#ecbe98";
@@ -622,39 +610,51 @@ export function HankBurrowsPortrait({ showBanner = true, ...svg }: CrewPortraitP
   const hairDark = "#5a4a3f";
   const hairGray = "#b8b1a6";
   const brows = "#857869";
+  const canvas = "#c9a46e";
+  const canvasDark = "#a5814d";
+  const canvasLight = "#dfc196";
   return (
     <PortraitFrame member={crewMember("hank")} showBanner={showBanner} svg={svg}>
-      <Body fill={NAVY} shade={NAVY_DARK} />
+      <Body fill={canvas} shade={canvasDark} />
       <path d={NECK} fill={shade} />
-      <path d="M50 97l10 15 10-15z" fill={shade} />
-      <path d="M52.4 100.6q7.6 6 15.2 0l-1.4 3q-6.2 4.6-12.4 0z" fill={CREAM_LIGHT} />
-      <path d="M60 112v14" stroke={NAVY_DARK} strokeWidth="1" />
-      {[116, 122].map((y) => (
-        <circle key={y} cx="61.6" cy={y} r="1.1" fill={BRASS} />
+      <path d="M45 99h30l-15 18z" fill={CREAM_LIGHT} />
+      <path d="M51 98.4q9 6.4 18 0" stroke={CREAM_SHADE} strokeWidth="1.8" fill="none" />
+      <path d="M58.6 102v9.4h2.8V102" stroke={CREAM_SHADE} strokeWidth="0.8" fill="none" />
+      {[104.6, 108.6].map((y) => (
+        <circle key={y} cx="60" cy={y} r="0.8" fill={CREAM_EDGE} />
       ))}
-      {["M49.6 95.4l10.4 16.6-12.8-1.4-5.4-11.2z", "M70.4 95.4l-10.4 16.6 12.8-1.4 5.4-11.2z"].map(
+      {[
+        "M18 140v-12c2-15 13-25 28-28.6l14.6 16.6V140z",
+        "M102 140v-12c-2-15-13-25-28-28.6l-14.6 16.6V140z",
+      ].map((d) => (
+        <path key={d} d={d} fill={canvas} />
+      ))}
+      <path
+        d="M102 140v-12c-2-13-9-21-19-25.6 6 5 9 13 9 25.6v12z"
+        fill={canvasDark}
+        opacity="0.45"
+      />
+      <Shine d="M24 122c2-8 8-14 16-17" width={1.6} opacity={0.45} />
+      <path d="M60 116v24" stroke={canvasDark} strokeWidth="1" />
+      {["M47.4 95.6l6.6 12.2-9.2 1.8-4.6-10.4z", "M72.6 95.6l-6.6 12.2 9.2 1.8 4.6-10.4z"].map(
         (d) => (
-          <path key={d} d={d} fill={NAVY_LIGHT} stroke={NAVY_DARK} strokeWidth="0.8" />
+          <path key={d} d={d} fill={canvasLight} stroke={canvasDark} strokeWidth="0.8" />
         ),
       )}
-      {[40, 70].map((x) => (
-        <g key={x}>
-          <path d={`M${x} 113h12v10H${x}z`} fill={NAVY_DARK} opacity="0.35" />
-          <path d={`M${x - 0.4} 112h12.8l-1 4.4-5.4 1.4-5.4-1.4z`} fill={NAVY_LIGHT} />
-          <circle cx={x + 6} cy="116.4" r="1" fill={BRASS} />
+      {[118, 124].map((y) => (
+        <g key={y}>
+          <rect x="55.6" y={y - 1.5} width="8.8" height="3" rx="1.4" fill={BRASS} />
+          <circle cx="57.4" cy={y} r="0.7" fill={BRASS_LIGHT} />
+          <circle cx="62.6" cy={y} r="0.7" fill={BRASS_LIGHT} />
         </g>
       ))}
-      <g transform="translate(28 112) rotate(-12)">
-        <circle r="5.4" fill={BRICK} />
-        <MalteseCross x={0} y={0} scale={0.5} />
-      </g>
-      <g transform="translate(76 106)">
+      <path d="M68 117h14l-1 4-6 1.4-6-1.4z" fill={canvasDark} opacity="0.7" />
+      <g transform="translate(75.6 113)">
         <path d="M0 -7l6 2c0 6-2 10-6 12.4-4-2.4-6-6.4-6-12.4z" fill={BRASS} />
         <path d="M0 -4.6l3.8 1.3c0 4-1.4 6.8-3.8 8.4-2.4-1.6-3.8-4.4-3.8-8.4z" fill={BRASS_LIGHT} />
         <MalteseCross x={0} y={0.2} scale={0.42} />
         <Shine d="M-4.4 -4.2l2.6-0.9" width={0.9} opacity={0.7} />
       </g>
-      <path d="M44.2 109v4M47.6 109v4" stroke={BRASS} strokeWidth="1" strokeLinecap="round" />
       <Head skin={skin} shade={shade} rx={19.4} />
       <path d="M40.4 58c-2 5-2 11 0 15 1-2 2-4 3-5-1-3-1-7 0-10z" fill={hairGray} />
       <path d="M79.6 58c2 5 2 11 0 15-1-2-2-4-3-5 1-3 1-7 0-10z" fill={hairGray} />
@@ -664,23 +664,39 @@ export function HankBurrowsPortrait({ showBanner = true, ...svg }: CrewPortraitP
         strokeWidth="1"
         fill="none"
       />
+      <path d="M39.6 56c-1.4-14 7.6-25 20.4-25s21.8 11 20.4 25z" fill={BRICK} />
       <path
-        d="M33 46c0-7 12-12 27-12s27 5 27 12c0 2.6-1.6 4.8-4 6.4H37c-2.4-1.6-4-3.8-4-6.4z"
-        fill={NAVY}
-      />
-      <path
-        d="M78 38c6 2 9 5 9 8 0 2.6-1.6 4.8-4 6.4h-6c3-4 4-9 1-14.4z"
-        fill={NAVY_DARK}
+        d="M70 33.6c7 4 10.6 12 10.4 22.4h-6c0.4-9-1.2-16.6-4.4-22.4z"
+        fill={BRICK_DARK}
         opacity="0.5"
       />
-      <Shine d="M40 40c6-3 13-4 20-4" opacity={0.4} />
-      <path d="M38 52h44v5.4H38z" fill={NAVY_DARK} />
-      <path d="M39 54.8h42" stroke={BRASS} strokeWidth="1.3" />
-      <circle cx="39.4" cy="54.8" r="1.4" fill={BRASS_LIGHT} />
-      <circle cx="80.6" cy="54.8" r="1.4" fill={BRASS_LIGHT} />
-      <path d="M37 57h46l-0.4 1.6c-4 4.6-12 6.6-22.6 6.6s-18.6-2-22.6-6.6z" fill={TIRE} />
-      <Shine d="M44 61c6 1.4 26 1.4 32 0" opacity={0.45} />
-      <MalteseCross x={60} y={44.6} scale={0.9} />
+      <path
+        d="M60 31.6v24M60 31.6q-8 8-11.4 24.4M60 31.6q8 8 11.4 24.4M60 31.6q-14 7-17.6 23.6M60 31.6q14 7 17.6 23.6"
+        stroke={BRICK_DARK}
+        strokeWidth="0.8"
+        fill="none"
+        opacity="0.55"
+      />
+      <Shine d="M45 44a18 18 0 0 1 9-9.6" opacity={0.45} />
+      <ellipse cx="60" cy="31" rx="3" ry="2" fill={BRASS} />
+      <path
+        d="M27 59c3-4.4 17-6.6 33-6.6s30 2.2 33 6.6c-2 4.6-15 7-33 7s-31-2.4-33-7z"
+        fill={BRICK_DARK}
+      />
+      <path
+        d="M30 58.6c5-3 17-4.4 30-4.4s25 1.4 30 4.4"
+        stroke={BRICK}
+        strokeWidth="1.4"
+        fill="none"
+      />
+      <Shine d="M36 61.6c8 2 40 2 48 0" opacity={0.3} />
+      <path d="M60 36l9 3.2v9.4c0 5-4 8-9 10.4-5-2.4-9-5.4-9-10.4v-9.4z" fill={BRASS} />
+      <path
+        d="M60 39l6.2 2.2v7c0 3.6-2.8 5.8-6.2 7.6-3.4-1.8-6.2-4-6.2-7.6v-7z"
+        fill={CREAM_LIGHT}
+      />
+      <MalteseCross x={60} y={47.4} scale={0.62} />
+      <Shine d="M53 40.4l3.4-1.2" width={0.9} opacity={0.7} />
       <path
         d="M46 67q4.4-2 9-0.4M65.4 67.4q4.6-0.6 9 1.4"
         stroke={brows}
