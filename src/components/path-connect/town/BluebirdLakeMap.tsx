@@ -101,14 +101,14 @@ const PLANK = "#bfae92";
 /** The lakeshore drive, in from the west along the beach and up the shore to the north woods. */
 const DRIVE: Seg[] = [
   [
-    [-10, 744],
-    [80, 744],
-    [150, 734],
-    [182, 702],
+    [-10, 749],
+    [86, 749],
+    [166, 744],
+    [192, 710],
   ],
   [
-    [182, 702],
-    [212, 672],
+    [192, 710],
+    [216, 678],
     [214, 624],
     [212, 566],
   ],
@@ -188,7 +188,7 @@ const SLOTS: {
   groundY: number;
   truck: [x: number, y: number, flip: boolean];
 }[] = [
-  { art: LakesideDancePavilion, cx: 82, width: 162, groundY: 716, truck: [168, 752, true] },
+  { art: LakesideDancePavilion, cx: 78, width: 152, groundY: 715, truck: [168, 752, true] },
   { art: BluebirdLakeBandstand, cx: 98, width: 138, groundY: 594, truck: [182, 614, true] },
   { art: LakesideSwimmingPool, cx: 98, width: 152, groundY: 456, truck: [184, 476, true] },
   { art: BluebirdLakeLibrary, cx: 96, width: 148, groundY: 318, truck: [184, 340, true] },
@@ -197,7 +197,7 @@ const SLOTS: {
 
 /** Lamp posts on the lake side of the drive as (segment, t). */
 const LAMPS: [seg: number, t: number][] = [
-  [0, 0.22],
+  [0, 0.1],
   [0, 0.62],
   [1, 0.2],
   [1, 0.72],
