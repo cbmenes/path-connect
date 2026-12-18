@@ -14,7 +14,15 @@ import {
   POND_DARK,
   POND_LIGHT,
 } from "./cedar-hollow";
-import { CedarTree, Fieldstone, OakTree, WaterWheel } from "./cedar-hollow-kit";
+import {
+  CedarTree,
+  CrackedPane,
+  Fieldstone,
+  MissingShingles,
+  OakTree,
+  ScrubTuft,
+  WaterWheel,
+} from "./cedar-hollow-kit";
 import {
   AlsBarberShop,
   CedarHollowSchool,
@@ -147,6 +155,24 @@ const RIDGE_TREES: [kind: "cedar" | "oak", x: number, y: number, scale: number][
 
 const HAZE = "#e4e6d2";
 const soft = (hex: string, amount = 0.36) => mix(hex, HAZE, amount);
+const r2 = (n: number) => +n.toFixed(2);
+const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
+
+const PLANK = "#b5a892";
+const HOLE = "#5b4535";
+const DRY_GRASS = "#c9b88a";
+const DRY_GRASS_DARK = "#b09a6c";
+const DRY_EARTH = "#c4ab83";
+const ASPHALT_CRACK = "#7e735f";
+const ASPHALT_PATCH = "#9d917c";
+const POTHOLE = "#857965";
+const ROAD_MID = "#c3b59e";
+const MURK = "#7f8466";
+const SCUM = "#8f9a62";
+const REED = "#6f7a48";
+const CATTAIL = "#6b4a2e";
+const MOSS = "#7d8a5a";
+const SCRUB_STROKE = "#8f7a52";
 
 /** A mill-worker cottage: board walls, cedar-shingle gable, stone chimney. Background scenery. */
 function Cottage({
@@ -157,6 +183,7 @@ function Cottage({
   roof = CEDAR,
   lit,
   flip,
+  wear = 0,
 }: {
   x: number;
   y: number;
@@ -165,9 +192,12 @@ function Cottage({
   roof?: string;
   lit: number;
   flip?: boolean;
+  /** 0–1 neglect: boarded and broken windows, torn roofing, a hanging shutter, weeds. */
+  wear?: number;
 }) {
   const h = w * 0.46;
   const win = mix(GRIME, GLOW_SOFT, lit);
+  const at = (f: number) => r2(w * f);
   return (
     <g transform={`translate(${x} ${y}) scale(${flip ? -1 : 1} 1)`} opacity="0.92">
       <ellipse cx="0" cy="1" rx={w * 0.58} ry="2.6" fill={SHADOW} opacity="0.6" />
@@ -199,12 +229,39 @@ function Cottage({
         fill={soft(CEDAR_DARK)}
       />
       <rect x={-w / 2 - 1} y="-2" width={w + 2} height="2" fill={soft(MILLSTONE)} />
+      {wear > 0 && (
+        <g opacity={r2(wear)}>
+          <MissingShingles x={at(0.04)} y={r2(-h - w * 0.22)} w={at(0.2)} h={at(0.09)} />
+          <path
+            d={`M${-w / 2 + 2} ${r2(-h + 2)}v${r2(h * 0.5)}M${at(0.44)} ${r2(-h + 2)}v${r2(h * 0.36)}`}
+            stroke={GRAY}
+            strokeWidth="1.4"
+            opacity="0.3"
+          />
+          <CrackedPane x={at(0.14)} y={r2(-h * 0.72)} w={at(0.2)} h={r2(h * 0.36)} />
+          <path
+            d={`M${at(-0.39)} ${r2(-h * 0.76)}L${at(-0.13)} ${r2(-h * 0.32)}M${at(-0.13)} ${r2(-h * 0.76)}L${at(-0.39)} ${r2(-h * 0.32)}`}
+            stroke={PLANK}
+            strokeWidth="1.5"
+          />
+          <rect
+            x={at(0.36)}
+            y={r2(-h * 0.72)}
+            width={at(0.07)}
+            height={r2(h * 0.36)}
+            fill={soft(CEDAR)}
+            transform={`rotate(20 ${at(0.36)} ${r2(-h * 0.72)})`}
+          />
+          <ScrubTuft x={at(-0.42)} y={0} s={0.45} />
+          <ScrubTuft x={at(0.4)} y={0} s={0.4} flip />
+        </g>
+      )}
     </g>
   );
 }
 
 /** A small cedar outbuilding with a shed roof. */
-function Shed({ x, y, w }: { x: number; y: number; w: number }) {
+function Shed({ x, y, w, wear = 0 }: { x: number; y: number; w: number; wear?: number }) {
   const h = w * 0.6;
   return (
     <g transform={`translate(${x} ${y})`} opacity="0.9">
@@ -223,6 +280,18 @@ function Shed({ x, y, w }: { x: number; y: number; w: number }) {
         fill={soft(CEDAR_DARK)}
       />
       <rect x={-w * 0.12} y={-h * 0.7} width={w * 0.24} height={h * 0.7} fill={soft(BROWN, 0.5)} />
+      {wear > 0 && (
+        <g opacity={r2(wear)}>
+          <rect x={r2(w * 0.24)} y={r2(-h + 2)} width="3" height={r2(h - 3)} fill={HOLE} />
+          <MissingShingles x={r2(-w * 0.36)} y={r2(-h - 1)} w={r2(w * 0.3)} h={3} angle={-11} />
+          <path
+            d={`M${r2(-w * 0.12)} ${r2(-h * 0.7)}l-3 1v${r2(h * 0.7 - 1)}l3 0`}
+            fill={soft(CEDAR_DARK)}
+          />
+          <ScrubTuft x={r2(-w * 0.44)} y={0} s={0.4} />
+          <ScrubTuft x={r2(w * 0.42)} y={0} s={0.46} flip />
+        </g>
+      )}
     </g>
   );
 }
@@ -236,6 +305,7 @@ function TuckedStore({
   wall,
   awning,
   lit,
+  wear = 0,
 }: {
   x: number;
   y: number;
@@ -244,35 +314,47 @@ function TuckedStore({
   wall: string;
   awning: string;
   lit: number;
+  /** 0–1 neglect: a sign hanging off one nail, a sagging awning, a boarded window, weeds. */
+  wear?: number;
 }) {
   const h = w * 0.9;
+  const signX = r2(-w * 0.42);
+  const signY = r2(-h * 0.77);
+  const sag = r2(h * 0.08 + 3.4 * wear);
   return (
     <g transform={`translate(${x} ${y})`} opacity="0.92">
       <ellipse cx="0" cy="1" rx={w * 0.56} ry="2.4" fill={SHADOW} opacity="0.6" />
       <rect x={-w / 2} y={-h} width={w} height={h} fill={soft(wall)} />
       <rect x={-w / 2 - 1.4} y={-h - 2} width={w + 2.8} height="3" fill={soft(CREAM)} />
-      <rect
-        x={-w * 0.42}
-        y={-h * 0.86}
-        width={w * 0.84}
-        height={h * 0.18}
-        rx="1"
-        fill={soft(CEDAR_DARK)}
+      <g transform={wear > 0 ? `rotate(${r2(8 * wear)} ${signX} ${signY})` : undefined}>
+        <rect
+          x={-w * 0.42}
+          y={-h * 0.86}
+          width={w * 0.84}
+          height={h * 0.18}
+          rx="1"
+          fill={soft(CEDAR_DARK)}
+        />
+        <text
+          x="0"
+          y={-h * 0.72}
+          textAnchor="middle"
+          fontSize={h * 0.11}
+          fontWeight="800"
+          textLength={w * 0.74}
+          lengthAdjust="spacingAndGlyphs"
+          fill={
+            wear > 0 ? mix(soft(CREAM_LIGHT, 0.2), GRAY, r2(wear * 0.45)) : soft(CREAM_LIGHT, 0.2)
+          }
+          fontFamily={SERIF}
+        >
+          {sign}
+        </text>
+      </g>
+      <path
+        d={`M${r2(-w * 0.4)} ${r2(-h * 0.6)}h${r2(w * 0.8)}v${sag}L${r2(-w * 0.4)} ${r2(-h * 0.52)}z`}
+        fill={soft(awning)}
       />
-      <text
-        x="0"
-        y={-h * 0.72}
-        textAnchor="middle"
-        fontSize={h * 0.11}
-        fontWeight="800"
-        textLength={w * 0.74}
-        lengthAdjust="spacingAndGlyphs"
-        fill={soft(CREAM_LIGHT, 0.2)}
-        fontFamily={SERIF}
-      >
-        {sign}
-      </text>
-      <rect x={-w * 0.4} y={-h * 0.6} width={w * 0.8} height={h * 0.08} fill={soft(awning)} />
       <rect
         x={-w * 0.4}
         y={-h * 0.5}
@@ -282,6 +364,24 @@ function TuckedStore({
       />
       <rect x={w * 0.16} y={-h * 0.5} width={w * 0.22} height={h * 0.5} fill={soft(CEDAR_DARK)} />
       <rect x={-w / 2} y={-h * 0.12} width={w * 0.56} height={h * 0.12} fill={soft(CREAM_SHADE)} />
+      {wear > 0 && (
+        <g opacity={r2(wear)}>
+          <path d={`M${r2(w * 0.34)} ${r2(-h * 0.6 + sag)}l1.6 4 1.6-3.4z`} fill={soft(awning)} />
+          <path
+            d={`M${r2(-w * 0.43)} ${r2(-h * 0.47)}L${r2(w * 0.13)} ${r2(-h * 0.19)}M${r2(w * 0.13)} ${r2(-h * 0.47)}L${r2(-w * 0.43)} ${r2(-h * 0.19)}`}
+            stroke={PLANK}
+            strokeWidth="1.8"
+          />
+          <path
+            d={`M${-w / 2 + 3} ${r2(-h + 2)}v${r2(h * 0.4)}M${r2(w * 0.42)} ${r2(-h + 2)}v${r2(h * 0.3)}`}
+            stroke={GRAY}
+            strokeWidth="1.6"
+            opacity="0.3"
+          />
+          <ScrubTuft x={r2(-w * 0.46)} y={0} s={0.5} />
+          <ScrubTuft x={r2(w * 0.44)} y={0} s={0.42} flip />
+        </g>
+      )}
     </g>
   );
 }
@@ -294,10 +394,13 @@ export function CedarHollowWelcomeSign({
   x,
   y,
   scale = 1,
+  wear = 0,
 }: {
   x: number;
   y: number;
   scale?: number;
+  /** 0–1 neglect: a sun-grayed plank hanging askew and weeds at the posts instead of flowers. */
+  wear?: number;
 }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${scale})`}>
@@ -335,101 +438,136 @@ export function CedarHollowWelcomeSign({
         </g>
       ))}
       <WaterWheel x={0} y={-98} r={10} wood={CEDAR_LIGHT} woodDark={CEDAR_DARK} />
-      {[-30, 30].map((cx) => (
+      {wear > 0 && (
+        <g opacity={r2(wear)}>
+          <rect x="-62" y="-90" width="124" height="10" rx="5" fill={GRAY} opacity="0.3" />
+          <path d="M-48 -82v82M48 -82v82" stroke={GRAY} strokeWidth="9" opacity="0.22" />
+          <circle cx="-46" cy="-30" r="2.4" fill={MOSS} opacity="0.7" />
+          <circle cx="49" cy="-14" r="2" fill={MOSS} opacity="0.7" />
+        </g>
+      )}
+      <g transform={wear > 0 ? `rotate(${r2(4 * wear)} -30 -80)` : undefined}>
+        {[-30, 30].map((cx) => (
+          <path
+            key={cx}
+            d={`M${cx} -80v4M${cx} -74v4`}
+            stroke={GRAY}
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          />
+        ))}
+        <path d="M-46 -68h92l3 4v24l-3 4h-92l-3-4v-24z" fill={CEDAR} />
+        <path d="M46 -68l3 4v24l-3 4h-3l3-4v-24l-3-4z" fill={CEDAR_DARK} opacity="0.5" />
         <path
-          key={cx}
-          d={`M${cx} -80v4M${cx} -74v4`}
-          stroke={GRAY}
-          strokeWidth="1.6"
-          strokeLinecap="round"
+          d="M-42 -62c20 2 50-2 84 1M-44 -44c26-2 56 2 86-1"
+          stroke={CEDAR_DARK}
+          strokeWidth="0.8"
+          fill="none"
+          opacity="0.55"
         />
-      ))}
-      <path d="M-46 -68h92l3 4v24l-3 4h-92l-3-4v-24z" fill={CEDAR} />
-      <path d="M46 -68l3 4v24l-3 4h-3l3-4v-24l-3-4z" fill={CEDAR_DARK} opacity="0.5" />
-      <path
-        d="M-42 -62c20 2 50-2 84 1M-44 -44c26-2 56 2 86-1"
-        stroke={CEDAR_DARK}
-        strokeWidth="0.8"
-        fill="none"
-        opacity="0.55"
-      />
-      <path
-        d="M-44 -66h70"
-        stroke={CEDAR_LIGHT}
-        strokeWidth="1"
-        strokeLinecap="round"
-        opacity="0.7"
-      />
-      <text
-        x="0"
-        y="-56.4"
-        textAnchor="middle"
-        fontSize="7.4"
-        fontStyle="italic"
-        fontWeight="600"
-        fill={CREAM_LIGHT}
-        fontFamily={SERIF}
-      >
-        Welcome to
-      </text>
-      <text
-        x="0.6"
-        y="-42.6"
-        textAnchor="middle"
-        fontSize="14"
-        fontWeight="800"
-        textLength="80"
-        lengthAdjust="spacingAndGlyphs"
-        fill={CEDAR_DARK}
-        opacity="0.6"
-        fontFamily={SERIF}
-      >
-        Cedar Hollow
-      </text>
-      <text
-        x="0"
-        y="-43.4"
-        textAnchor="middle"
-        fontSize="14"
-        fontWeight="800"
-        textLength="80"
-        lengthAdjust="spacingAndGlyphs"
-        fill={CREAM}
-        fontFamily={SERIF}
-      >
-        Cedar Hollow
-      </text>
-      <path d="M-20 -36v5M20 -36v5" stroke={GRAY} strokeWidth="0.8" />
-      <path d="M-34 -31h68l2 2v8l-2 2h-68l-2-2v-8z" fill={CEDAR_DARK} />
-      <text
-        x="0"
-        y="-23.2"
-        textAnchor="middle"
-        fontSize="5"
-        fontWeight="800"
-        letterSpacing="0.4"
-        textLength="62"
-        lengthAdjust="spacingAndGlyphs"
-        fill={CREAM_LIGHT}
-        fontFamily="inherit"
-      >
-        EST. 1887 · POP. 860
-      </text>
-      {[-56, -42, 40, 54].map((fx, i) => (
-        <g key={fx}>
-          <path d={`M${fx - 6} 0a6 5 0 0 1 12 0z`} fill={SAGE} />
-          <path d={`M${fx - 2} -1v-4M${fx + 2.4} -1v-5`} stroke={SAGE_DARK} strokeWidth="0.8" />
-          {[
-            [fx - 2, -5.6],
-            [fx + 2.4, -6.6],
-          ].map(([cx, cy]) => (
-            <g key={cx}>
-              <circle cx={cx} cy={cy} r="2.2" fill={i % 2 ? CORAL : GOLD} />
-              <circle cx={cx} cy={cy} r="0.9" fill={BROWN} />
+        <path
+          d="M-44 -66h70"
+          stroke={CEDAR_LIGHT}
+          strokeWidth="1"
+          strokeLinecap="round"
+          opacity="0.7"
+        />
+        <text
+          x="0"
+          y="-56.4"
+          textAnchor="middle"
+          fontSize="7.4"
+          fontStyle="italic"
+          fontWeight="600"
+          fill={CREAM_LIGHT}
+          fontFamily={SERIF}
+        >
+          Welcome to
+        </text>
+        <text
+          x="0.6"
+          y="-42.6"
+          textAnchor="middle"
+          fontSize="14"
+          fontWeight="800"
+          textLength="80"
+          lengthAdjust="spacingAndGlyphs"
+          fill={CEDAR_DARK}
+          opacity="0.6"
+          fontFamily={SERIF}
+        >
+          Cedar Hollow
+        </text>
+        <text
+          x="0"
+          y="-43.4"
+          textAnchor="middle"
+          fontSize="14"
+          fontWeight="800"
+          textLength="80"
+          lengthAdjust="spacingAndGlyphs"
+          fill={CREAM}
+          fontFamily={SERIF}
+        >
+          Cedar Hollow
+        </text>
+        <path d="M-20 -36v5M20 -36v5" stroke={GRAY} strokeWidth="0.8" />
+        <path d="M-34 -31h68l2 2v8l-2 2h-68l-2-2v-8z" fill={CEDAR_DARK} />
+        <text
+          x="0"
+          y="-23.2"
+          textAnchor="middle"
+          fontSize="5"
+          fontWeight="800"
+          letterSpacing="0.4"
+          textLength="62"
+          lengthAdjust="spacingAndGlyphs"
+          fill={CREAM_LIGHT}
+          fontFamily="inherit"
+        >
+          EST. 1887 · POP. 860
+        </text>
+        {wear > 0 && (
+          <g opacity={r2(wear)}>
+            <path d="M-46 -68h92l3 4v24l-3 4h-92l-3-4v-24z" fill={GRAY} opacity="0.3" />
+            <path d="M-34 -31h68l2 2v8l-2 2h-68l-2-2v-8z" fill={GRAY} opacity="0.3" />
+            <path
+              d="M-30 -66l4 10-3 6M22 -60l6 8M36 -48l-4 10"
+              stroke={CEDAR_DARK}
+              strokeWidth="0.9"
+              fill="none"
+            />
+            <circle cx="-38" cy="-40" r="2.6" fill={MOSS} opacity="0.6" />
+            <circle cx="40" cy="-62" r="1.8" fill={MOSS} opacity="0.6" />
+          </g>
+        )}
+      </g>
+      {wear > 0 && (
+        <g opacity={r2(wear)}>
+          {[-56, -42, 40, 54].map((fx, i) => (
+            <ScrubTuft key={fx} x={fx} y={0} s={0.8 + (i % 2) * 0.2} flip={i % 2 === 1} />
+          ))}
+        </g>
+      )}
+      {wear < 1 && (
+        <g opacity={wear > 0 ? r2(1 - wear) : undefined}>
+          {[-56, -42, 40, 54].map((fx, i) => (
+            <g key={fx}>
+              <path d={`M${fx - 6} 0a6 5 0 0 1 12 0z`} fill={SAGE} />
+              <path d={`M${fx - 2} -1v-4M${fx + 2.4} -1v-5`} stroke={SAGE_DARK} strokeWidth="0.8" />
+              {[
+                [fx - 2, -5.6],
+                [fx + 2.4, -6.6],
+              ].map(([cx, cy]) => (
+                <g key={cx}>
+                  <circle cx={cx} cy={cy} r="2.2" fill={i % 2 ? CORAL : GOLD} />
+                  <circle cx={cx} cy={cy} r="0.9" fill={BROWN} />
+                </g>
+              ))}
             </g>
           ))}
         </g>
-      ))}
+      )}
     </g>
   );
 }
@@ -724,6 +862,8 @@ function CedarMill({ progress }: { progress: number }) {
   const lit = progress >= 0.5;
   const wood = restoring(CEDAR, progress);
   const woodDark = restoring(CEDAR_DARK, progress);
+  const decay = 1 - progress;
+  const empty = "#4f4a43";
   return (
     <g>
       <rect x="210" y="674" width="13" height="114" fill={restoring(BRICK, progress)} />
@@ -733,7 +873,22 @@ function CedarMill({ progress }: { progress: number }) {
         strokeWidth="0.8"
         opacity="0.6"
       />
-      <rect x="208" y="670" width="17" height="5" rx="1" fill={restoring(BRICK_DARK, progress)} />
+      <rect
+        x="208"
+        y="670"
+        width="17"
+        height="5"
+        rx="1"
+        fill={restoring(BRICK_DARK, progress)}
+        transform={decay > 0 ? `rotate(${r2(-8 * decay)} 225 675)` : undefined}
+      />
+      {decay > 0 && (
+        <g opacity={r2(decay)}>
+          <path d="M210 694h5v4h-5zM217 736h6v4h-6z" fill={HOLE} opacity="0.7" />
+          <path d="M211 676v30M221 700v40" stroke={GRAY} strokeWidth="2" opacity="0.3" />
+          <ScrubTuft x={215} y={671} s={0.46} />
+        </g>
+      )}
       {lively && (
         <g fill={CREAM_LIGHT} opacity="0.7">
           <circle cx="218" cy="662" r="4" />
@@ -768,7 +923,7 @@ function CedarMill({ progress }: { progress: number }) {
         strokeLinejoin="round"
         fill="none"
       />
-      <rect x="155" y="706" width="14" height="16" fill={lit ? GLOW_SOFT : "#7d786e"} />
+      <rect x="155" y="706" width="14" height="16" fill={lit ? GLOW_SOFT : empty} />
       <path d="M162 706v16" stroke={woodDark} strokeWidth="1.2" />
       <path d="M160 701h18" stroke={woodDark} strokeWidth="2.4" strokeLinecap="round" />
       <path d="M176 701v8" stroke={GRAY} strokeWidth="0.6" />
@@ -790,11 +945,29 @@ function CedarMill({ progress }: { progress: number }) {
       {[132, 182].map((wx) => (
         <g key={wx}>
           <rect x={wx - 1.6} y="746" width="15.2" height="17.6" rx="1" fill={CREAM_SHADE} />
-          <rect x={wx} y="748" width="12" height="14" fill={lit ? GLOW_SOFT : "#7d786e"} />
+          <rect x={wx} y="748" width="12" height="14" fill={lit ? GLOW_SOFT : empty} />
           {lit && <rect x={wx} y="756" width="12" height="6" fill={GLOW_DEEP} opacity="0.35" />}
           <path d={`M${wx + 6} 748v14M${wx} 755h12`} stroke={CREAM_SHADE} strokeWidth="1.2" />
+          {!lit && (
+            <path
+              d={`M${wx + 2} 749l3 5-2 3 4 4M${wx + 9} 749l-2 4 3 2`}
+              stroke="white"
+              strokeWidth="0.5"
+              fill="none"
+              opacity="0.5"
+            />
+          )}
         </g>
       ))}
+      {!lit && (
+        <path
+          d="M157 708l4 6-2 3 3 4M166 708l-2 5"
+          stroke="white"
+          strokeWidth="0.5"
+          fill="none"
+          opacity="0.5"
+        />
+      )}
       <path d="M152 788v-20a10 10 0 0 1 20 0v20z" fill={woodDark} />
       <path d="M162 760v28" stroke={BROWN} strokeWidth="0.8" opacity="0.5" />
       <g>
@@ -814,6 +987,30 @@ function CedarMill({ progress }: { progress: number }) {
         />
         <circle cx="196" cy="779" r="2" fill={BROWN} opacity="0.6" />
       </g>
+      {decay > 0 && (
+        <g opacity={r2(decay)}>
+          <path
+            d="M124 740v22M146 742v14M180 742v26M202 738v30"
+            stroke={MOSS}
+            strokeWidth="3"
+            strokeLinecap="round"
+            opacity="0.45"
+          />
+          <path
+            d="M120 788c2-8 8-12 14-10 4-6 12-6 16 0v10zM172 788c2-6 8-8 12-4 4-4 10-2 12 4zM118 770c4-2 6 2 6 6l-6 2z"
+            fill={MOSS}
+            opacity="0.75"
+          />
+          <path
+            d="M134 724c4-4 10-4 12 0zM172 716c3-4 9-4 11 1zM154 708c2-3 6-3 8 0zM190 728c2-3 6-3 8 1z"
+            fill={MOSS}
+            opacity="0.85"
+          />
+          <MissingShingles x={176} y={718} w={12} h={5} angle={36} />
+          <ScrubTuft x={124} y={788} s={0.6} />
+          <ScrubTuft x={202} y={788} s={0.55} flip />
+        </g>
+      )}
       {lit && (
         <g>
           <path d="M176 788c0-5 1-8 4-8s4 3 4 8z" fill={CREAM_SHADE} />
@@ -835,6 +1032,27 @@ function CedarMill({ progress }: { progress: number }) {
         wood={wood}
         woodDark={woodDark}
       />
+      {decay > 0 && (
+        <g opacity={r2(decay)}>
+          <path
+            d="M96 740a26 26 0 0 1 22 4M80 770a26 26 0 0 0 8 14"
+            stroke={MOSS}
+            strokeWidth="3"
+            strokeLinecap="round"
+            fill="none"
+            opacity="0.8"
+          />
+          <path d="M78 792L132 766" stroke={CEDAR_DARK} strokeWidth="3.6" strokeLinecap="round" />
+          <path
+            d="M120 772l6-8M96 784l-2-8M108 778l8 2"
+            stroke={CEDAR_DARK}
+            strokeWidth="1.2"
+            strokeLinecap="round"
+          />
+          <path d="M92 792c4-5 12-6 18-2 4-3 10-2 12 2z" fill={BROWN} opacity="0.7" />
+          <path d="M34 726H66" stroke={HOLE} strokeWidth="1.4" opacity="0.6" />
+        </g>
+      )}
       {lively && (
         <g stroke={AQUA} strokeLinecap="round" fill="none">
           <path d="M100 728c4 2 6 6 6 10" strokeWidth="2.4" />
@@ -846,8 +1064,29 @@ function CedarMill({ progress }: { progress: number }) {
   );
 }
 
+function Cattails({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <path
+        d="M-4 0c-2-8-5-14-9-18 3 5 5 11 6 18zM5 0c2-9 5-15 9-19-2 6-4 12-5 19zM0 0c0-8 1-15 3-20-1 7-1 14-1 20z"
+        fill={REED}
+      />
+      <path
+        d="M-2 0c0-8-1-16-2-22M2 0c1-8 2-16 4-24M6 0c1-6 3-12 6-16"
+        stroke={REED}
+        strokeWidth="0.8"
+        fill="none"
+      />
+      <rect x="-5.2" y="-26" width="2.4" height="6" rx="1.2" fill={CATTAIL} />
+      <rect x="4.6" y="-28.4" width="2.4" height="6" rx="1.2" fill={CATTAIL} />
+      <rect x="10.4" y="-19" width="2.2" height="5" rx="1.1" fill={CATTAIL} />
+    </g>
+  );
+}
+
 function Millpond({ progress }: { progress: number }) {
-  const water = restoring(POND, progress);
+  const decay = 1 - progress;
+  const water = decay > 0 ? mix(restoring(POND, progress), MURK, r2(decay * 0.55)) : POND;
   return (
     <g>
       <path
@@ -886,6 +1125,28 @@ function Millpond({ progress }: { progress: number }) {
         strokeWidth="1.2"
         strokeLinecap="round"
       />
+      {decay > 0 && (
+        <g opacity={r2(decay)}>
+          <path
+            d="M6 734c8-4 20-3 26 1-6 4-20 4-26-1zM48 744c10-3 22-1 26 3-8 3-20 2-26-3zM16 776c8-3 18-2 22 2-6 3-16 3-22-2zM60 786c6-2 14-1 18 2-6 2-14 2-18-2z"
+            fill={SCUM}
+            opacity="0.75"
+          />
+          <path
+            d="M30 762l24 6M44 764l-4 4M40 790l8-6"
+            stroke={HOLE}
+            strokeWidth="1.4"
+            strokeLinecap="round"
+            opacity="0.7"
+          />
+          <Cattails x={8} y={724} s={0.9} />
+          <Cattails x={48} y={720} s={0.8} />
+          <Cattails x={86} y={732} s={0.85} />
+          <Cattails x={114} y={752} s={1} />
+          <Cattails x={4} y={798} s={0.9} />
+          <Cattails x={34} y={800} s={0.75} />
+        </g>
+      )}
       <g opacity={progress.toFixed(3)} fill="white">
         {[
           [30, 740],
@@ -940,9 +1201,20 @@ function Lane({ d }: { d: string }) {
 }
 
 /** The switchback road with its fieldstone retaining walls stepping down the hill. */
-function Switchbacks({ id }: { id: string }) {
+function Switchbacks({ id, decay }: { id: string; decay: number }) {
   return (
     <g>
+      {decay > 0 && (
+        <path
+          d={ROAD}
+          stroke={DRY_EARTH}
+          strokeWidth={ROAD_W + 16}
+          strokeDasharray="46 14 30 22"
+          strokeLinejoin="round"
+          fill="none"
+          opacity={r2(decay * 0.9)}
+        />
+      )}
       <g transform="translate(0 13)">
         <path
           d={ROAD}
@@ -997,6 +1269,7 @@ function Switchbacks({ id }: { id: string }) {
         strokeLinejoin="round"
         fill="none"
       />
+      {decay > 0 && <RoadWear decay={decay} />}
       <path
         d={ROAD}
         stroke={CREAM_LIGHT}
@@ -1005,11 +1278,226 @@ function Switchbacks({ id }: { id: string }) {
         strokeLinecap="round"
         strokeLinejoin="round"
         fill="none"
-        opacity="0.9"
+        opacity={r2(0.9 * (1 - decay * 0.45))}
+      />
+      {decay > 0 && (
+        <path
+          d={ROAD}
+          stroke={ROAD_MID}
+          strokeWidth="2.6"
+          strokeDasharray="0 40 22 50 12 70"
+          strokeLinejoin="round"
+          fill="none"
+          opacity={r2(decay)}
+        />
+      )}
+    </g>
+  );
+}
+
+const legAngle = (leg: number) => {
+  const { x1, y1, x2, y2 } = LEGS[leg - 1]!;
+  return r2((Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI);
+};
+
+const CRACKS: [leg: number, x: number, dy: number][] = [
+  [1, 330, 4],
+  [1, 196, -3],
+  [1, 92, 5],
+  [2, 108, -4],
+  [2, 250, 3],
+  [3, 140, 5],
+  [3, 262, -4],
+  [4, 160, 4],
+  [4, 318, -3],
+];
+const POTHOLES: [leg: number, x: number, dy: number, r: number][] = [
+  [1, 272, 5, 4.4],
+  [1, 140, 3, 3.2],
+  [2, 196, 5, 3.8],
+  [3, 214, 4, 4.2],
+  [4, 228, 5, 3.6],
+];
+const TAR_PATCHES: [leg: number, x: number, dy: number, w: number][] = [
+  [1, 176, -2, 14],
+  [3, 96, 3, 12],
+  [4, 268, 2, 16],
+  [2, 268, -3, 11],
+];
+
+/** Cracked, potholed and tar-patched asphalt on the neglected switchbacks. */
+function RoadWear({ decay }: { decay: number }) {
+  return (
+    <g opacity={r2(decay)}>
+      {TAR_PATCHES.map(([leg, x, dy, w]) => {
+        const y = r2(roadY(leg, x) + dy);
+        return (
+          <rect
+            key={`tar-${leg}-${x}`}
+            x={x - w / 2}
+            y={y - 3.4}
+            width={w}
+            height="6.8"
+            rx="1"
+            fill={ASPHALT_PATCH}
+            opacity="0.75"
+            transform={`rotate(${legAngle(leg)} ${x} ${y})`}
+          />
+        );
+      })}
+      {POTHOLES.map(([leg, x, dy, r]) => {
+        const y = r2(roadY(leg, x) + dy);
+        return (
+          <g key={`hole-${leg}-${x}`}>
+            <ellipse cx={x} cy={y} rx={r + 1} ry={r * 0.5 + 0.8} fill={ASPHALT_PATCH} />
+            <ellipse cx={x} cy={y + 0.3} rx={r} ry={r * 0.5} fill={POTHOLE} />
+            <path
+              d={`M${x - r} ${y}q${r} ${r2(r * 0.6)} ${r * 2} 0`}
+              stroke={ASPHALT_CRACK}
+              strokeWidth="0.6"
+              fill="none"
+            />
+          </g>
+        );
+      })}
+      <path
+        d={CRACKS.map(([leg, x, dy]) => {
+          const y = r2(roadY(leg, x) + dy);
+          return `M${x} ${y}l3-1.4 2.4 1.6 3.6-1.2 2 1.4 3-0.6M${x + 5.4} ${r2(y + 0.2)}l1 2.6-1.4 1.6M${x + 9} ${r2(y - 1)}l1.4-2.4`;
+        }).join("")}
+        stroke={ASPHALT_CRACK}
+        strokeWidth="0.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        fill="none"
       />
     </g>
   );
 }
+
+/** Wooden guardrail posts along a wall top; neglected, some lean and one is gone. */
+const GUARDRAILS: { leg: number; from: number; to: number; lean: number[]; missing: number[] }[] = [
+  { leg: 1, from: 240, to: 292, lean: [2], missing: [4] },
+  { leg: 2, from: 96, to: 168, lean: [5], missing: [] },
+  { leg: 3, from: 200, to: 296, lean: [3, 8], missing: [6] },
+  { leg: 4, from: 130, to: 238, lean: [1], missing: [9] },
+];
+
+function Guardrail({
+  leg,
+  from,
+  to,
+  lean,
+  missing,
+  progress,
+}: (typeof GUARDRAILS)[number] & { progress: number }) {
+  const decay = 1 - progress;
+  const post = restoring(CEDAR_DARK, progress);
+  const rail = restoring(CEDAR_LIGHT, progress);
+  const xs: number[] = [];
+  for (let x = from; x <= to; x += 9) xs.push(x);
+  const yAt = (x: number) => r2(roadY(leg, x) + ROAD_W / 2 + 1.6);
+  const rails = (lift: number) =>
+    xs
+      .slice(1)
+      .map((x, i) => {
+        const a = xs[i]!;
+        const sag = missing.includes(i) || missing.includes(i + 1) ? r2(3.2 * decay) : 0;
+        const mid = r2((yAt(a) + yAt(x)) / 2 - lift + sag);
+        return `M${a} ${yAt(a) - lift}Q${(a + x) / 2} ${mid} ${x} ${yAt(x) - lift}`;
+      })
+      .join("");
+  return (
+    <g>
+      <path d={rails(5.2)} stroke={rail} strokeWidth="1.4" fill="none" />
+      <path d={rails(2.6)} stroke={rail} strokeWidth="1.1" fill="none" opacity="0.85" />
+      {xs.map((x, i) => {
+        const y = yAt(x);
+        const gone = missing.includes(i);
+        const tilt = lean.includes(i) ? r2((i % 2 ? 18 : -16) * decay) : 0;
+        if (gone && decay >= 1) return null;
+        return (
+          <rect
+            key={x}
+            x={x - 0.9}
+            y={y - 6.6}
+            width="1.8"
+            height="6.6"
+            rx="0.4"
+            fill={post}
+            opacity={gone ? r2(1 - decay) : undefined}
+            transform={tilt ? `rotate(${tilt} ${x} ${y})` : undefined}
+          />
+        );
+      })}
+    </g>
+  );
+}
+
+const DRY_PATCHES: [x: number, y: number, rx: number, ry: number][] = [
+  [300, 700, 30, 8],
+  [252, 758, 22, 6],
+  [366, 770, 18, 5],
+  [60, 588, 14, 6],
+  [318, 600, 24, 6],
+  [378, 528, 12, 5],
+  [360, 410, 22, 6],
+  [326, 470, 14, 4],
+  [150, 482, 10, 4],
+  [40, 326, 20, 6],
+  [120, 262, 26, 7],
+  [384, 300, 10, 5],
+  [300, 150, 18, 5],
+  [20, 170, 14, 4],
+];
+
+/** Sunburnt tan and brown dry-grass patches across the neglected hillside. */
+function DryHillside({ decay }: { decay: number }) {
+  return (
+    <g opacity={r2(decay)}>
+      {DRY_PATCHES.map(([x, y, rx, ry], i) => (
+        <g key={`${x}-${y}`}>
+          <ellipse cx={x} cy={y} rx={rx} ry={ry} fill={DRY_GRASS} opacity="0.8" />
+          <ellipse
+            cx={r2(x + rx * (i % 2 ? 0.3 : -0.3))}
+            cy={r2(y + ry * 0.2)}
+            rx={r2(rx * 0.55)}
+            ry={r2(ry * 0.6)}
+            fill={DRY_GRASS_DARK}
+            opacity="0.7"
+          />
+          <path
+            d={`M${r2(x - rx * 0.6)} ${y}l1-3M${r2(x - rx * 0.2)} ${r2(y + ry * 0.4)}l-1-3M${r2(x + rx * 0.3)} ${r2(y - ry * 0.2)}l1.2-3M${r2(x + rx * 0.7)} ${r2(y + ry * 0.3)}l-0.8-2.6`}
+            stroke={SCRUB_STROKE}
+            strokeWidth="0.7"
+            strokeLinecap="round"
+          />
+        </g>
+      ))}
+    </g>
+  );
+}
+
+/** Weed tufts along the uphill curb (`up`) or at the foot of the retaining wall (`foot`). */
+const SHOULDER_SCRUB: [leg: number, x: number, edge: "up" | "foot", s: number][] = [
+  [1, 370, "up", 0.6],
+  [1, 96, "up", 0.55],
+  [1, 150, "foot", 0.6],
+  [1, 252, "foot", 0.7],
+  [1, 330, "foot", 0.55],
+  [2, 120, "foot", 0.6],
+  [2, 214, "foot", 0.65],
+  [2, 312, "up", 0.6],
+  [3, 120, "foot", 0.6],
+  [3, 250, "foot", 0.7],
+  [3, 284, "foot", 0.5],
+  [4, 140, "foot", 0.6],
+  [4, 212, "foot", 0.55],
+  [4, 300, "foot", 0.65],
+  [4, 282, "up", 0.5],
+];
+
+const TILTED_LAMPS: Record<string, number> = { "2-180": 9, "4-250": -8 };
 
 export interface CedarHollowMapProps extends Omit<SVGProps<SVGSVGElement>, "children"> {
   /** Cedar Hollow levels solved, 0–40; drives every building's state and the whole-town tint. */
@@ -1033,6 +1521,9 @@ export function CedarHollowMap({ completedLevels, ...svg }: CedarHollowMapProps)
   const lampOrder = [...LAMPS].sort((a, b) => lampY(b[0], b[1], b[2]) - lampY(a[0], a[1], a[2]));
   const litLamps = Math.round(progress * LAMPS.length);
   const windowLit = Math.min(1, progress * 1.4);
+  const decay = 1 - progress;
+  /** Neglect that is fully cleaned up once the town reaches `done` (0–1) of its progress. */
+  const wearUntil = (done: number) => r2(clamp01(1 - progress / done));
 
   const items: { y: number; node: ReactNode }[] = [];
 
@@ -1088,28 +1579,123 @@ export function CedarHollowMap({ completedLevels, ...svg }: CedarHollowMapProps)
         </g>
       ),
     });
+    if (jobs < 8) {
+      const weeds = r2(1 - jobs / 8);
+      items.push({
+        y: groundY + 1,
+        node: (
+          <g key={`${building.id}-weeds`} opacity={weeds}>
+            <ScrubTuft x={r2(slot.cx - slot.width * 0.47)} y={groundY + 1} s={0.62} />
+            <ScrubTuft x={r2(slot.cx + slot.width * 0.46)} y={groundY + 1} s={0.56} flip />
+          </g>
+        ),
+      });
+    }
   });
 
   LAMPS.forEach(([leg, x, edge]) => {
     const y = lampY(leg, x, edge);
     const lit = lampOrder.findIndex((l) => l[0] === leg && l[1] === x) < litLamps;
+    const tilt = lit ? 0 : (TILTED_LAMPS[`${leg}-${x}`] ?? 0);
     items.push({
       y,
-      node: <LampPost key={`lamp-${leg}-${x}`} x={x} y={y} lit={lit} scale={0.7} />,
+      node: tilt ? (
+        <g key={`lamp-${leg}-${x}`} transform={`rotate(${tilt} ${x} ${r2(y)})`}>
+          <LampPost x={x} y={y} lit={false} scale={0.7} />
+          <g transform={`translate(${x} ${r2(y)}) scale(0.7)`}>
+            <path d="M-5 -43c0-6 2-10 5-12.4 3 2.4 5 6.4 5 12.4z" fill={HOLE} opacity="0.75" />
+            <path d="M-2 -52l2 4-1 3" stroke="white" strokeWidth="0.8" fill="none" opacity="0.6" />
+          </g>
+        </g>
+      ) : (
+        <LampPost key={`lamp-${leg}-${x}`} x={x} y={y} lit={lit} scale={0.7} />
+      ),
     });
   });
 
-  TREES.forEach(([kind, x, y, scale]) => {
-    const Tree = kind === "cedar" ? CedarTree : OakTree;
-    items.push({ y, node: <Tree key={`tree-${x}-${y}`} x={x} y={y} scale={scale} /> });
+  TREES.forEach(([kind, x, y, scale], i) => {
+    const node =
+      kind === "cedar" ? (
+        <CedarTree
+          key={`tree-${x}-${y}`}
+          x={x}
+          y={y}
+          scale={scale}
+          dusty={r2(wearUntil(0.6 + (i % 3) * 0.2) * (i % 3 === 0 ? 1 : 0.6))}
+        />
+      ) : (
+        <OakTree
+          key={`tree-${x}-${y}`}
+          x={x}
+          y={y}
+          scale={scale}
+          wither={wearUntil(0.5 + (i % 4) * 0.15)}
+        />
+      );
+    items.push({ y, node });
+  });
+
+  if (decay > 0) {
+    SHOULDER_SCRUB.forEach(([leg, x, edge, s], i) => {
+      const y = r2(roadY(leg, x) + (edge === "up" ? -ROAD_W / 2 - 1 : ROAD_W / 2 + 15));
+      items.push({
+        y,
+        node: (
+          <g key={`scrub-${leg}-${x}`} opacity={r2(decay)}>
+            <ScrubTuft x={x} y={y} s={s} flip={i % 2 === 1} />
+          </g>
+        ),
+      });
+    });
+    DRY_PATCHES.slice(0, 10).forEach(([x, y, rx], i) => {
+      items.push({
+        y,
+        node: (
+          <g key={`brush-${x}-${y}`} opacity={r2(decay)}>
+            <ScrubTuft x={r2(x - rx * 0.4)} y={y} s={0.5} />
+            <ScrubTuft x={r2(x + rx * 0.3)} y={y + 1} s={0.42} flip={i % 2 === 0} />
+          </g>
+        ),
+      });
+    });
+  }
+
+  GUARDRAILS.forEach((rail) => {
+    items.push({
+      y: roadY(rail.leg, rail.from) + ROAD_W / 2 + 1.6,
+      node: <Guardrail key={`rail-${rail.leg}`} {...rail} progress={progress} />,
+    });
   });
 
   const background: [y: number, node: ReactNode][] = [
-    [628, <Cottage key="c1" x={108} y={628} w={46} lit={windowLit} />],
-    [600, <Cottage key="c2" x={140} y={600} w={36} wall={CREAM_SHADE} lit={windowLit} flip />],
-    [574, <Shed key="s1" x={112} y={574} w={24} />],
-    [562, <Cottage key="c3" x={350} y={562} w={42} wall={POND_LIGHT} lit={windowLit} />],
-    [452, <Shed key="s2" x={344} y={452} w={26} />],
+    [628, <Cottage key="c1" x={108} y={628} w={46} lit={windowLit} wear={wearUntil(0.35)} />],
+    [
+      600,
+      <Cottage
+        key="c2"
+        x={140}
+        y={600}
+        w={36}
+        wall={CREAM_SHADE}
+        lit={windowLit}
+        flip
+        wear={wearUntil(0.55)}
+      />,
+    ],
+    [574, <Shed key="s1" x={112} y={574} w={24} wear={wearUntil(0.45)} />],
+    [
+      562,
+      <Cottage
+        key="c3"
+        x={350}
+        y={562}
+        w={42}
+        wall={POND_LIGHT}
+        lit={windowLit}
+        wear={wearUntil(0.5)}
+      />,
+    ],
+    [452, <Shed key="s2" x={344} y={452} w={26} wear={wearUntil(0.65)} />],
     [
       330,
       <TuckedStore
@@ -1121,6 +1707,7 @@ export function CedarHollowMap({ completedLevels, ...svg }: CedarHollowMapProps)
         wall={CEDAR_LIGHT}
         awning={SAGE}
         lit={windowLit}
+        wear={wearUntil(0.6)}
       />,
     ],
     [
@@ -1134,25 +1721,62 @@ export function CedarHollowMap({ completedLevels, ...svg }: CedarHollowMapProps)
         wall={CREAM}
         awning={CORAL}
         lit={windowLit}
+        wear={wearUntil(0.8)}
       />,
     ],
-    [262, <Cottage key="c4" x={350} y={262} w={40} lit={windowLit} flip />],
-    [196, <Cottage key="c5" x={60} y={196} w={48} wall={CREAM_SHADE} lit={windowLit} />],
-    [174, <Cottage key="c6" x={326} y={174} w={42} lit={windowLit} flip />],
-    [142, <Cottage key="c7" x={40} y={142} w={30} wall={POND_LIGHT} lit={windowLit} />],
-    [128, <Cottage key="c8" x={352} y={128} w={30} lit={windowLit} />],
+    [262, <Cottage key="c4" x={350} y={262} w={40} lit={windowLit} flip wear={wearUntil(0.7)} />],
+    [
+      196,
+      <Cottage
+        key="c5"
+        x={60}
+        y={196}
+        w={48}
+        wall={CREAM_SHADE}
+        lit={windowLit}
+        wear={wearUntil(0.85)}
+      />,
+    ],
+    [174, <Cottage key="c6" x={326} y={174} w={42} lit={windowLit} flip wear={wearUntil(0.9)} />],
+    [
+      142,
+      <Cottage
+        key="c7"
+        x={40}
+        y={142}
+        w={30}
+        wall={POND_LIGHT}
+        lit={windowLit}
+        wear={wearUntil(0.95)}
+      />,
+    ],
+    [128, <Cottage key="c8" x={352} y={128} w={30} lit={windowLit} wear={wearUntil(1)} />],
   ];
   background.forEach(([y, node]) => items.push({ y, node }));
 
-  RIDGE_TREES.forEach(([kind, x, y, scale]) => {
-    const Tree = kind === "cedar" ? CedarTree : OakTree;
-    items.push({ y, node: <Tree key={`ridge-${x}`} x={x} y={y} scale={scale} soft /> });
+  RIDGE_TREES.forEach(([kind, x, y, scale], i) => {
+    const node =
+      kind === "cedar" ? (
+        <CedarTree key={`ridge-${x}`} x={x} y={y} scale={scale} soft dusty={r2(decay * 0.7)} />
+      ) : (
+        <OakTree
+          key={`ridge-${x}`}
+          x={x}
+          y={y}
+          scale={scale}
+          soft
+          wither={wearUntil(0.6 + (i % 3) * 0.2)}
+        />
+      );
+    items.push({ y, node });
   });
 
   items.push({ y: 788, node: <CedarMill key="mill" progress={progress} /> });
   items.push({
     y: 796,
-    node: <CedarHollowWelcomeSign key="welcome" x={330} y={796} scale={0.66} />,
+    node: (
+      <CedarHollowWelcomeSign key="welcome" x={330} y={796} scale={0.66} wear={wearUntil(0.9)} />
+    ),
   });
   items.push({
     y: roadY(1, 120) + 7,
@@ -1197,9 +1821,9 @@ export function CedarHollowMap({ completedLevels, ...svg }: CedarHollowMapProps)
           <stop offset="1" stopColor="#f6ead2" />
         </linearGradient>
         <linearGradient id={`${id}-hill`} x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="#c4d0a2" />
-          <stop offset="0.5" stopColor={LAWN} />
-          <stop offset="1" stopColor="#adbf90" />
+          <stop offset="0" stopColor={mix("#cbc49b", "#c4d0a2", progress)} />
+          <stop offset="0.5" stopColor={mix("#c0b98c", LAWN, progress)} />
+          <stop offset="1" stopColor={mix("#b8ac80", "#adbf90", progress)} />
         </linearGradient>
         <linearGradient id={`${id}-road`} x1="0" x2="1" y1="0" y2="0">
           <stop offset="0" stopColor="#bfb19a" />
@@ -1211,7 +1835,7 @@ export function CedarHollowMap({ completedLevels, ...svg }: CedarHollowMapProps)
           <stop offset="1" stopColor={GLOW_DEEP} stopOpacity="0" />
         </radialGradient>
         <filter id={`${id}-tint`} x="0" y="0" width="100%" height="100%">
-          <feColorMatrix type="saturate" values={(0.5 + 0.5 * progress).toFixed(3)} />
+          <feColorMatrix type="saturate" values={(0.72 + 0.28 * progress).toFixed(3)} />
           <feComponentTransfer>
             <feFuncR type="linear" slope={(0.93 + 0.09 * progress).toFixed(3)} />
             <feFuncG type="linear" slope={(0.93 + 0.06 * progress).toFixed(3)} />
@@ -1225,13 +1849,14 @@ export function CedarHollowMap({ completedLevels, ...svg }: CedarHollowMapProps)
         <path d="M0 300q40-20 60 10t-20 60H0z" fill={LAWN_DARK} opacity="0.35" />
         <path d="M390 420q-30 20-40 50t40 40z" fill={LAWN_DARK} opacity="0.35" />
         <path d="M0 520q30 10 30 50t-30 60z" fill={LAWN_DARK} opacity="0.3" />
+        {decay > 0 && <DryHillside decay={decay} />}
         <Millpond progress={progress} />
 
         <Lane d="M168 650C160 630 150 612 140 602" />
         <Lane d="M300 496C316 480 334 462 344 454" />
         <Lane d="M112 208C96 186 70 160 46 146" />
         <Lane d="M334 188C342 168 348 146 352 132" />
-        <Switchbacks id={id} />
+        <Switchbacks id={id} decay={decay} />
         <Lane d="M228 664C224 700 196 740 168 786" />
         <path
           d="M222 668l-6 4M206 712l-6 4M188 744l-6 4"
@@ -1248,7 +1873,7 @@ export function CedarHollowMap({ completedLevels, ...svg }: CedarHollowMapProps)
         width={MAP_W}
         height={MAP_H}
         fill={GRAY}
-        opacity={((1 - progress) * 0.14).toFixed(3)}
+        opacity={((1 - progress) * 0.1).toFixed(3)}
         style={{ mixBlendMode: "multiply" }}
       />
       <rect

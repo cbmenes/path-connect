@@ -13,7 +13,14 @@ import {
   TURQUOISE_DEEP,
   TURQUOISE_SOFT,
 } from "./cedar-hollow";
-import { CedarShingles, CedarTree, Fieldstone } from "./cedar-hollow-kit";
+import {
+  CedarShingles,
+  CedarTree,
+  CrackedPane,
+  Fieldstone,
+  MissingShingles,
+  Overgrowth,
+} from "./cedar-hollow-kit";
 import {
   BRASS,
   BRASS_LIGHT,
@@ -138,6 +145,9 @@ function Wing({ p, worn }: { p: Paint; worn?: boolean }) {
         <>
           <path d="M262 168l3 6-4 3" stroke={GRAY_LIGHT} strokeWidth="1" fill="none" />
           <rect x="270" y="186" width="7.4" height="14" fill={GRAY} opacity="0.35" />
+          <Boards x={278} y={164} w={16} h={14} />
+          <MissingShingles x={276} y={150} w={16} h={5} angle={6} />
+          <Overgrowth x={300} y={236} h={46} flip />
           <Grime streaks="M242 156v40M300 158v36M282 186v12" flecks={[[290, 190]]} />
         </>
       ) : (
@@ -270,7 +280,11 @@ function Loft({ p, worn, glow }: { p: Paint; worn?: boolean; glow?: string }) {
       {worn ? (
         <>
           <Boards x={122} y={96} w={28} h={32} />
-          <path d="M44 100h10v6H44zM200 74h9v5h-9zM164 132h12v5h-12z" fill={BROWN} opacity="0.28" />
+          <CrackedPane x={186} y={96} w={28} h={32} />
+          <MissingShingles x={40} y={74} w={16} h={7} />
+          <MissingShingles x={196} y={74} w={14} h={6} />
+          <MissingShingles x={160} y={133} w={14} h={5} />
+          <path d="M44 100h10v6H44z" fill={BROWN} opacity="0.28" />
           <path d="M100 58l6 0-2 5h-4zM214 66h8l-3 5h-5z" fill={BROWN} opacity="0.3" />
           <Grime
             streaks="M48 90v40M110 90v44M176 92v38M226 90v26"
@@ -402,6 +416,9 @@ function FountainWindow({ p, worn }: { p: Paint; worn?: boolean }) {
         {!worn && <FountainInterior />}
       </Sash>
       <Bulkhead x={46} w={98} p={p} />
+      {worn && <Boards x={56} y={178} w={34} h={34} />}
+      {worn && <CrackedPane x={96} y={176} w={16} h={38} />}
+      {worn && <Overgrowth x={40} y={236} h={56} />}
       {worn && (
         <g transform="rotate(-6 120 192)">
           <rect x="110" y="186" width="24" height="10" rx="1" fill={CREAM_SHADE} opacity="0.85" />
@@ -616,8 +633,10 @@ function WornStreet({ clutter }: { clutter: ReturnType<BuildingIds["clutter"]> }
       />
       <g {...clutter}>
         <SignLettering worn />
-        <StripedAwning x={48} y={160} w={154} h={14} stripes={14} a={POND} b={CREAM_LIGHT} worn />
-        <g transform="rotate(5 237 88)">
+        <g transform="rotate(2.6 48 160)">
+          <StripedAwning x={48} y={160} w={154} h={14} stripes={14} a={POND} b={CREAM_LIGHT} worn />
+        </g>
+        <g transform="rotate(13 236 76)">
           <BladeSign lit={false} />
         </g>
         <g transform="rotate(16 98 246)">
@@ -629,12 +648,15 @@ function WornStreet({ clutter }: { clutter: ReturnType<BuildingIds["clutter"]> }
         </g>
         <Weeds
           spots={[
-            [40, 238, 0.8],
-            [146, 238, 0.7],
-            [212, 238, 0.6],
-            [244, 238, 0.9],
-            [306, 238, 0.8],
-            [18, 240, 0.7],
+            [40, 238, 1.1],
+            [54, 240, 0.8],
+            [146, 238, 0.9],
+            [212, 238, 0.8],
+            [244, 238, 1.1],
+            [258, 240, 0.8],
+            [306, 238, 1.1],
+            [18, 240, 1],
+            [196, 249, 0.6],
           ]}
         />
         <path d="M120 246c6-3 14-3 18 1-4 3-14 3-18-1z" fill="#b3a690" />

@@ -14,7 +14,13 @@ import {
   TURQUOISE_DEEP,
   TURQUOISE_SOFT,
 } from "./cedar-hollow";
-import { CedarTree, Fieldstone } from "./cedar-hollow-kit";
+import {
+  CedarTree,
+  CrackedPane,
+  Fieldstone,
+  MissingShingles,
+  Overgrowth,
+} from "./cedar-hollow-kit";
 import {
   BRASS,
   BRASS_LIGHT,
@@ -75,6 +81,7 @@ import {
  */
 
 const SERIF = "Fraunces, Georgia, serif";
+const HOLE = "#5b4535";
 const SIDEWALK = "M22 236H302L310 252H14Z";
 
 const glassOf = (worn?: boolean): GlassState => (worn ? "grime" : "clean");
@@ -252,7 +259,11 @@ function BarberAnnex({ p, worn }: { p: BarberPaint; worn?: boolean }) {
       <rect x="262" y="192" width="14" height="36" rx="1" fill={p.frame} />
       <circle cx="273" cy="211" r="1" fill={worn ? GRAY : BRASS} />
       {worn ? (
-        <Grime streaks="M222 176v40M280 178v30" />
+        <>
+          <Grime streaks="M222 176v40M280 178v30" />
+          <Boards x={238} y={186} w={16} h={16} />
+          <Overgrowth x={278} y={236} h={34} flip />
+        </>
       ) : (
         <WaterPipe d="M232 236v-20h6" valve={[232, 224]} />
       )}
@@ -339,7 +350,12 @@ function BarberBody({ p, worn }: { p: BarberPaint; worn?: boolean }) {
       {worn && (
         <>
           <Boards x={140} y={94} w={20} h={22} />
+          <CrackedPane x={118} y={160} w={34} h={46} />
+          <Boards x={172} y={166} w={18} h={26} />
+          <MissingShingles x={184} y={101} w={16} h={6} angle={40} />
+          <MissingShingles x={100} y={97} w={14} h={6} angle={-40} />
           <path d="M100 168l12 14-6 6 10 12" stroke={GRAY_LIGHT} strokeWidth="1" fill="none" />
+          <Overgrowth x={84} y={236} h={44} />
           <Grime streaks="M86 132v40M160 156v4M212 134v60" flecks={[[200, 150]]} />
         </>
       )}
@@ -411,29 +427,34 @@ export function AlsBarberShop({ completedJobs = 8, ...svg }: BuildingProps) {
       </g>
 
       <WornStreet clutter={ids.clutter()}>
-        <text
-          x="150"
-          y="145.4"
-          textAnchor="middle"
-          fontSize="7.4"
-          fontWeight="800"
-          fill={GRAY_LIGHT}
-          opacity="0.55"
-          fontFamily={SERIF}
-        >
-          AL S BA BER SH P
-        </text>
-        <StripedAwning
-          x={92}
-          y={152}
-          w={62}
-          h={8}
-          stripes={8}
-          a={MAPLE}
-          b={CREAM_LIGHT}
-          lean={4}
-          worn
-        />
+        <g transform="rotate(6 93 137)">
+          <rect x="92" y="136" width="116" height="12" rx="1.4" fill={BARBER_WORN.sign} />
+          <text
+            x="150"
+            y="145.4"
+            textAnchor="middle"
+            fontSize="7.4"
+            fontWeight="800"
+            fill={GRAY_LIGHT}
+            opacity="0.55"
+            fontFamily={SERIF}
+          >
+            AL S BA BER SH P
+          </text>
+        </g>
+        <g transform="rotate(5 92 152)">
+          <StripedAwning
+            x={92}
+            y={152}
+            w={62}
+            h={8}
+            stripes={8}
+            a={MAPLE}
+            b={CREAM_LIGHT}
+            lean={4}
+            worn
+          />
+        </g>
       </WornStreet>
       <g {...overlay(8)}>
         <FreshSidewalk />
@@ -488,12 +509,17 @@ function WornStreet({
         {children}
         <Weeds
           spots={[
-            [40, 238, 0.8],
-            [130, 238, 0.7],
-            [210, 238, 0.6],
-            [250, 238, 0.9],
-            [300, 238, 0.8],
-            [18, 240, 0.7],
+            [40, 238, 1.1],
+            [52, 240, 0.8],
+            [130, 238, 0.9],
+            [176, 237, 0.7],
+            [210, 238, 0.8],
+            [250, 238, 1.2],
+            [262, 240, 0.8],
+            [300, 238, 1.1],
+            [18, 240, 1],
+            [94, 246, 0.6],
+            [196, 249, 0.6],
           ]}
         />
         <Litter />
@@ -542,7 +568,11 @@ function PostWing({ p, worn }: { p: PostPaint; worn?: boolean }) {
       <rect x="18" y="226" width="48" height="10" rx="1" fill={worn ? "#b3a690" : WOOD} />
       <rect x="18" y="232" width="48" height="4" fill={worn ? "#9a8e79" : WOOD_DARK} />
       {worn ? (
-        <Grime streaks="M30 178v40M60 178v30" />
+        <>
+          <Grime streaks="M30 178v40M60 178v30" />
+          <Boards x={34} y={186} w={14} h={14} />
+          <Overgrowth x={26} y={226} h={30} />
+        </>
       ) : (
         <WaterPipe d="M60 226v-16h-8" valve={[60, 218]} />
       )}
@@ -652,6 +682,12 @@ function PostBody({ p, worn }: { p: PostPaint; worn?: boolean }) {
         <>
           <Boards x={202} y={160} w={14} h={44} />
           <Boards x={149} y={184} w={22} h={22} />
+          <Boards x={76} y={160} w={18} h={44} />
+          <CrackedPane x={226} y={160} w={18} h={44} />
+          <CrackedPane x={102} y={160} w={18} h={22} />
+          <Overgrowth x={68} y={236} h={64} />
+          <Overgrowth x={252} y={236} h={44} flip />
+          <Overgrowth x={128} y={230} h={20} flip />
           <Grime
             streaks="M70 128v60M120 140v40M196 140v60M246 128v70"
             flecks={[
@@ -698,7 +734,6 @@ export function MillbrookPostOffice({ completedJobs = 8, ...svg }: BuildingProps
       <PostBody p={POST_WORN} worn />
       <BrassLamp x={136} lit={false} />
       <BrassLamp x={184} lit={false} />
-      <Flagpole x={290} top={62} worn />
 
       <g {...overlay(4)}>
         <PostWing p={POST} />
@@ -727,7 +762,10 @@ export function MillbrookPostOffice({ completedJobs = 8, ...svg }: BuildingProps
       </g>
 
       <WornStreet clutter={ids.clutter()}>
-        <path d="M291 64c4 30 2 60-2 90" stroke={GRAY} strokeWidth="0.8" fill="none" />
+        <g transform="rotate(5 290 236)">
+          <Flagpole x={290} top={62} worn />
+          <path d="M291 64c4 30 2 60-2 90" stroke={GRAY} strokeWidth="0.8" fill="none" />
+        </g>
       </WornStreet>
       <g {...overlay(8)}>
         <FreshSidewalk />
@@ -798,7 +836,11 @@ function DinerAnnex({ p, worn }: { p: DinerPaint; worn?: boolean }) {
       </Sash>
       <rect x="270" y="196" width="18" height="40" rx="1" fill={p.frame} />
       {worn ? (
-        <Grime streaks="M252 154v60M296 160v50" />
+        <>
+          <Grime streaks="M252 154v60M296 160v50" />
+          <CrackedPane x={266} y={166} w={24} h={18} />
+          <Overgrowth x={298} y={236} h={52} flip />
+        </>
       ) : (
         <WaterPipe d="M262 236v-30h4" valve={[262, 220]} />
       )}
@@ -861,6 +903,11 @@ function DinerBody({ p, worn }: { p: DinerPaint; worn?: boolean }) {
       {worn && (
         <>
           <Boards x={196} y={150} w={30} h={32} />
+          <CrackedPane x={50} y={150} w={44} h={32} />
+          <Boards x={147} y={164} w={18} h={38} />
+          <rect x="96" y="224" width="20" height="12" fill={HOLE} opacity="0.75" />
+          <rect x="176" y="226" width="10" height="10" fill={HOLE} opacity="0.6" />
+          <Overgrowth x={42} y={236} h={26} />
           <path d="M70 152l8 12-5 4 7 10" stroke={GRAY_LIGHT} strokeWidth="1" fill="none" />
           <path
             d="M90 206c4 2 6 6 4 9-4-1-6-4-4-9zM210 210c3 1 5 4 4 7-3 0-5-3-4-7z"
@@ -990,7 +1037,7 @@ export function StarlightDiner({ completedJobs = 8, ...svg }: BuildingProps) {
       </g>
 
       <WornStreet clutter={ids.clutter()}>
-        <g transform="rotate(-3 150 92)" opacity={ids.jobs >= 2 ? 0 : 1}>
+        <g transform="rotate(7 96 102)" opacity={ids.jobs >= 2 ? 0 : 1}>
           <DinerSign lit={false} bulbs={false} />
         </g>
       </WornStreet>
@@ -1080,7 +1127,11 @@ function SchoolWing({ p, worn }: { p: SchoolPaint; worn?: boolean }) {
         shade={p.stoneShade}
       />
       {worn ? (
-        <Grime streaks="M264 178v40M298 180v30" />
+        <>
+          <Grime streaks="M264 178v40M298 180v30" />
+          <Boards x={272} y={186} w={16} h={16} />
+          <Overgrowth x={300} y={236} h={44} flip />
+        </>
       ) : (
         <WaterPipe d="M296 228v-24h-6" valve={[296, 216]} />
       )}
@@ -1166,7 +1217,15 @@ function SchoolBody({ p, worn }: { p: SchoolPaint; worn?: boolean }) {
       {worn && (
         <>
           <Boards x={200} y={156} w={20} h={48} />
-          <path d="M100 100h14v6h-14zM190 110h12v6h-12z" fill={BROWN} opacity="0.3" />
+          <Boards x={72} y={156} w={20} h={48} />
+          <CrackedPane x={228} y={156} w={20} h={48} />
+          <CrackedPane x={100} y={156} w={20} h={24} />
+          <MissingShingles x={100} y={99} w={18} h={7} />
+          <MissingShingles x={186} y={111} w={16} h={7} />
+          <MissingShingles x={66} y={125} w={14} h={6} />
+          <MissingShingles x={232} y={123} w={14} h={6} />
+          <Overgrowth x={62} y={236} h={74} />
+          <Overgrowth x={136} y={230} h={30} />
           <Grime
             streaks="M64 140v60M126 140v40M194 140v50M256 140v70"
             flecks={[
@@ -1247,7 +1306,6 @@ export function CedarHollowSchool({ completedJobs = 8, ...svg }: BuildingProps) 
   const { glow, overlay } = ids;
   return (
     <BuildingSvg name="Cedar Hollow School" ids={ids} svg={svg}>
-      <Flagpole x={30} top={70} worn />
       <SchoolWing p={SCHOOL_WORN} worn />
       <SchoolBody p={SCHOOL_WORN} worn />
       <Cupola p={SCHOOL_WORN} bell="#8f8f7c" />
@@ -1287,7 +1345,11 @@ export function CedarHollowSchool({ completedJobs = 8, ...svg }: BuildingProps) 
         <SmokeAlarm x={82} y={157} r={3} />
       </g>
 
-      <WornStreet clutter={ids.clutter()} />
+      <WornStreet clutter={ids.clutter()}>
+        <g transform="rotate(-6 30 236)">
+          <Flagpole x={30} top={70} worn />
+        </g>
+      </WornStreet>
       <g {...overlay(8)}>
         <FreshSidewalk />
         <Cupola p={SCHOOL} bell={BRASS} lit glow={glow} />
