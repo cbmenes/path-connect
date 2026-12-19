@@ -85,3 +85,6 @@ export { PacificCityTownSquare } from "./PacificCityTownSquare";
 export { PacificCityMap, type PacificCityMapProps } from "./PacificCityMap";
 export { PacificCityWelcomeSign } from "./PacificCityWelcomeSign";
 export { VivianStClairePortrait } from "./VivianStClairePortrait";
+
+export * from "./route-66";
+export { Route66RoadMap, type Route66RoadMapProps } from "./Route66RoadMap";
