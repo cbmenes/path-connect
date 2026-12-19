@@ -25,6 +25,10 @@ import {
   BOARDWALK_LIGHT,
   DUNE_GRASS,
   DUNE_GRASS_DARK,
+  OCEAN,
+  OCEAN_DEEP,
+  OVERCAST_SEA,
+  OVERCAST_SEA_DARK,
   SEA,
   SEA_DARK,
   SEA_DEEP,
@@ -126,13 +130,13 @@ export function BeachBuildingSvg({
       </defs>
       {pier ? (
         <g>
-          <ellipse cx="160" cy="258" rx="158" ry="20" fill={mix(GRAY, SEA, r2(0.4 + 0.6 * t))} />
+          <ellipse cx="160" cy="258" rx="158" ry="20" fill={mix(OVERCAST_SEA, OCEAN, r2(t))} />
           <ellipse
             cx="160"
             cy="262"
             rx="140"
             ry="12"
-            fill={mix(GRAY, SEA_DARK, r2(0.4 + 0.6 * t))}
+            fill={mix(OVERCAST_SEA_DARK, OCEAN_DEEP, r2(t))}
             opacity="0.5"
           />
           <path
@@ -1003,6 +1007,74 @@ export const STUCCO_PAINT = {
   sand: BEACH_SAND_LIGHT,
   drift: DRIFT,
 } as const;
+
+/**
+ * Dead neon tubing spelling `text`, centered on `x`, with the letters at `ghosts` burned clean
+ * away as ghost `<tspan>`s inside the one `<text>`.
+ */
+export function GhostNeon({
+  x,
+  y,
+  text,
+  size,
+  ghosts,
+  spacing = 0,
+  font = SANS_STACK,
+}: {
+  x: number;
+  y: number;
+  text: string;
+  size: number;
+  ghosts: readonly number[];
+  spacing?: number;
+  font?: string;
+}) {
+  return (
+    <text
+      x={x + spacing / 2}
+      y={y}
+      textAnchor="middle"
+      fontSize={size}
+      fontWeight="800"
+      letterSpacing={spacing || undefined}
+      fill="none"
+      stroke={GRAY}
+      strokeWidth="1.2"
+      opacity="0.8"
+      fontFamily={font}
+    >
+      {text.split("").map((ch, i) => (
+        <tspan key={`${ch}-${i}`} strokeOpacity={ghosts.includes(i) ? 0.15 : undefined}>
+          {ch}
+        </tspan>
+      ))}
+    </text>
+  );
+}
+
+/** A warm lit pane filling the `w` × `h` window at (`x`, `y`), with its glow behind. */
+export function LitPane({
+  x,
+  y,
+  w,
+  h,
+  glow,
+  fill = "#f6dda4",
+}: {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  glow: string;
+  fill?: string;
+}) {
+  return (
+    <g>
+      <circle cx={x + w / 2} cy={y + h / 2} r={r2(Math.max(w, h) * 0.9)} fill={`url(#${glow})`} />
+      <rect x={x} y={y} width={w} height={h} fill={fill} />
+    </g>
+  );
+}
 
 /** Little scraps of beach litter for a neglected boardwalk: a bottle, a paper cup, a newspaper. */
 export function BeachLitter({ x, y, s = 1 }: { x: number; y: number; s?: number }) {

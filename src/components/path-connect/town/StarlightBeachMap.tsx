@@ -20,6 +20,12 @@ import {
   COAST_SKY_LIGHT,
   DUNE_GRASS,
   DUNE_GRASS_DARK,
+  OCEAN,
+  OCEAN_DEEP,
+  OCEAN_SHALLOW,
+  OVERCAST_SEA,
+  OVERCAST_SEA_DARK,
+  OVERCAST_SEA_SHALLOW,
   SEA,
   SEA_DARK,
   SEA_DEEP,
@@ -50,12 +56,10 @@ import {
   SurfPavilion,
   Woodie,
 } from "./starlight-beach-kit";
-import {
-  BoardwalkGrandstand,
-  FerrisWheelCarousel,
-  RollerRink,
-  StarlightBeachArcade,
-} from "./starlight-beach-minis";
+import { BoardwalkGrandstand } from "./BoardwalkGrandstand";
+import { FerrisWheelCarousel } from "./FerrisWheelCarousel";
+import { RollerRink } from "./RollerRink";
+import { StarlightBeachArcade } from "./StarlightBeachArcade";
 import { StarlightBeachBallroom } from "./StarlightBeachBallroom";
 import { StarlightBeachWelcomeSign } from "./StarlightBeachWelcomeSign";
 
@@ -82,8 +86,6 @@ const r2 = (n: number) => +n.toFixed(2);
 const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
 
 const FOG = "#d9d6cf";
-const GRAY_SEA = "#8f9e98";
-const GRAY_SEA_DARK = "#74827d";
 const DULL_SAND = "#d3c6ab";
 const DULL_SAND_DARK = "#bcae92";
 const DRY_SCRUB = "#b5a982";
@@ -343,8 +345,8 @@ export function StarlightBeachMap({ completedLevels, ...svg }: StarlightBeachMap
   const wearUntil = (done: number) => r2(clamp01(1 - progress / done));
   const sand = mix(DULL_SAND, BEACH_SAND, r2(progress));
   const sandDark = mix(DULL_SAND_DARK, BEACH_SAND_DARK, r2(progress));
-  const sea = mix(GRAY_SEA, SEA, r2(progress));
-  const seaDark = mix(GRAY_SEA_DARK, SEA_DARK, r2(progress));
+  const sea = mix(OVERCAST_SEA, OCEAN, r2(progress));
+  const seaDark = mix(OVERCAST_SEA_DARK, OCEAN_DEEP, r2(progress));
   const asphalt = mix(FADED_ASPHALT, ASPHALT, r2(progress));
   const walk = mix(WALK_WORN, WALK, r2(progress));
   const plank = mix(GRAY_WOOD, BOARDWALK, r2(progress));
@@ -881,7 +883,7 @@ export function StarlightBeachMap({ completedLevels, ...svg }: StarlightBeachMap
           y1="0"
           y2="0"
         >
-          <stop offset="0" stopColor={mix(GRAY_SEA, SEA_LIGHT, progress)} />
+          <stop offset="0" stopColor={mix(OVERCAST_SEA_SHALLOW, OCEAN_SHALLOW, progress)} />
           <stop offset="0.3" stopColor={sea} />
           <stop offset="1" stopColor={seaDark} />
         </linearGradient>

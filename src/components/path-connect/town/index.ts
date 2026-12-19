@@ -68,13 +68,10 @@ export { HaroldFinchPortrait } from "./HaroldFinchPortrait";
 
 export * from "./starlight-beach";
 export { StarlightBeachBallroom } from "./StarlightBeachBallroom";
-export {
-  STARLIGHT_BEACH_MINIS,
-  BoardwalkGrandstand,
-  FerrisWheelCarousel,
-  RollerRink,
-  StarlightBeachArcade,
-} from "./starlight-beach-minis";
+export { RollerRink } from "./RollerRink";
+export { StarlightBeachArcade } from "./StarlightBeachArcade";
+export { FerrisWheelCarousel } from "./FerrisWheelCarousel";
+export { BoardwalkGrandstand } from "./BoardwalkGrandstand";
 export { StarlightBeachMap, type StarlightBeachMapProps } from "./StarlightBeachMap";
 export { StarlightBeachWelcomeSign } from "./StarlightBeachWelcomeSign";
 export { SalMarchettiPortrait } from "./SalMarchettiPortrait";
