@@ -25,6 +25,10 @@ import {
   BOARDWALK_LIGHT,
   DUNE_GRASS,
   DUNE_GRASS_DARK,
+  OCEAN,
+  OCEAN_DEEP,
+  OVERCAST_SEA,
+  OVERCAST_SEA_DARK,
   SEA,
   SEA_DARK,
   SEA_DEEP,
@@ -126,13 +130,13 @@ export function BeachBuildingSvg({
       </defs>
       {pier ? (
         <g>
-          <ellipse cx="160" cy="258" rx="158" ry="20" fill={mix(GRAY, SEA, r2(0.4 + 0.6 * t))} />
+          <ellipse cx="160" cy="258" rx="158" ry="20" fill={mix(OVERCAST_SEA, OCEAN, r2(t))} />
           <ellipse
             cx="160"
             cy="262"
             rx="140"
             ry="12"
-            fill={mix(GRAY, SEA_DARK, r2(0.4 + 0.6 * t))}
+            fill={mix(OVERCAST_SEA_DARK, OCEAN_DEEP, r2(t))}
             opacity="0.5"
           />
           <path
