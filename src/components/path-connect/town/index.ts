@@ -68,3 +68,16 @@ export {
 export { HarmonyMap, type HarmonyMapProps } from "./HarmonyMap";
 export { HarmonyWelcomeSign } from "./HarmonyWelcomeSign";
 export { HaroldFinchPortrait } from "./HaroldFinchPortrait";
+
+export * from "./starlight-beach";
+export { StarlightBeachBallroom } from "./StarlightBeachBallroom";
+export {
+  STARLIGHT_BEACH_MINIS,
+  BoardwalkGrandstand,
+  FerrisWheelCarousel,
+  RollerRink,
+  StarlightBeachArcade,
+} from "./starlight-beach-minis";
+export { StarlightBeachMap, type StarlightBeachMapProps } from "./StarlightBeachMap";
+export { StarlightBeachWelcomeSign } from "./StarlightBeachWelcomeSign";
+export { SalMarchettiPortrait } from "./SalMarchettiPortrait";
