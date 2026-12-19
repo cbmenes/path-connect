@@ -52,6 +52,7 @@ import {
   SAGE_DARK,
   SHADOW,
   svgId,
+  useMapSvgId,
   WOOD,
   AQUA,
 } from "./palette";
@@ -1533,8 +1534,8 @@ export interface CedarHollowMapProps extends Omit<SVGProps<SVGSVGElement>, "chil
  * on. Sized for a 390 px portrait phone.
  */
 export function CedarHollowMap({ completedLevels, ...svg }: CedarHollowMapProps) {
-  const id = svgId(useId());
   const levels = Math.max(0, Math.min(CEDAR_HOLLOW_LEVELS, Math.floor(completedLevels)));
+  const id = useMapSvgId("cedar-hollow", levels);
   const progress = levels / CEDAR_HOLLOW_LEVELS;
   const current = Math.min(SLOTS.length - 1, Math.floor(levels / 8));
   const lampY = (leg: number, x: number, edge: "up" | "down") =>

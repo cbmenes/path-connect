@@ -1,4 +1,4 @@
-import { useId, type ComponentType, type ReactNode, type SVGProps } from "react";
+import { type ComponentType, type ReactNode, type SVGProps } from "react";
 import { Bunting, Ripples, Sparkles } from "./bluebird-lake-kit";
 import { ScrubTuft } from "./cedar-hollow-kit";
 import { LampPost, Sedan, WorkTruck } from "./kit";
@@ -12,7 +12,7 @@ import {
   LAWN,
   LAWN_DARK,
   mix,
-  svgId,
+  useMapSvgId,
   WOOD,
   WOOD_DARK,
 } from "./palette";
@@ -347,8 +347,8 @@ export interface RivertonMapProps extends Omit<SVGProps<SVGSVGElement>, "childre
  * spur. The crew's truck parks at the building being worked on. Sized for a 390 px phone.
  */
 export function RivertonMap({ completedLevels, ...svg }: RivertonMapProps) {
-  const id = svgId(useId());
   const levels = Math.max(0, Math.min(RIVERTON_LEVELS, Math.floor(completedLevels)));
+  const id = useMapSvgId("riverton", levels);
   const progress = levels / RIVERTON_LEVELS;
   const current = Math.min(SLOTS.length - 1, Math.floor(levels / 8));
   const decay = 1 - progress;

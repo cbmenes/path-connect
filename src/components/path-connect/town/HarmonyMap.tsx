@@ -1,8 +1,8 @@
-import { useId, type ComponentType, type ReactNode, type SVGProps } from "react";
+import { type ComponentType, type ReactNode, type SVGProps } from "react";
 import { Bunting } from "./bluebird-lake-kit";
 import { WorkTruck } from "./kit";
 import { buildingJobs } from "./maple-falls";
-import { GLOW, GLOW_DEEP, GLOW_SOFT, GOLD, GRAY, mix, svgId } from "./palette";
+import { GLOW, GLOW_DEEP, GLOW_SOFT, GOLD, GRAY, mix, useMapSvgId } from "./palette";
 import { Boxcar, RailTrack } from "./riverton-kit";
 import { CarFront, CarRear, Tumbleweed } from "./sagebrush-flats-kit";
 import {
@@ -335,8 +335,8 @@ export interface HarmonyMapProps extends Omit<SVGProps<SVGSVGElement>, "children
  * phone.
  */
 export function HarmonyMap({ completedLevels, ...svg }: HarmonyMapProps) {
-  const id = svgId(useId());
   const levels = Math.max(0, Math.min(HARMONY_LEVELS, Math.floor(completedLevels)));
+  const id = useMapSvgId("harmony", levels);
   const progress = levels / HARMONY_LEVELS;
   const current = Math.min(SLOTS.length - 1, Math.floor(levels / 8));
   const decay = 1 - progress;

@@ -1,4 +1,4 @@
-import { useId, type ComponentType, type ReactNode, type SVGProps } from "react";
+import { type ComponentType, type ReactNode, type SVGProps } from "react";
 import {
   BIRCH,
   BIRCH_SHADE,
@@ -64,7 +64,7 @@ import {
   mix,
   restoring,
   SHADOW,
-  svgId,
+  useMapSvgId,
   WOOD,
   WOOD_DARK,
   WOOD_LIGHT,
@@ -560,8 +560,8 @@ export interface BluebirdLakeMapProps extends Omit<SVGProps<SVGSVGElement>, "chi
  * truck parks at the building being worked on. Sized for a 390 px portrait phone.
  */
 export function BluebirdLakeMap({ completedLevels, ...svg }: BluebirdLakeMapProps) {
-  const id = svgId(useId());
   const levels = Math.max(0, Math.min(BLUEBIRD_LAKE_LEVELS, Math.floor(completedLevels)));
+  const id = useMapSvgId("bluebird-lake", levels);
   const progress = levels / BLUEBIRD_LAKE_LEVELS;
   const current = Math.min(SLOTS.length - 1, Math.floor(levels / 8));
   const decay = 1 - progress;
