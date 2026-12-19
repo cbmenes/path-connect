@@ -50,12 +50,10 @@ import {
   SurfPavilion,
   Woodie,
 } from "./starlight-beach-kit";
-import {
-  BoardwalkGrandstand,
-  FerrisWheelCarousel,
-  RollerRink,
-  StarlightBeachArcade,
-} from "./starlight-beach-minis";
+import { BoardwalkGrandstand } from "./BoardwalkGrandstand";
+import { FerrisWheelCarousel } from "./FerrisWheelCarousel";
+import { RollerRink } from "./RollerRink";
+import { StarlightBeachArcade } from "./StarlightBeachArcade";
 import { StarlightBeachBallroom } from "./StarlightBeachBallroom";
 import { StarlightBeachWelcomeSign } from "./StarlightBeachWelcomeSign";
 
