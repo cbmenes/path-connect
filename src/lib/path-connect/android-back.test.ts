@@ -35,3 +35,22 @@ test("back closes the topmost overlay before asking to exit", () => {
 test("back does not exit or skip a native interstitial", () => {
   assert.equal(androidBackAction({ ...clear, nativeAdOpen: true }), "ignore-native-ad");
 });
+
+test("back walks puzzle to town map to road map, then asks before exiting", () => {
+  assert.equal(androidBackAction({ ...clear, screen: "puzzle" }), "to-town-map");
+  assert.equal(androidBackAction({ ...clear, screen: "town" }), "to-road-map");
+  assert.equal(androidBackAction({ ...clear, screen: "road" }), "confirm-exit");
+});
+
+test("back skips the intro, an arrival or a celebration first", () => {
+  assert.equal(androidBackAction({ ...clear, townMoment: true, screen: "puzzle", lesson: true }), "skip-town-moment");
+  assert.equal(androidBackAction({ ...clear, townMoment: true, buildingCard: true, screen: "town" }), "skip-town-moment");
+  assert.equal(androidBackAction({ ...clear, townMoment: true, interstitialPlaceholder: true }), "close-interstitial");
+});
+
+test("back closes the building card and the job list back to the town map", () => {
+  assert.equal(androidBackAction({ ...clear, buildingCard: true, screen: "town" }), "close-building-card");
+  assert.equal(androidBackAction({ ...clear, jobList: true, buildingCard: true, screen: "town" }), "close-job-list");
+  assert.equal(androidBackAction({ ...clear, menuOpen: true, jobList: true, screen: "town" }), "close-menu");
+  assert.equal(androidBackAction({ ...clear, sourceTip: true, screen: "puzzle" }), "close-source-tip");
+});

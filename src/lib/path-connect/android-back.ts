@@ -1,9 +1,12 @@
 import { isAndroidApp } from "./admob.ts";
 
+/** The game's main screens, from the puzzle board out to the Route 66 road map. */
+export type GameScreen = "puzzle" | "town" | "road";
+
 /**
  * Surfaces that the Android back button can close, from the topmost overlay
- * down to the main board. The main board is the app's home screen, so back
- * there asks before leaving. There is no separate lobby.
+ * down to the screens. Back walks Puzzle → Town Map → Route 66 Road Map, and
+ * on the road map it asks before leaving.
  */
 export interface AndroidBackState {
   exitConfirm: boolean;
@@ -15,6 +18,14 @@ export interface AndroidBackState {
   menuOpen: boolean;
   pickerOpen: boolean;
   sourceTip: boolean;
+  /** The intro, a town arrival, or a building or town celebration is playing. */
+  townMoment?: boolean;
+  /** A building's 8-job card is open over the town map. */
+  buildingCard?: boolean;
+  /** The Town → Building → Job list is open. */
+  jobList?: boolean;
+  /** Omitted reads as the road map, the outermost screen. */
+  screen?: GameScreen;
 }
 
 export type AndroidBackAction =
@@ -22,11 +33,16 @@ export type AndroidBackAction =
   | "close-remove-ads"
   | "close-interstitial"
   | "ignore-native-ad"
+  | "skip-town-moment"
   | "close-hint-ad"
   | "close-lesson"
   | "close-menu"
   | "close-picker"
+  | "close-job-list"
+  | "close-building-card"
   | "close-source-tip"
+  | "to-town-map"
+  | "to-road-map"
   | "confirm-exit";
 
 export function androidBackAction(state: AndroidBackState): AndroidBackAction {
@@ -34,11 +50,16 @@ export function androidBackAction(state: AndroidBackState): AndroidBackAction {
   if (state.removeOffer) return "close-remove-ads";
   if (state.interstitialPlaceholder) return "close-interstitial";
   if (state.nativeAdOpen) return "ignore-native-ad";
+  if (state.townMoment) return "skip-town-moment";
   if (state.hintAd) return "close-hint-ad";
   if (state.lesson) return "close-lesson";
   if (state.menuOpen) return "close-menu";
   if (state.pickerOpen) return "close-picker";
+  if (state.jobList) return "close-job-list";
+  if (state.buildingCard) return "close-building-card";
   if (state.sourceTip) return "close-source-tip";
+  if (state.screen === "puzzle") return "to-town-map";
+  if (state.screen === "town") return "to-road-map";
   return "confirm-exit";
 }
 
