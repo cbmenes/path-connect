@@ -6,7 +6,9 @@ import {
   markReviewPrompted,
   readPlayDays,
   recordPlayDay,
+  reviewPromptStep,
   reviewPrompted,
+  type ReviewMoment,
   shouldAutoPromptAndroidReview,
   shouldAutoPromptReview,
   type AndroidReviewState,
@@ -100,5 +102,22 @@ describe("android rating prompt", () => {
     assert.deepEqual(recordPlayDay("2026-12-16", true), { first: "2026-12-15", returned: true });
     assert.deepEqual(recordPlayDay("2026-12-17", true), { first: "2026-12-15", returned: true });
     assert.deepEqual(readPlayDays(), { first: "2026-12-15", returned: true });
+  });
+});
+
+describe("rating prompt timing", () => {
+  const ready: ReviewMoment = { won: true, campaign: true, lesson: false, celebrating: false, busy: false };
+
+  it("waits for a building or town celebration to finish", () => {
+    assert.equal(reviewPromptStep({ ...ready, celebrating: true }), "wait");
+    assert.equal(reviewPromptStep({ ...ready, celebrating: true, busy: true }), "wait");
+    assert.equal(reviewPromptStep(ready), "prompt");
+  });
+
+  it("retries behind an open panel and drops off the campaign", () => {
+    assert.equal(reviewPromptStep({ ...ready, busy: true }), "retry");
+    assert.equal(reviewPromptStep({ ...ready, won: false }), "drop");
+    assert.equal(reviewPromptStep({ ...ready, campaign: false, celebrating: true }), "drop");
+    assert.equal(reviewPromptStep({ ...ready, lesson: true }), "drop");
   });
 });
