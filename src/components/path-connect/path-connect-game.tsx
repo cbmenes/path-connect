@@ -1423,7 +1423,10 @@ export function PathConnectGame() {
         data-celebrate={celebrate > 0 || undefined}
       >
         <h1 className="sr-only">Path Connect · {theme.title}</h1>
-        <header className="pc-top">
+        <header
+          className="pc-top"
+          data-daily={mode === "daily" ? "streak" : showDailyReminder ? "go" : undefined}
+        >
           <div className="pc-where">
             <button
               type="button"
@@ -1436,9 +1439,9 @@ export function PathConnectGame() {
             <ThemeMark theme={theme.id} />
             <div className="min-w-0">
               <h2 className="pc-level-name">
-                {mode === "daily"
-                  ? `Daily · ${formatDateKey(todayKey)}`
-                  : jobName(levelId)}
+                <span className="pc-level-title">
+                  {mode === "daily" ? `Daily · ${formatDateKey(todayKey)}` : jobName(levelId)}
+                </span>
                 {mode === "levels" && levelUnlock && <span className="pc-new">New: {levelUnlock}</span>}
               </h2>
               <p className="pc-level-sub">
