@@ -114,7 +114,7 @@ import {
   type TownFlags,
   type TownMoment,
 } from "@/lib/path-connect/town-progress";
-import { JobList, RoadScreen, TownHub } from "@/components/path-connect/town-meta/town-ui";
+import { BuildingCardSheet, RoadScreen, TownHub } from "@/components/path-connect/town-meta/town-ui";
 import { MomentView, OpeningIntro, TownArrival } from "@/components/path-connect/town-meta/town-moments";
 import { ensureAdMob, gatherConsent, isAdMobApp, isAndroidApp, isIosApp, showPrivacyOptions } from "@/lib/path-connect/admob";
 import { hideSplashAfterPaint } from "@/lib/path-connect/splash";
@@ -326,6 +326,8 @@ export function PathConnectGame() {
   const [qaArrival, setQaArrival] = useState<number | null>(null);
   /** The celebrations earned by the latest win, played when the player taps Continue. */
   const winPlanRef = useRef<CelebrationPlan | null>(null);
+  /** Opens a building or town celebration on its own once the win effect has had its beat. */
+  const celebrationTimerRef = useRef<number | null>(null);
   const [celebrationHold] = useState(createCelebrationHold);
   const wide = useMediaQuery(WIDE_QUERY);
   const completed = completedLevels(progress.unlocked, townFlags.routeCompleteSeen);
@@ -571,6 +573,7 @@ export function PathConnectGame() {
     () => () => {
       if (interstitialTimerRef.current !== null) window.clearTimeout(interstitialTimerRef.current);
       if (reviewTimerRef.current !== null) window.clearTimeout(reviewTimerRef.current);
+      if (celebrationTimerRef.current !== null) window.clearTimeout(celebrationTimerRef.current);
     },
     [],
   );
@@ -782,8 +785,21 @@ export function PathConnectGame() {
 
   /** Drops the celebrations of a win the player walked away from, and lets held breaks run. */
   function releaseWinPlan() {
+    clearCelebrationTimer();
     winPlanRef.current = null;
     celebrationHold.end();
+  }
+
+  function clearCelebrationTimer() {
+    if (celebrationTimerRef.current === null) return;
+    window.clearTimeout(celebrationTimerRef.current);
+    celebrationTimerRef.current = null;
+  }
+
+  /** A building or town celebration earned by the win on the board that has not played yet. */
+  function celebrationPending(): boolean {
+    const plan = winPlanRef.current;
+    return Boolean(plan && !plan.replay && plan.moments.length > 0 && holdsBreaks(plan));
   }
 
   function openTown(town: number, building: number | null = null) {
@@ -802,6 +818,10 @@ export function PathConnectGame() {
   function playLevel(nextId: number, replay = false) {
     closeTownPanels();
     if (!devUnlockRef.current && nextId > progressRef.current.unlocked) return;
+    if (celebrationPending()) {
+      continueAfterWin();
+      return;
+    }
     if (replay) trackTown("building_replay", { building: buildingOfLevel(nextId), level: nextId });
     if (winPlanRef.current && !winPlanRef.current.replay && winPlanRef.current.moments.length > 0) releaseWinPlan();
     const go = () => {
@@ -826,6 +846,10 @@ export function PathConnectGame() {
 
   function openDaily() {
     closeTownPanels();
+    if (celebrationPending()) {
+      continueAfterWin();
+      return;
+    }
     if (winPlanRef.current && !winPlanRef.current.replay && winPlanRef.current.moments.length > 0) releaseWinPlan();
     setScreen("puzzle");
     if (modeRef.current !== "daily") switchMode("daily");
@@ -833,6 +857,7 @@ export function PathConnectGame() {
 
   /** The win screen's Continue: the earned celebrations on a first solve, the building on a replay. */
   function continueAfterWin() {
+    clearCelebrationTimer();
     const plan = winPlanRef.current;
     const open = () => {
       if (!plan || plan.replay || plan.moments.length === 0) {
@@ -922,6 +947,10 @@ export function PathConnectGame() {
 
   function switchMode(next: PlayMode) {
     if (next === mode) return;
+    if (next === "daily" && celebrationPending()) {
+      continueAfterWin();
+      return;
+    }
     if (next === "daily") {
       cancelInterstitial();
       campaignRef.current = {
@@ -1015,7 +1044,18 @@ export function PathConnectGame() {
         saveTownFlags(plan.flags);
         trackTown("building_job_done", { building: buildingOfLevel(levelId), level: levelId });
       }
-      if (holdsBreaks(plan)) celebrationHold.begin();
+      if (holdsBreaks(plan)) {
+        celebrationHold.begin();
+        clearCelebrationTimer();
+        celebrationTimerRef.current = window.setTimeout(
+          () => {
+            celebrationTimerRef.current = null;
+            if (winPlanRef.current !== plan || modeRef.current !== "levels" || phaseRef.current !== "won") return;
+            continueAfterWin();
+          },
+          prefersReducedMotion() ? 400 : WIN_FEEDBACK_MS + 300,
+        );
+      }
       saveProgress({ level: levelId, unlocked: opened });
       scheduleInterstitial(levelId);
       recordPlayDay();
@@ -1390,10 +1430,6 @@ export function PathConnectGame() {
           onPlay={playLevel}
           onNextJob={playNextJob}
           onOpenRoad={openRoad}
-          onOpenList={() => {
-            setMenuOpen(false);
-            setPickerOpen(true);
-          }}
           onDaily={openDaily}
           onToggleSound={() => setMuted((value) => !value)}
           onToggleMenu={() => {
@@ -1409,6 +1445,7 @@ export function PathConnectGame() {
           town={hubTown}
           onOpenTown={(town) => openTown(town)}
           onBack={() => openTown(hubTown)}
+          onNextJob={playNextJob}
           onReplayIntro={replayIntro}
         />
       )}
@@ -1569,9 +1606,13 @@ export function PathConnectGame() {
                   className="pc-level-pick"
                   aria-haspopup="dialog"
                   aria-expanded={pickerOpen}
-                  aria-label={`Job ${((levelId - 1) % 8) + 1} of 8. Choose a job`}
+                  aria-label={`Job ${((levelId - 1) % 8) + 1} of 8. Open the ${storyBuilding(buildingOfLevel(levelId)).name} building card`}
                   onClick={() => {
                     setMenuOpen(false);
+                    if (celebrationPending()) {
+                      continueAfterWin();
+                      return;
+                    }
                     const openPicker = () => setPickerOpen(true);
                     if (holdForInterstitial(openPicker)) return;
                     setPickerOpen((open) => !open);
@@ -1839,11 +1880,17 @@ export function PathConnectGame() {
       </main>
       )}
       {pickerOpen && (
-        <JobList
+        <BuildingCardSheet
+          building={storyBuilding(buildingOfLevel(levelId))}
           completed={completed}
           current={mode === "levels" && screen === "puzzle" ? levelId : null}
           openAll={openAll}
           onPlay={playLevel}
+          onOpenTown={leavePuzzle}
+          onOpenRoad={() => {
+            if (celebrationPending()) continueAfterWin();
+            else openRoad();
+          }}
           onClose={() => setPickerOpen(false)}
         />
       )}
