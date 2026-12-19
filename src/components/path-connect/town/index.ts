@@ -88,3 +88,18 @@ export { VivianStClairePortrait } from "./VivianStClairePortrait";
 
 export * from "./route-66";
 export { Route66RoadMap, type Route66RoadMapProps } from "./Route66RoadMap";
+export { Route66IntroArt, type Route66IntroArtProps, type Route66IntroScene } from "./Route66IntroArt";
+export {
+  TownNewspaperFrontPage,
+  type NewspaperTown,
+  type TownNewspaperFrontPageProps,
+} from "./TownNewspaperFrontPage";
+export * from "./crew-ranks";
+export {
+  BuildingCelebrationOverlay,
+  CrewRankBadge,
+  JobSparkleBurst,
+  type BuildingCelebrationOverlayProps,
+  type CrewRankBadgeProps,
+  type JobSparkleBurstProps,
+} from "./Route66CelebrationKit";
