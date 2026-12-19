@@ -156,20 +156,8 @@ export function LuluDelgadoPortrait({
         </g>
 
         <path
-          d="M36.6 86c-5.4-9.6-5.8-22.4-1.6-32.4C39.4 42.4 48.6 36 60 36s20.6 6.4 25 17.6c4.2 10 3.8 22.8-1.6 32.4c1.4 5 1.8 10.4 0.4 18H36.2c-1.4-7.6-1-13 0.4-18z"
+          d="M60 35.6C49 35.6 39.6 41.6 36 52C33.4 59.6 33.6 66 35.4 72C36.8 77 36.4 81 34.6 85.6C32.8 90.4 32.4 95.4 34 100C35.2 103.6 38.4 105 41.6 104H78.4C81.6 105 84.8 103.6 86 100C87.6 95.4 87.2 90.4 85.4 85.6C83.6 81 83.2 77 84.6 72C86.4 66 86.6 59.6 84 52C80.4 41.6 71 35.6 60 35.6z"
           fill={HAIR}
-        />
-        <path
-          d="M36 80c-1.6 3.4-1 7 1.6 9 0.6-2.6 0.4-5.4-0.4-7.6M84 80c1.6 3.4 1 7-1.6 9-0.6-2.6-0.4-5.4 0.4-7.6"
-          fill={HAIR}
-        />
-        <path
-          d="M45.4 90c1.6-1.4 3.4-1.8 5-1.4M74.6 90c-1.6-1.4-3.4-1.8-5-1.4"
-          stroke={HAIR_SHINE}
-          strokeWidth="0.7"
-          strokeLinecap="round"
-          fill="none"
-          opacity="0.6"
         />
 
         <path d="M14 140v-14c2-16 15-26 31-28h30c16 2 29 12 31 28v14z" fill={DESERT_TURQUOISE} />
@@ -248,10 +236,14 @@ export function LuluDelgadoPortrait({
         <ellipse cx="70.4" cy="74.6" rx="3.8" ry="2.4" fill={CORAL} opacity="0.3" />
 
         <path
-          d="M57.8 70.6c-0.6 2.4-1.4 4-0.4 5 1 0.8 4.2 0.8 5.2 0 1-1 0.2-2.6-0.4-5"
-          fill={SKIN_SHADE}
-          opacity="0.6"
+          d="M58.6 68.4c0.2 2-0.1 3.8-0.6 5.4"
+          stroke={SKIN_SHADE}
+          strokeWidth="1.2"
+          strokeLinecap="round"
+          fill="none"
+          opacity="0.18"
         />
+        <ellipse cx="60" cy="75.4" rx="2.2" ry="1" fill={SKIN_SHADE} opacity="0.3" />
         <path
           d="M57.8 76c0.8 0.5 1.4 0.4 2.2 0.2 0.8 0.2 1.4 0.3 2.2-0.2"
           stroke={SKIN_DEEP}
@@ -309,20 +301,20 @@ export function LuluDelgadoPortrait({
           fill="none"
         />
         <path
-          d="M37 70c-0.6-6 0.6-12 3.4-16.6M82.6 70c0.6-6-0.4-11.4-3-16"
+          d="M40.4 50.4C37.6 57 37.4 63.6 39 69.6C40.2 74.6 39.8 79.4 38.2 84C36.8 88.4 36.6 92.6 38 96.4M79.6 50.4C82.4 57 82.6 63.6 81 69.6C79.8 74.6 80.2 79.4 81.8 84C83.2 88.4 83.4 92.6 82 96.4"
           stroke={HAIR_SHINE}
           strokeWidth="0.9"
           strokeLinecap="round"
           fill="none"
-          opacity="0.8"
+          opacity="0.75"
         />
         <path
-          d="M38 84c1.6-2.4 4.2-3.2 6.4-2.4M82 84c-1.6-2.4-4.2-3.2-6.4-2.4"
+          d="M37.2 59.6C36.4 63.4 36.6 67 37.6 70.4M82.8 59.6C83.6 63.4 83.4 67 82.4 70.4M41.6 86.4C40.4 89.6 40.4 93 41.6 96.6M78.4 86.4C79.6 89.6 79.6 93 78.4 96.6"
           stroke={HAIR_SHINE}
-          strokeWidth="0.8"
+          strokeWidth="0.6"
           strokeLinecap="round"
           fill="none"
-          opacity="0.7"
+          opacity="0.5"
         />
         <Earring x={44.6} y={74.4} />
         <Earring x={75.4} y={74.4} />
