@@ -78,3 +78,16 @@ export {
 export { StarlightBeachMap, type StarlightBeachMapProps } from "./StarlightBeachMap";
 export { StarlightBeachWelcomeSign } from "./StarlightBeachWelcomeSign";
 export { SalMarchettiPortrait } from "./SalMarchettiPortrait";
+
+export * from "./pacific-city";
+export { GrandHotel } from "./GrandHotel";
+export {
+  PACIFIC_CITY_MINIS,
+  BijouPicturePalace,
+  CivicAuditorium,
+  CountyMuseum,
+  PacificCityTownSquare,
+} from "./pacific-city-minis";
+export { PacificCityMap, type PacificCityMapProps } from "./PacificCityMap";
+export { PacificCityWelcomeSign } from "./PacificCityWelcomeSign";
+export { VivianStClairePortrait } from "./VivianStClairePortrait";
