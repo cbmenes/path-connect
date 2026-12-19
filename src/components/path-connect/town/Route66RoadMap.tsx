@@ -42,8 +42,10 @@ import { Cottonwood } from "./riverton-kit";
 import { PricklyPear, Saguaro } from "./sagebrush-flats-kit";
 import {
   ROUTE_66_LEVELS,
+  ROUTE_66_BUILDINGS_PER_TOWN,
   ROUTE_66_LEVELS_PER_TOWN,
   ROUTE_66_STOPS,
+  ROUTE_66_TOWN_COUNT,
   route66CurrentTown,
   route66Levels,
   route66Progress,
@@ -193,14 +195,14 @@ const STATUS_SIZE = 5.8;
 
 /** Plate widths, measured from the Fraunces names and the longest status line, plus padding. */
 const PLATE_W: Record<string, number> = {
-  "maple-falls": 86,
-  "cedar-hollow": 86,
-  "bluebird-lake": 86,
-  riverton: 86,
-  "sagebrush-flats": 94,
-  harmony: 86,
+  "maple-falls": 78,
+  "cedar-hollow": 83,
+  "bluebird-lake": 84,
+  riverton: 78,
+  "sagebrush-flats": 93,
+  harmony: 78,
   "starlight-beach": 92,
-  "pacific-city": 86,
+  "pacific-city": 78,
 };
 
 /* ------------------------------------------------------------------------------------------ *
@@ -997,6 +999,7 @@ export function Route66RoadMap({
     }
   };
 
+  const completedTowns = stops.filter((p) => p.state === "finished").length;
   const truckTown = currentTown ?? ROUTE_66_STOPS.length;
   const truckStop = ROUTE_66_STOPS[truckTown - 1]!;
 
@@ -1005,7 +1008,7 @@ export function Route66RoadMap({
       viewBox={`0 0 ${MAP_W} ${MAP_H}`}
       role={interactive ? "group" : "img"}
       textRendering="geometricPrecision"
-      aria-label={`Route 66 road map, ${levels} of ${ROUTE_66_LEVELS} levels done${
+      aria-label={`Route 66 road map, ${completedTowns} of ${ROUTE_66_TOWN_COUNT} towns restored${
         finale ? ", whole route restored" : `, now working in town ${currentTown}`
       }`}
       className={className}
@@ -1397,7 +1400,7 @@ export function Route66RoadMap({
           style={{ mixBlendMode: "soft-light" }}
         />
 
-        <Cartouche levels={levels} finale={finale} />
+        <Cartouche completedTowns={completedTowns} />
         <Legend />
       </g>
       <rect
@@ -1426,7 +1429,7 @@ export function Route66RoadMap({
 }
 
 /** The title cartouche in the top-left corner, over the Pacific. */
-function Cartouche({ levels, finale }: { levels: number; finale: boolean }) {
+function Cartouche({ completedTowns }: { completedTowns: number }) {
   const x = 16;
   const y = 16;
   const w = 168;
@@ -1485,7 +1488,11 @@ function Cartouche({ levels, finale }: { levels: number; finale: boolean }) {
         fill={BROWN_SOFT}
         fontFamily={SANS}
       >
-        {finale ? "WHOLE ROUTE RESTORED · 320/320" : `MIDWEST TO THE PACIFIC · ${levels}/320`}
+        {completedTowns >= ROUTE_66_TOWN_COUNT
+          ? "WHOLE ROUTE RESTORED"
+          : completedTowns > 0
+            ? `${completedTowns} OF ${ROUTE_66_TOWN_COUNT} TOWNS RESTORED`
+            : "MIDWEST TO THE PACIFIC"}
       </text>
     </g>
   );
@@ -1554,7 +1561,7 @@ function Legend() {
 }
 
 function StopMarker({
-  progress: { stop, state, levels },
+  progress: { stop, state, buildings },
   selected,
   focused,
   interactive,
@@ -1585,10 +1592,14 @@ function StopMarker({
   const status = locked
     ? `TOWN ${stop.town} · LOCKED`
     : current
-      ? `TOWN ${stop.town}`
-      : `RESTORED · ${ROUTE_66_LEVELS_PER_TOWN}/${ROUTE_66_LEVELS_PER_TOWN}`;
+      ? "BUILDINGS"
+      : "RESTORED";
   const label = `${stop.name}, town ${stop.town}: ${
-    locked ? "locked" : current ? `${levels} of ${ROUTE_66_LEVELS_PER_TOWN} levels` : "restored"
+    locked
+      ? "locked"
+      : current
+        ? `${buildings} of ${ROUTE_66_BUILDINGS_PER_TOWN} buildings restored`
+        : "restored"
   }`;
 
   return (
@@ -1682,9 +1693,9 @@ function StopMarker({
         </text>
         {current ? (
           <g>
-            <rect x={tx} y={py + 17.6} width="25" height="8.2" rx="4.1" fill={stop.accent} />
+            <rect x={tx} y={py + 17.6} width="18" height="8.2" rx="4.1" fill={stop.accent} />
             <text
-              x={tx + 12.5}
+              x={tx + 9}
               y={py + 23.8}
               textAnchor="middle"
               fontSize={STATUS_SIZE}
@@ -1692,10 +1703,10 @@ function StopMarker({
               fill={CREAM_LIGHT}
               fontFamily={SANS}
             >
-              {`${levels}/${ROUTE_66_LEVELS_PER_TOWN}`}
+              {`${buildings}/${ROUTE_66_BUILDINGS_PER_TOWN}`}
             </text>
             <text
-              x={tx + 29}
+              x={tx + 22}
               y={py + 23.8}
               fontSize={STATUS_SIZE}
               fontWeight="800"
