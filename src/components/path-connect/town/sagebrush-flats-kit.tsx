@@ -1400,6 +1400,83 @@ export function RailFence({
   );
 }
 
+/**
+ * Dead neon lettering centered on (`x`, `y`): dusty gray tubing with the letter at `ghost`
+ * burned out to a faint trace.
+ */
+export function DeadNeon({
+  x,
+  y,
+  text,
+  size,
+  ghost,
+  font = "Figtree, ui-sans-serif, system-ui, sans-serif",
+  spacing,
+  italic,
+}: {
+  x: number;
+  y: number;
+  text: string;
+  size: number;
+  ghost: number;
+  font?: string;
+  spacing?: number;
+  italic?: boolean;
+}) {
+  return (
+    <text
+      x={x}
+      y={y}
+      textAnchor="middle"
+      fontSize={size}
+      fontWeight="800"
+      fontStyle={italic ? "italic" : undefined}
+      fontFamily={font}
+      letterSpacing={spacing}
+      fill="none"
+      stroke={GRAY_LIGHT}
+      strokeWidth="1.1"
+      opacity="0.8"
+    >
+      {text.slice(0, ghost)}
+      <tspan strokeOpacity="0.15">{text[ghost]}</tspan>
+      {text.slice(ghost + 1)}
+    </text>
+  );
+}
+
+/** A small terra-cotta pot with a columnar cactus, standing on (`x`, `y`). */
+export function CactusPot({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <ellipse cx="0" cy="0.4" rx="6" ry="1.4" fill={SHADOW} />
+      <path d="M-5 -6H5L4 0H-4Z" fill={MESA} />
+      <rect x="-5.6" y="-7.2" width="11.2" height="1.8" rx="0.6" fill={MESA_DARK} />
+      <path d="M-2.4 -7v-6q0-2.4 2.4-2.4t2.4 2.4v6Z" fill={CACTUS_DARK} />
+      <path d="M-1.6 -11.6h-1.6q-1.4 0-1.4-1.4v-2" stroke={CACTUS} strokeWidth="1.6" fill="none" />
+      <path d="M0 -15v8" stroke={CACTUS_LIGHT} strokeWidth="0.5" />
+      <circle cx="0.4" cy="-15.6" r="1" fill={DUSK_PINK} />
+    </g>
+  );
+}
+
+/** A dark, sun-baked oil stain on concrete or gravel, centered on (`x`, `y`). */
+export function OilStain({ x, y, rx, ry }: { x: number; y: number; rx: number; ry: number }) {
+  return (
+    <g>
+      <ellipse cx={x} cy={y} rx={rx} ry={ry} fill="#6f6658" opacity="0.32" />
+      <ellipse
+        cx={r2(x + rx * 0.3)}
+        cy={r2(y + ry * 0.1)}
+        rx={r2(rx * 0.45)}
+        ry={r2(ry * 0.5)}
+        fill="#5b5248"
+        opacity="0.3"
+      />
+    </g>
+  );
+}
+
 /** Wind-blown sand drifted against a wall from `x1` to `x2` at ground `y`, `h` deep. */
 export function SandDrift({ x1, x2, y, h }: { x1: number; x2: number; y: number; h: number }) {
   const mid = r2((x1 + x2) / 2);
