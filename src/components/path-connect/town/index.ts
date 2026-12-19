@@ -55,3 +55,16 @@ export { FireStationNo1 } from "./FireStationNo1";
 export { SagebrushFlatsMap, type SagebrushFlatsMapProps } from "./SagebrushFlatsMap";
 export { SagebrushFlatsWelcomeSign } from "./SagebrushFlatsWelcomeSign";
 export { LuluDelgadoPortrait } from "./LuluDelgadoPortrait";
+
+export * from "./harmony";
+export { HarmonyPoliceStation } from "./HarmonyPoliceStation";
+export {
+  HARMONY_MINIS,
+  CountyFairgrounds,
+  HarmonyHospital,
+  HarmonyTownHall,
+  KhmyRadioStation,
+} from "./harmony-minis";
+export { HarmonyMap, type HarmonyMapProps } from "./HarmonyMap";
+export { HarmonyWelcomeSign } from "./HarmonyWelcomeSign";
+export { HaroldFinchPortrait } from "./HaroldFinchPortrait";
