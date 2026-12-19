@@ -1004,6 +1004,74 @@ export const STUCCO_PAINT = {
   drift: DRIFT,
 } as const;
 
+/**
+ * Dead neon tubing spelling `text`, centered on `x`, with the letters at `ghosts` burned clean
+ * away as ghost `<tspan>`s inside the one `<text>`.
+ */
+export function GhostNeon({
+  x,
+  y,
+  text,
+  size,
+  ghosts,
+  spacing = 0,
+  font = SANS_STACK,
+}: {
+  x: number;
+  y: number;
+  text: string;
+  size: number;
+  ghosts: readonly number[];
+  spacing?: number;
+  font?: string;
+}) {
+  return (
+    <text
+      x={x + spacing / 2}
+      y={y}
+      textAnchor="middle"
+      fontSize={size}
+      fontWeight="800"
+      letterSpacing={spacing || undefined}
+      fill="none"
+      stroke={GRAY}
+      strokeWidth="1.2"
+      opacity="0.8"
+      fontFamily={font}
+    >
+      {text.split("").map((ch, i) => (
+        <tspan key={`${ch}-${i}`} strokeOpacity={ghosts.includes(i) ? 0.15 : undefined}>
+          {ch}
+        </tspan>
+      ))}
+    </text>
+  );
+}
+
+/** A warm lit pane filling the `w` × `h` window at (`x`, `y`), with its glow behind. */
+export function LitPane({
+  x,
+  y,
+  w,
+  h,
+  glow,
+  fill = "#f6dda4",
+}: {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  glow: string;
+  fill?: string;
+}) {
+  return (
+    <g>
+      <circle cx={x + w / 2} cy={y + h / 2} r={r2(Math.max(w, h) * 0.9)} fill={`url(#${glow})`} />
+      <rect x={x} y={y} width={w} height={h} fill={fill} />
+    </g>
+  );
+}
+
 /** Little scraps of beach litter for a neglected boardwalk: a bottle, a paper cup, a newspaper. */
 export function BeachLitter({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
   return (
