@@ -3,6 +3,7 @@ import { Bunting } from "./bluebird-lake-kit";
 import { WorkTruck } from "./kit";
 import { buildingJobs } from "./maple-falls";
 import { FreightHouse } from "./FreightHouse";
+import { FireStationNo1 } from "./FireStationNo1";
 import { GLOW, GLOW_DEEP, GLOW_SOFT, GOLD, GRAY, mix, svgId } from "./palette";
 import { Boxcar, Crossbuck, RailTrack, Windmill } from "./riverton-kit";
 import {
@@ -47,13 +48,10 @@ import {
   Tumbleweed,
   WaterTower,
 } from "./sagebrush-flats-kit";
-import {
-  FireStationNo1,
-  StarlightDriveIn,
-  StarlightMotorCourt,
-  TrailwaysBusStation,
-} from "./sagebrush-flats-minis";
 import { SagebrushFlatsWelcomeSign } from "./SagebrushFlatsWelcomeSign";
+import { StarlightDriveIn } from "./StarlightDriveIn";
+import { StarlightMotorCourt } from "./StarlightMotorCourt";
+import { TrailwaysBusStation } from "./TrailwaysBusStation";
 
 type BuildingArt = ComponentType<
   { completedJobs: number } & Omit<SVGProps<SVGSVGElement>, "children">
