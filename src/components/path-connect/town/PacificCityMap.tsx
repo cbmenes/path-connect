@@ -1,4 +1,4 @@
-import { useId, type ComponentType, type ReactNode, type SVGProps } from "react";
+import type { ComponentType, ReactNode, SVGProps } from "react";
 import {
   BeachUmbrella,
   Bunting,
@@ -11,7 +11,7 @@ import {
 import { PalmTree, PeriodSedan } from "./harmony-kit";
 import { WorkTruck } from "./kit";
 import { buildingJobs } from "./maple-falls";
-import { GLOW, GLOW_DEEP, GLOW_SOFT, GOLD, GRAY, mix, svgId } from "./palette";
+import { GLOW, GLOW_DEEP, GLOW_SOFT, GOLD, GRAY, mix, useMapSvgId } from "./palette";
 import { StringLights } from "./riverton-kit";
 import { CarFront, CarRear, FinnedSedan } from "./sagebrush-flats-kit";
 import {
@@ -53,13 +53,11 @@ import {
   Streetcar,
   StreetcarFront,
 } from "./pacific-city-kit";
-import {
-  BijouPicturePalace,
-  CivicAuditorium,
-  CountyMuseum,
-  PacificCityTownSquare,
-} from "./pacific-city-minis";
+import { BijouPicturePalace } from "./BijouPicturePalace";
+import { CivicAuditorium } from "./CivicAuditorium";
+import { CountyMuseum } from "./CountyMuseum";
 import { GrandHotel } from "./GrandHotel";
+import { PacificCityTownSquare } from "./PacificCityTownSquare";
 import { PacificCityWelcomeSign } from "./PacificCityWelcomeSign";
 import { LifeguardStand, Seagull } from "./starlight-beach-kit";
 
@@ -367,8 +365,8 @@ export interface PacificCityMapProps extends Omit<SVGProps<SVGSVGElement>, "chil
  * worked on. Sized for a 390 px phone.
  */
 export function PacificCityMap({ completedLevels, ...svg }: PacificCityMapProps) {
-  const id = svgId(useId());
   const levels = Math.max(0, Math.min(PACIFIC_CITY_LEVELS, Math.floor(completedLevels)));
+  const id = useMapSvgId("pacific-city", levels);
   const progress = levels / PACIFIC_CITY_LEVELS;
   const current = Math.min(SLOTS.length - 1, Math.floor(levels / 8));
   const decay = 1 - progress;
