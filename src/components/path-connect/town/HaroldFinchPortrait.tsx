@@ -21,10 +21,12 @@ import { CORAL, CREAM_LIGHT, GOLD, SHADOW, svgId, WOOD } from "./palette";
 const SKIN = "#eebd9a";
 const SKIN_SHADE = "#d9a07c";
 const SKIN_DEEP = "#b97f5c";
-const HAIR = "#5a4a3f";
-const HAIR_SHINE = "#86756a";
-const SILVER = "#bdb6ac";
-const BROW = "#5e4d42";
+const HAIR = "#a19c94";
+const HAIR_SHINE = "#d9d5ce";
+const HAIR_PEPPER = "#6f685f";
+const SILVER = "#eceae5";
+const BROW = "#7d766d";
+const MUSTACHE = "#9b958c";
 const LASH = "#33261e";
 const IRIS = "#55708a";
 const LIP = "#c98a76";
@@ -65,7 +67,7 @@ function Eye({ cx, side }: { cx: number; side: -1 | 1 }) {
         opacity="0.35"
       />
       <path
-        d={`M${cx - 2.6} 69.6Q${cx} 70.6 ${cx + 2.6} 69.6`}
+        d={`M${cx - 2.6} 69.6Q${cx} 70.6 ${cx + 2.6} 69.6M${cx - 2} 70.8Q${cx} 71.6 ${cx + 2} 70.8`}
         stroke={SKIN_DEEP}
         strokeWidth="0.4"
         strokeLinecap="round"
@@ -73,18 +75,26 @@ function Eye({ cx, side }: { cx: number; side: -1 | 1 }) {
         opacity="0.3"
       />
       <path
-        d={`M${cx + 4.4 * o} 67.6l${1.2 * o} -0.3M${cx + 4.3 * o} 68.6l${1.1 * o} 0.3`}
+        d={`M${cx + 4.4 * o} 66.8l${1.3 * o} -0.6M${cx + 4.5 * o} 67.8l${1.4 * o} 0M${cx + 4.3 * o} 68.8l${1.2 * o} 0.6`}
         stroke={SKIN_DEEP}
         strokeWidth="0.4"
         strokeLinecap="round"
-        opacity="0.2"
+        opacity="0.32"
       />
       <path
         d={`M${cx - 3.8 * o} 62.4Q${cx - 0.2 * o} 59.8 ${cx + 4.2 * o} 61.8`}
         stroke={BROW}
-        strokeWidth="1.5"
+        strokeWidth="1.95"
         strokeLinecap="round"
         fill="none"
+      />
+      <path
+        d={`M${cx - 2.2 * o} 61.2l0.8 -0.5M${cx + 0.4 * o} 60.6l0.9 -0.2M${cx + 2.6 * o} 61l0.8 0.2`}
+        stroke={SILVER}
+        strokeWidth="0.4"
+        strokeLinecap="round"
+        fill="none"
+        opacity="0.5"
       />
     </g>
   );
@@ -326,7 +336,7 @@ export function HaroldFinchPortrait({
         <Ear x={42.6} side={-1} />
         <Ear x={77.4} side={1} />
         <path
-          d="M42.8 62c0-12.4 7.4-19.6 17.2-19.6S77.2 49.6 77.2 62v7.4c0 6.4-2 11.4-5.4 15-3 3.2-7 5-11.8 5s-8.8-1.8-11.8-5c-3.4-3.6-5.4-8.6-5.4-15z"
+          d="M42.8 62c0-12.4 7.4-19.6 17.2-19.6S77.2 49.6 77.2 62v8c0 6-1.6 10.6-4.6 14.2-3 3.4-7.2 5.2-12.6 5.2s-9.6-1.8-12.6-5.2c-3-3.6-4.6-8.2-4.6-14.2z"
           fill={SKIN}
         />
         <path
@@ -334,23 +344,23 @@ export function HaroldFinchPortrait({
           fill={SKIN_SHADE}
           opacity="0.3"
         />
-        <ellipse cx="48.6" cy="73.8" rx="3.8" ry="2.4" fill={CORAL} opacity="0.2" />
-        <ellipse cx="71.4" cy="73.8" rx="3.8" ry="2.4" fill={CORAL} opacity="0.2" />
+        <ellipse cx="48.6" cy="74.2" rx="4.4" ry="2.8" fill={CORAL} opacity="0.07" />
+        <ellipse cx="71.4" cy="74.2" rx="4.4" ry="2.8" fill={CORAL} opacity="0.07" />
         <path
-          d="M53.6 56c4-0.8 8.8-0.8 12.8 0M55 58.4c3.4-0.6 6.6-0.6 10 0"
-          stroke={SKIN_SHADE}
-          strokeWidth="0.45"
+          d="M52.8 53.6c4.4-0.9 10-0.9 14.4 0M53.6 56c4-0.8 8.8-0.8 12.8 0M55 58.4c3.4-0.6 6.6-0.6 10 0"
+          stroke={SKIN_DEEP}
+          strokeWidth="0.42"
           strokeLinecap="round"
           fill="none"
-          opacity="0.22"
+          opacity="0.24"
         />
         <path
-          d="M46.4 80.6c1 2.2 2.4 3.8 4 5M73.6 80.6c-1 2.2-2.4 3.8-4 5"
+          d="M46.6 81c1 2.2 2.4 3.8 4 5M73.4 81c-1 2.2-2.4 3.8-4 5"
           stroke={SKIN_SHADE}
           strokeWidth="0.6"
           strokeLinecap="round"
           fill="none"
-          opacity="0.3"
+          opacity="0.36"
         />
 
         <path
@@ -371,9 +381,9 @@ export function HaroldFinchPortrait({
           opacity="0.55"
         />
         <path
-          d="M54 77.4c-1 1.2-1.3 2.6-1 3.8M66 77.4c1 1.2 1.3 2.6 1 3.8"
-          stroke={SKIN_SHADE}
-          strokeWidth="0.55"
+          d="M54 76.8c-1.2 1.4-1.6 3-1.2 4.6M66 76.8c1.2 1.4 1.6 3 1.2 4.6"
+          stroke={SKIN_DEEP}
+          strokeWidth="0.5"
           strokeLinecap="round"
           fill="none"
           opacity="0.3"
@@ -404,7 +414,27 @@ export function HaroldFinchPortrait({
           opacity="0.5"
         />
         <path
-          d="M57.4 85.6c1.8 0.5 3.4 0.5 5.2 0"
+          d="M54.6 80.4C55.2 78.4 57.4 77.2 60 77.9C62.6 77.2 64.8 78.4 65.4 80.4C63.8 79.8 61.8 79.9 60 80.4C58.2 79.9 56.2 79.8 54.6 80.4z"
+          fill={MUSTACHE}
+        />
+        <path
+          d="M56.4 79C57.4 78.3 58.8 78.2 59.8 78.6M60.2 78.6C61.2 78.2 62.6 78.3 63.6 79"
+          stroke={SILVER}
+          strokeWidth="0.35"
+          strokeLinecap="round"
+          fill="none"
+          opacity="0.45"
+        />
+        <path
+          d="M55 80.2C56.6 79.6 58.4 79.7 60 80.2C61.6 79.7 63.4 79.6 65 80.2"
+          stroke={HAIR_PEPPER}
+          strokeWidth="0.35"
+          strokeLinecap="round"
+          fill="none"
+          opacity="0.6"
+        />
+        <path
+          d="M57.4 86.6c1.8 0.5 3.4 0.5 5.2 0"
           stroke={SKIN_SHADE}
           strokeWidth="0.55"
           strokeLinecap="round"
@@ -416,13 +446,13 @@ export function HaroldFinchPortrait({
         <Eye cx={67.4} side={1} />
 
         <path
-          d="M41.8 64.8C40.8 55.2 43 46.8 48.4 41.8C53.6 37.2 61.8 35.4 68 37.2C74.6 39.2 78.8 44.6 79.2 52.4C79.4 56.4 79 60.6 78.2 64.8L76.6 63.8C76.6 60 76.2 57 75.4 55C74.4 53.2 73.2 52 71.4 51.4C68.4 50.4 64.6 50 60.8 50.2C56.8 50.4 53.4 51.2 51 52.6C49.8 53.4 48.8 53.4 47.8 53.6C46.2 54.2 45 56.4 44.6 59.2C44.4 60.8 44.4 62.4 44.4 63.8z"
+          d="M41.8 64.8C40.8 55.2 43 46.8 48.4 41.8C53.6 37.2 61.8 35.4 68 37.2C74.6 39.2 78.8 44.6 79.2 52.4C79.4 56.4 79 60.6 78.2 64.8L76.6 63.8C76.6 59.6 76.4 56.4 75.4 54C74.6 51.8 73.6 50 71.8 49.4C68.6 48.4 64.8 48 60.8 48.2C56.8 48.4 53.6 49 51.4 50.2C50 50.8 49 50.6 48 51.6C46.4 53.2 45.2 56.2 44.6 59.2C44.4 60.8 44.4 62.4 44.4 63.8z"
           fill={HAIR}
         />
         <path
           d="M41.8 65C41.4 61.4 41.6 58 42.4 55.4C43.4 57.6 44.2 60.8 44.4 65zM78.2 65C78.6 61.4 78.4 58 77.6 55.4C76.6 57.6 76.6 60.8 76.6 65z"
           fill={SILVER}
-          opacity="0.32"
+          opacity="0.34"
         />
         <path
           d="M42.8 59.4C43.2 56.4 44.2 53.8 45.8 51.8M77.2 59.4C76.8 56.4 75.8 53.8 74.2 51.8M43.6 62.6C43.8 60.4 44.2 58.6 45 57M76.4 62.6C76.2 60.4 75.8 58.6 75 57"
@@ -433,20 +463,28 @@ export function HaroldFinchPortrait({
           opacity="0.6"
         />
         <path
-          d="M49.6 52.6C50.2 48 51.8 43.6 54.6 40.8"
-          stroke={HAIR_SHINE}
+          d="M49.6 50.6C50.2 46.4 51.8 43 54.6 40.8"
+          stroke={HAIR_PEPPER}
           strokeWidth="0.6"
           strokeLinecap="round"
           fill="none"
           opacity="0.9"
         />
         <path
-          d="M52.4 48.4C57 43.4 65.6 42 72.4 44.6M54.6 51C59.4 47.6 66.4 46.8 72.6 48.6M47 48C48.6 44.6 51 42 54 40.4"
+          d="M52.4 47C57 42.6 65.6 41.4 72.4 44M47 48C48.6 44.6 51 42 54 40.4"
           stroke={HAIR_SHINE}
           strokeWidth="0.8"
           strokeLinecap="round"
           fill="none"
           opacity="0.75"
+        />
+        <path
+          d="M54.6 49.2C59.4 46.2 66.4 45.4 72.6 47.2M57 44.4C61.6 42.6 67 42.8 71 44.8"
+          stroke={HAIR_PEPPER}
+          strokeWidth="0.55"
+          strokeLinecap="round"
+          fill="none"
+          opacity="0.45"
         />
         <path
           d="M58.6 39.6C64 38.8 70.4 40.4 74.6 44.6"
