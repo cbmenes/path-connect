@@ -11,9 +11,9 @@ export const SEA_DEEP = "#22686b";
 export const SEA_LIGHT = "#8fd3cc";
 export const SEA_FOAM = "#e4f5f1";
 /** Open Pacific water, bluer than the turquoise `SEA` paint, and the overcast slate it fades to. */
-export const OCEAN = "#2f9cc4";
-export const OCEAN_DEEP = "#1f6f9e";
-export const OCEAN_SHALLOW = "#7fcbd8";
+export const OCEAN = "#2fa9d6";
+export const OCEAN_DEEP = "#2283b8";
+export const OCEAN_SHALLOW = "#86d7e3";
 export const OVERCAST_SEA = "#7f9aa8";
 export const OVERCAST_SEA_DARK = "#62808f";
 export const OVERCAST_SEA_SHALLOW = "#a3b6bb";
