@@ -1,4 +1,4 @@
-import { JOBS_PER_BUILDING, type Trade, type TownJob } from "./maple-falls";
+import { JOBS_PER_BUILDING, type Trade, type TownJob } from "./maple-falls.ts";
 
 /**
  * Town 7 data: Starlight Beach, a 1950s California seaside boardwalk town with a ballroom, a

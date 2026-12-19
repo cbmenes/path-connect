@@ -1,4 +1,4 @@
-import { JOBS_PER_BUILDING, type Trade, type TownJob } from "./maple-falls";
+import { JOBS_PER_BUILDING, type Trade, type TownJob } from "./maple-falls.ts";
 
 /** Town 2 data: Cedar Hollow, an Ozark mill town, and its five buildings, levels 41–80. */
 

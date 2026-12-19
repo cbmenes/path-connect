@@ -1,4 +1,4 @@
-import { JOBS_PER_BUILDING, type Trade, type TownJob } from "./maple-falls";
+import { JOBS_PER_BUILDING, type Trade, type TownJob } from "./maple-falls.ts";
 
 /**
  * Town 8 data: Pacific City, the big 1950s Pacific coast city at the end of Route 66, with grand

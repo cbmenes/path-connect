@@ -13,7 +13,7 @@ import {
   PA_DARK,
   WATER,
   WATER_SOFT,
-} from "./palette";
+} from "./palette.ts";
 
 export type CrewId = "betty" | "gus" | "wally" | "hank";
 export type CrewTrade = "lighting" | "plumbing" | "pa" | "fire";
