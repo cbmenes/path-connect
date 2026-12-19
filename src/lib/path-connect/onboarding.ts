@@ -47,3 +47,19 @@ export function markSourceTipSeen(storage: Store | null = store()): void {
     // Same as the lesson: without storage the tip can come back next visit.
   }
 }
+
+/** The Route 66 opening intro plays once, for a player who has not solved a level yet. */
+export function shouldPlayIntro(unlocked: number, introSeen: boolean): boolean {
+  return unlocked <= 1 && !introSeen;
+}
+
+export type LaunchScreen = "intro" | "puzzle" | "town";
+
+/**
+ * Where the app opens. A brand-new player watches the intro and lands on Level 1, and a player
+ * who has not solved Level 1 yet goes straight back to it. Everyone else opens on their town map.
+ */
+export function launchScreen(unlocked: number, introSeen: boolean): LaunchScreen {
+  if (shouldPlayIntro(unlocked, introSeen)) return "intro";
+  return unlocked <= 1 ? "puzzle" : "town";
+}

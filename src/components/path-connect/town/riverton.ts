@@ -1,5 +1,5 @@
-import { JOBS_PER_BUILDING, type Trade, type TownJob } from "./maple-falls";
-import { mix, weathered } from "./palette";
+import { JOBS_PER_BUILDING, type Trade, type TownJob } from "./maple-falls.ts";
+import { mix, weathered } from "./palette.ts";
 
 /**
  * Town 4 data: Riverton, a plains river port on a wide prairie river in western Oklahoma and the

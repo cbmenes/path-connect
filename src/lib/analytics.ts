@@ -1,5 +1,5 @@
 /** Google Analytics 4 for the website and the Capacitor apps that load it. */
-import { logGameStart, logLevelMilestone, logNativeEvent } from "./path-connect/firebase-analytics";
+import { logGameStart, logLevelMilestone, logNativeEvent } from "./path-connect/firebase-analytics.ts";
 
 export const GA_MEASUREMENT_ID = "G-JXCS90M1KC";
 
@@ -136,4 +136,26 @@ export function trackDailyShared(method: "shared" | "copied") {
 /** The Daily reminder was turned on or off, declined at the offer, or blocked by the system. */
 export function trackDailyReminder(state: "on" | "off" | "declined" | "denied") {
   track("daily_reminder", { state });
+}
+
+/** The Route 66 town events, logged alongside level_start and level_complete. */
+export type TownEvent =
+  | "town_intro_shown"
+  | "town_intro_skipped"
+  | "road_map_opened"
+  | "town_arrival_shown"
+  | "town_arrival_skipped"
+  | "map_opened"
+  | "building_job_done"
+  | "building_complete"
+  | "town_complete"
+  | "route_complete"
+  | "building_replay";
+
+export function trackTown(name: TownEvent, params?: { town?: number; building?: number; level?: number }) {
+  const sent: Record<string, AnalyticsValue> = {};
+  for (const [key, value] of Object.entries(params ?? {})) {
+    if (typeof value === "number" && Number.isFinite(value)) sent[key] = value;
+  }
+  track(name, Object.keys(sent).length > 0 ? sent : undefined);
 }

@@ -145,6 +145,30 @@ export function shouldAutoPromptAndroidReview(state: AndroidReviewState): boolea
   return state.completedCount >= ANDROID_REVIEW_RETURN_LEVELS && state.returned;
 }
 
+export interface ReviewMoment {
+  /** The win screen, or the town screens it leads to, is still up for the won level. */
+  won: boolean;
+  campaign: boolean;
+  lesson: boolean;
+  /** A building or town celebration is queued or on screen. */
+  celebrating: boolean;
+  /** An ad, the menu or another panel is open. */
+  busy: boolean;
+}
+
+export type ReviewStep = "drop" | "wait" | "retry" | "prompt";
+
+/**
+ * Whether a queued rating prompt can fire now. A celebration makes it `wait` until the
+ * celebration closes without using up a retry; an open panel makes it `retry` shortly.
+ */
+export function reviewPromptStep(moment: ReviewMoment): ReviewStep {
+  if (!moment.campaign || moment.lesson) return "drop";
+  if (moment.celebrating) return "wait";
+  if (!moment.won) return "drop";
+  return moment.busy ? "retry" : "prompt";
+}
+
 /** Opens the Play listing in the browser or the Play app. */
 export function openPlayListing(): void {
   window.open(PLAY_STORE_URL, "_system");

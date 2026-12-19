@@ -21,3 +21,14 @@ export function shouldShowInterstitial(levelId: number, adsRemoved: boolean): bo
   if (adsRemoved) return false;
   return interstitialAfterLevel(levelId);
 }
+
+export type InterstitialStep = "none" | "hold" | "show";
+
+/**
+ * When a break comes due. The schedule above decides whether there is one; a building or town
+ * celebration that is queued or on screen only delays it until the celebration closes.
+ */
+export function interstitialStep(levelId: number, adsRemoved: boolean, celebrating: boolean): InterstitialStep {
+  if (!shouldShowInterstitial(levelId, adsRemoved)) return "none";
+  return celebrating ? "hold" : "show";
+}

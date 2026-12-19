@@ -1,4 +1,4 @@
-import { JOBS_PER_BUILDING, type Trade, type TownJob } from "./maple-falls";
+import { JOBS_PER_BUILDING, type Trade, type TownJob } from "./maple-falls.ts";
 
 /**
  * Town 5 data: Sagebrush Flats, a desert motor-court stop on the old highway across New Mexico

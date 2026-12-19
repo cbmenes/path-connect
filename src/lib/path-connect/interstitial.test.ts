@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
 import { interstitialAds } from "./interstitial-ad.ts";
-import { interstitialAfterLevel, shouldShowInterstitial } from "./interstitial.ts";
+import { createCelebrationHold } from "./celebration-hold.ts";
+import { interstitialAfterLevel, interstitialStep, shouldShowInterstitial } from "./interstitial.ts";
 import { readAdsRemoved, writeAdsRemoved } from "./remove-ads.ts";
 
 describe("interstitial schedule", () => {
@@ -30,6 +31,42 @@ describe("interstitial schedule", () => {
     assert.equal(interstitialAfterLevel(41), false);
     assert.equal(interstitialAfterLevel(250), true);
     assert.equal(interstitialAfterLevel(249), false);
+  });
+
+  it("holds a due break while a celebration plays, without moving the schedule", () => {
+    for (let level = 1; level <= 320; level++) {
+      const due = interstitialAfterLevel(level);
+      assert.equal(interstitialStep(level, false, false), due ? "show" : "none", `level ${level}`);
+      assert.equal(interstitialStep(level, false, true), due ? "hold" : "none", `level ${level}`);
+      assert.equal(interstitialStep(level, true, true), "none");
+    }
+    assert.equal(interstitialStep(8, false, true), "hold");
+    assert.equal(interstitialStep(40, false, true), "hold");
+  });
+
+  it("shows the held break only after the celebration ends", () => {
+    const hold = createCelebrationHold();
+    const shown: number[] = [];
+    hold.begin();
+    hold.whenClear(() => shown.push(40));
+    assert.equal(hold.active, true);
+    assert.equal(shown.length, 0);
+    hold.end();
+    assert.deepEqual(shown, [40]);
+    hold.whenClear(() => shown.push(42));
+    assert.deepEqual(shown, [40, 42]);
+    hold.end();
+    assert.deepEqual(shown, [40, 42]);
+  });
+
+  it("drops a held break when the player leaves for a new board", () => {
+    const hold = createCelebrationHold();
+    const shown: number[] = [];
+    hold.begin();
+    hold.whenClear(() => shown.push(8));
+    hold.clear();
+    hold.end();
+    assert.deepEqual(shown, []);
   });
 
   it("skips the break after Remove Ads", () => {

@@ -1,4 +1,6 @@
 import {
+  Suspense,
+  lazy,
   useEffect,
   useId,
   useLayoutEffect,
@@ -14,11 +16,12 @@ import {
   Ban,
   Bell,
   BellOff,
-  Check,
   ChevronDown,
   CircleHelp,
+  CirclePlay,
   Flame,
   Lightbulb,
+  Map as MapIcon,
   MoreHorizontal,
   RefreshCw,
   RotateCcw,
@@ -41,6 +44,7 @@ import {
   trackLevelComplete,
   trackLevelStart,
   trackReviewPrompt,
+  trackTown,
 } from "@/lib/analytics";
 import {
   EMPTY_STATS,
@@ -59,7 +63,7 @@ import {
   type DailyFinish,
   type DailyStats,
 } from "@/lib/path-connect/daily";
-import { CHAPTERS, LEVELS, boardCells, type Level } from "@/lib/path-connect/levels";
+import { LEVELS, boardCells, type Level } from "@/lib/path-connect/levels";
 import {
   DIRS,
   cellMask,
@@ -78,9 +82,40 @@ import {
   type HintUses,
 } from "@/lib/path-connect/hint";
 import { interstitialAds } from "@/lib/path-connect/interstitial-ad";
-import { shouldShowInterstitial } from "@/lib/path-connect/interstitial";
+import { interstitialStep, shouldShowInterstitial } from "@/lib/path-connect/interstitial";
 import { ALL_LEVELS_OPEN, captureDevUnlock, devUnlockAll, readProgress, writeProgress, type Progress } from "@/lib/path-connect/progress";
-import { markOnboarded, markSourceTipSeen, needsOnboarding, needsSourceTip } from "@/lib/path-connect/onboarding";
+import {
+  launchScreen,
+  markOnboarded,
+  markSourceTipSeen,
+  needsOnboarding,
+  needsSourceTip,
+} from "@/lib/path-connect/onboarding";
+import { createCelebrationHold } from "@/lib/path-connect/celebration-hold";
+import {
+  EMPTY_TOWN_FLAGS,
+  LEVELS_PER_TOWN,
+  TOWN_COUNT,
+  buildingOfLevel,
+  celebrationPlan,
+  completedLevels,
+  currentTown,
+  holdsBreaks,
+  jobName,
+  loadTownFlags,
+  markIntroSeen,
+  nextJobLevel,
+  seedTownFlags,
+  storyBuilding,
+  storyTown,
+  townOfLevel,
+  writeTownFlags,
+  type CelebrationPlan,
+  type TownFlags,
+  type TownMoment,
+} from "@/lib/path-connect/town-progress";
+import { JobList, RoadScreen, TownHub } from "@/components/path-connect/town-meta/town-ui";
+import { MomentView, OpeningIntro, TownArrival } from "@/components/path-connect/town-meta/town-moments";
 import { ensureAdMob, gatherConsent, isAdMobApp, isAndroidApp, isIosApp, showPrivacyOptions } from "@/lib/path-connect/admob";
 import { hideSplashAfterPaint } from "@/lib/path-connect/splash";
 import {
@@ -90,6 +125,7 @@ import {
   readPlayDays,
   recordPlayDay,
   requestReview,
+  reviewPromptStep,
   reviewPrompted,
   shouldAutoPromptAndroidReview,
   shouldAutoPromptReview,
@@ -106,7 +142,12 @@ import {
   writeReminderPrefs,
   type ReminderPrefs,
 } from "@/lib/path-connect/daily-reminder";
-import { androidBackAction, exitAndroidApp, setAndroidBackHandler } from "@/lib/path-connect/android-back";
+import {
+  androidBackAction,
+  exitAndroidApp,
+  setAndroidBackHandler,
+  type GameScreen,
+} from "@/lib/path-connect/android-back";
 import { REMOVE_ADS_PRICE, purchaseRemoveAds, readAdsRemoved, restoreRemoveAds } from "@/lib/path-connect/remove-ads";
 import {
   HINT_NUDGE_SECONDS,
@@ -170,6 +211,28 @@ const WIN_FEEDBACK_MS = 1100;
 const REVIEW_PROMPT_DELAY_MS = 2600;
 const REVIEW_PROMPT_RETRY_MS = 1500;
 const REVIEW_PROMPT_MAX_TRIES = 12;
+
+/** Side-by-side map and building card on tablets in landscape and other wide screens. */
+const WIDE_QUERY = "(min-width: 900px) and (orientation: landscape), (min-width: 1180px)";
+/**
+ * The app has no banner ad today. When one ships, flip this so the town screens and the footer
+ * clear it through `--pc-banner-h`.
+ */
+const BOTTOM_BANNER_ACTIVE = false;
+
+const QaSwitcher = import.meta.env.DEV ? lazy(() => import("./town-meta/qa-switcher")) : null;
+
+function useMediaQuery(query: string): boolean {
+  const [matches, setMatches] = useState(false);
+  useEffect(() => {
+    const list = window.matchMedia(query);
+    const update = () => setMatches(list.matches);
+    update();
+    list.addEventListener("change", update);
+    return () => list.removeEventListener("change", update);
+  }, [query]);
+  return matches;
+}
 
 /**
  * Rotate every tile, including the panel and the nodes, until each node is
@@ -252,6 +315,22 @@ export function PathConnectGame() {
   const stageRef = useRef<HTMLDivElement>(null);
   const footerRef = useRef<HTMLElement>(null);
   const playLayoutRef = useRef<PlayLayout | null>(null);
+  const [screen, setScreen] = useState<GameScreen>("puzzle");
+  const [introOpen, setIntroOpen] = useState(false);
+  const [townFlags, setTownFlags] = useState<TownFlags>(EMPTY_TOWN_FLAGS);
+  const townFlagsRef = useRef(townFlags);
+  const [hubTown, setHubTown] = useState(1);
+  const [cardBuilding, setCardBuilding] = useState<number | null>(null);
+  const [moments, setMoments] = useState<readonly TownMoment[]>([]);
+  const [momentIndex, setMomentIndex] = useState(0);
+  const [qaArrival, setQaArrival] = useState<number | null>(null);
+  /** The celebrations earned by the latest win, played when the player taps Continue. */
+  const winPlanRef = useRef<CelebrationPlan | null>(null);
+  const [celebrationHold] = useState(createCelebrationHold);
+  const wide = useMediaQuery(WIDE_QUERY);
+  const completed = completedLevels(progress.unlocked, townFlags.routeCompleteSeen);
+  const moment = moments[momentIndex];
+  const townMomentOpen = introOpen || moment !== undefined || qaArrival !== null;
   const theme = themeById(level.theme);
   const lastLevel = levelId === LEVELS.length;
   const nextUnlock = lastLevel ? undefined : LEVELS[levelId]?.unlock;
@@ -287,7 +366,14 @@ export function PathConnectGame() {
 
   const sourceIndex = level.tiles.findIndex((tile) => tile.role === "start");
   const showSourceTip =
-    sourceTip && !lesson && mode === "levels" && levelId === 1 && phase === "play" && sourceIndex >= 0;
+    sourceTip &&
+    !lesson &&
+    !introOpen &&
+    screen === "puzzle" &&
+    mode === "levels" &&
+    levelId === 1 &&
+    phase === "play" &&
+    sourceIndex >= 0;
   const sourceTipShownRef = useRef(false);
 
   useEffect(() => {
@@ -446,7 +532,18 @@ export function PathConnectGame() {
     setAdsRemoved(removed);
     if (saved.level !== 1) reset(saved.level, { keepHints: true });
     else trackLevelStart(1);
-    if (needsOnboarding()) setLesson(1);
+    const flags = loadTownFlags(saved.unlocked);
+    saveTownFlags(flags, false);
+    const done = completedLevels(saved.unlocked, flags.routeCompleteSeen);
+    setHubTown(currentTown(done));
+    const first = launchScreen(saved.unlocked, flags.introSeen);
+    if (first === "intro") {
+      setIntroOpen(true);
+      trackTown("town_intro_shown");
+    } else {
+      if (first === "town") setScreen("town");
+      else if (needsOnboarding()) setLesson(1);
+    }
     setSourceTip(needsSourceTip());
     // Read once after mount, so the server render and the first client render match.
     // A layout effect, so the saved level is on screen at the first paint and level 1 never flashes.
@@ -505,40 +602,54 @@ export function PathConnectGame() {
     interstitialLevelRef.current = null;
     afterInterstitialRef.current = null;
     setInterstitialLevel(null);
+    celebrationHold.clear();
   }
 
+  /**
+   * The ad break for a completed level. It keeps the same schedule, but a building or town
+   * celebration holds it until the celebration ends, so an ad never covers one.
+   */
   function scheduleInterstitial(completedId: number) {
     cancelInterstitial();
     if (modeRef.current !== "levels" || lessonRef.current) return;
-    if (!shouldShowInterstitial(completedId, adsRemovedRef.current)) return;
+    const step = interstitialStep(completedId, adsRemovedRef.current, celebrationHold.active);
+    if (step === "none") return;
     interstitialPendingRef.current = true;
+    if (step === "hold") {
+      celebrationHold.whenClear(() => showInterstitialNow(completedId));
+      return;
+    }
     const delay = prefersReducedMotion() ? 0 : WIN_FEEDBACK_MS;
     interstitialTimerRef.current = window.setTimeout(() => {
       interstitialTimerRef.current = null;
-      if (lessonRef.current) {
-        interstitialPendingRef.current = false;
-        afterInterstitialRef.current = null;
-        return;
-      }
-      if (modeRef.current !== "levels" || adsRemovedRef.current) {
-        interstitialPendingRef.current = false;
-        const follow = afterInterstitialRef.current;
-        afterInterstitialRef.current = null;
-        follow?.();
-        return;
-      }
-      interstitialPendingRef.current = false;
-      interstitialLevelRef.current = completedId;
-      const shown = interstitialAds.show(completedId);
-      if (interstitialAds.placeholder) {
-        setInterstitialLevel(completedId);
-        return;
-      }
-      void Promise.resolve(shown).finally(() => {
-        if (interstitialLevelRef.current !== completedId) return;
-        finishInterstitial();
-      });
+      showInterstitialNow(completedId);
     }, delay);
+  }
+
+  function showInterstitialNow(completedId: number) {
+    if (lessonRef.current) {
+      interstitialPendingRef.current = false;
+      afterInterstitialRef.current = null;
+      return;
+    }
+    if (modeRef.current !== "levels" || adsRemovedRef.current) {
+      interstitialPendingRef.current = false;
+      const follow = afterInterstitialRef.current;
+      afterInterstitialRef.current = null;
+      follow?.();
+      return;
+    }
+    interstitialPendingRef.current = false;
+    interstitialLevelRef.current = completedId;
+    const shown = interstitialAds.show(completedId);
+    if (interstitialAds.placeholder) {
+      setInterstitialLevel(completedId);
+      return;
+    }
+    void Promise.resolve(shown).finally(() => {
+      if (interstitialLevelRef.current !== completedId) return;
+      finishInterstitial();
+    });
   }
 
   /**
@@ -566,12 +677,22 @@ export function PathConnectGame() {
     let tries = 0;
     const attempt = () => {
       reviewTimerRef.current = null;
-      if (phaseRef.current !== "won" || modeRef.current !== "levels" || lessonRef.current) return;
-      const busy =
-        interstitialPendingRef.current ||
-        interstitialLevelRef.current !== null ||
-        document.querySelector(".pc-ad, .pc-menu, .pc-picker") !== null;
-      if (busy) {
+      const step = reviewPromptStep({
+        won: phaseRef.current === "won",
+        campaign: modeRef.current === "levels",
+        lesson: lessonRef.current !== null,
+        celebrating: celebrationHold.active,
+        busy:
+          interstitialPendingRef.current ||
+          interstitialLevelRef.current !== null ||
+          document.querySelector(".pc-ad, .pc-menu, .pc-picker, .pc-town-sheet, .pc-moment") !== null,
+      });
+      if (step === "drop") return;
+      if (step === "wait") {
+        celebrationHold.whenClear(attempt);
+        return;
+      }
+      if (step === "retry") {
         if (++tries < REVIEW_PROMPT_MAX_TRIES) reviewTimerRef.current = window.setTimeout(attempt, REVIEW_PROMPT_RETRY_MS);
         return;
       }
@@ -647,10 +768,146 @@ export function PathConnectGame() {
     writeProgress(next);
   }
 
-  function pickLevel(nextId: number) {
+  function saveTownFlags(next: TownFlags, write = true) {
+    townFlagsRef.current = next;
+    setTownFlags(next);
+    if (write) writeTownFlags(next);
+  }
+
+  function closeTownPanels() {
     setPickerOpen(false);
+    setMenuOpen(false);
+    setCardBuilding(null);
+  }
+
+  /** Drops the celebrations of a win the player walked away from, and lets held breaks run. */
+  function releaseWinPlan() {
+    winPlanRef.current = null;
+    celebrationHold.end();
+  }
+
+  function openTown(town: number, building: number | null = null) {
+    closeTownPanels();
+    setHubTown(town);
+    setCardBuilding(building);
+    setScreen("town");
+  }
+
+  function openRoad() {
+    closeTownPanels();
+    setScreen("road");
+  }
+
+  /** Opens a job's puzzle. The job in progress resumes where the player left it. */
+  function playLevel(nextId: number, replay = false) {
+    closeTownPanels();
     if (!devUnlockRef.current && nextId > progressRef.current.unlocked) return;
-    reset(nextId);
+    if (replay) trackTown("building_replay", { building: buildingOfLevel(nextId), level: nextId });
+    if (winPlanRef.current && !winPlanRef.current.replay && winPlanRef.current.moments.length > 0) releaseWinPlan();
+    const go = () => {
+      setScreen("puzzle");
+      if (modeRef.current === "levels" && nextId === levelId && phaseRef.current === "play") return;
+      if (modeRef.current === "daily") {
+        modeRef.current = "levels";
+        campaignRef.current = null;
+        setMode("levels");
+      }
+      reset(nextId);
+    };
+    if (holdForInterstitial(go)) return;
+    go();
+  }
+
+  function playNextJob() {
+    const next = nextJobLevel(completedLevels(progressRef.current.unlocked, townFlagsRef.current.routeCompleteSeen));
+    if (next !== null) playLevel(next);
+    else openRoad();
+  }
+
+  function openDaily() {
+    closeTownPanels();
+    if (winPlanRef.current && !winPlanRef.current.replay && winPlanRef.current.moments.length > 0) releaseWinPlan();
+    setScreen("puzzle");
+    if (modeRef.current !== "daily") switchMode("daily");
+  }
+
+  /** The win screen's Continue: the earned celebrations on a first solve, the building on a replay. */
+  function continueAfterWin() {
+    const plan = winPlanRef.current;
+    const open = () => {
+      if (!plan || plan.replay || plan.moments.length === 0) {
+        openTown(townOfLevel(levelId), buildingOfLevel(levelId));
+        return;
+      }
+      winPlanRef.current = { ...plan, moments: [] };
+      setMenuOpen(false);
+      setPickerOpen(false);
+      setMomentIndex(0);
+      setMoments(plan.moments);
+    };
+    if (!celebrationHold.active && holdForInterstitial(open)) return;
+    open();
+  }
+
+  function finishMoments(then?: () => void) {
+    const last = moments[moments.length - 1];
+    setMoments([]);
+    setMomentIndex(0);
+    const landing =
+      last?.kind === "arrival" ? last.town : last?.kind === "finale" ? TOWN_COUNT : townOfLevel(levelId);
+    openTown(landing);
+    celebrationHold.end();
+    then?.();
+  }
+
+  function nextMoment() {
+    if (momentIndex < moments.length - 1) setMomentIndex(momentIndex + 1);
+    else finishMoments();
+  }
+
+  function skipMoment() {
+    if (moment?.kind === "arrival") trackTown("town_arrival_skipped", { town: moment.town });
+    nextMoment();
+  }
+
+  function finishIntro(skipped: boolean) {
+    setIntroOpen(false);
+    if (skipped) trackTown("town_intro_skipped");
+    saveTownFlags(markIntroSeen(townFlagsRef.current));
+    if (progressRef.current.unlocked > 1) return;
+    setScreen("puzzle");
+    if (needsOnboarding()) setLesson(1);
+  }
+
+  /** Development only: jump to `done` solved levels, as an existing player would arrive there. */
+  function qaPreset(done: number) {
+    const unlocked = Math.max(1, Math.min(LEVELS.length, done + 1));
+    const routeDone = done >= LEVELS.length;
+    releaseWinPlan();
+    setMoments([]);
+    setQaArrival(null);
+    const flags = done === 0 ? EMPTY_TOWN_FLAGS : { ...seedTownFlags(unlocked), routeCompleteSeen: routeDone };
+    saveTownFlags(flags);
+    saveProgress({ level: unlocked, unlocked });
+    if (modeRef.current === "daily") {
+      modeRef.current = "levels";
+      campaignRef.current = null;
+      setMode("levels");
+    }
+    reset(unlocked, { keepHints: true });
+    if (done === 0) {
+      closeTownPanels();
+      setScreen("puzzle");
+      replayIntro();
+      return;
+    }
+    openTown(currentTown(completedLevels(unlocked, routeDone)));
+  }
+
+  function replayIntro() {
+    closeTownPanels();
+    setIntroOpen(true);
+    trackTown("town_intro_shown");
   }
 
   function startDaily() {
@@ -752,6 +1009,13 @@ export function PathConnectGame() {
     } else {
       const reached = progressRef.current.unlocked;
       const opened = levelId === reached ? Math.min(LEVELS.length, reached + 1) : reached;
+      const plan = celebrationPlan(levelId, reached, townFlagsRef.current);
+      winPlanRef.current = plan;
+      if (!plan.replay) {
+        saveTownFlags(plan.flags);
+        trackTown("building_job_done", { building: buildingOfLevel(levelId), level: levelId });
+      }
+      if (holdsBreaks(plan)) celebrationHold.begin();
       saveProgress({ level: levelId, unlocked: opened });
       scheduleInterstitial(levelId);
       recordPlayDay();
@@ -937,13 +1201,35 @@ export function PathConnectGame() {
         removeOffer,
         interstitialPlaceholder: interstitialLevel !== null,
         nativeAdOpen: interstitialLevelRef.current !== null && interstitialLevel === null,
+        townMoment: townMomentOpen,
         hintAd: adStep !== null,
         lesson: lesson !== null,
         menuOpen,
-        pickerOpen,
+        pickerOpen: false,
+        jobList: pickerOpen,
+        buildingCard: screen === "town" && cardBuilding !== null && !wide,
         sourceTip: showSourceTip,
+        screen,
       });
       switch (action) {
+        case "skip-town-moment":
+          if (introOpen) finishIntro(true);
+          else if (qaArrival !== null) setQaArrival(null);
+          else skipMoment();
+          return true;
+        case "close-job-list":
+          setPickerOpen(false);
+          return true;
+        case "close-building-card":
+          setCardBuilding(null);
+          return true;
+        case "to-town-map":
+          if (phaseRef.current === "won" && modeRef.current === "levels") continueAfterWin();
+          else openTown(modeRef.current === "levels" ? townOfLevel(levelId) : hubTown);
+          return true;
+        case "to-road-map":
+          openRoad();
+          return true;
         case "dismiss-exit":
           setExitConfirm(false);
           return true;
@@ -987,7 +1273,30 @@ export function PathConnectGame() {
     menuOpen,
     pickerOpen,
     showSourceTip,
+    townMomentOpen,
+    introOpen,
+    qaArrival,
+    moments,
+    momentIndex,
+    screen,
+    cardBuilding,
+    wide,
+    levelId,
+    hubTown,
   ]);
+
+  useEffect(() => {
+    if (screen === "town" && !townMomentOpen) trackTown("map_opened", { town: hubTown });
+    if (screen === "road" && !townMomentOpen) trackTown("road_map_opened");
+  }, [screen, hubTown, townMomentOpen]);
+
+  useEffect(() => {
+    if (!moment) return;
+    if (moment.kind === "building") trackTown("building_complete", { building: moment.building, level: moment.level });
+    else if (moment.kind === "ceremony") trackTown("town_complete", { town: moment.town });
+    else if (moment.kind === "arrival") trackTown("town_arrival_shown", { town: moment.town });
+    else if (moment.kind === "finale") trackTown("route_complete");
+  }, [moment]);
 
   const clockKey = `${mode}:${levelId}`;
   if (clockKeyRef.current !== clockKey) {
@@ -1021,8 +1330,89 @@ export function PathConnectGame() {
           ? `You finished today in ${formatClock(today.seconds)} with ${turnsLabel(today.turns)}. Replays are practice.`
           : null));
 
+  const openAll = ALL_LEVELS_OPEN || devUnlock;
+
+  function leavePuzzle() {
+    if (phaseRef.current === "won" && modeRef.current === "levels") continueAfterWin();
+    else openTown(modeRef.current === "levels" ? townOfLevel(levelId) : hubTown);
+  }
+
+  const gameMenu = menuOpen && (
+    <GameMenu
+      offer={offer}
+      canHint={phase === "play"}
+      muted={muted}
+      onRestart={screen === "puzzle" ? restart : undefined}
+      onHint={screen === "puzzle" ? onHint : undefined}
+      onToggleSound={() => setMuted((value) => !value)}
+      onGuide={() => {
+        setGuide(true);
+        setLesson(1);
+        setScreen("puzzle");
+      }}
+      onReplayIntro={replayIntro}
+      adsRemoved={adsRemoved}
+      onRemoveAds={() => setRemoveOffer(true)}
+      onRestorePurchases={isIosApp() || isAndroidApp() ? restorePurchases : undefined}
+      onRate={isReviewAvailable() ? () => void rateApp() : undefined}
+      onShare={onShare}
+      reminderOn={reminder.enabled}
+      onToggleReminder={
+        reminderSupported() ? () => (reminder.enabled ? turnOffReminder() : void turnOnReminder()) : undefined
+      }
+      onPrivacySettings={privacyOptions ? () => void showPrivacyOptions() : undefined}
+      onClose={() => setMenuOpen(false)}
+    />
+  );
+
   return (
-    <div className="path-connect min-h-dvh" data-style="cozy" data-theme={theme.id}>
+    <div
+      className="path-connect min-h-dvh"
+      data-style="cozy"
+      data-theme={theme.id}
+      data-screen={screen}
+      data-banner={(BOTTOM_BANNER_ACTIVE && !adsRemoved) || undefined}
+    >
+      {screen === "town" && (
+        <TownHub
+          town={hubTown}
+          completed={completed}
+          openAll={openAll}
+          wide={wide}
+          card={cardBuilding !== null ? storyBuilding(cardBuilding) : null}
+          muted={muted}
+          adsRemoved={adsRemoved}
+          dailyDone={doneToday}
+          menuOpen={menuOpen}
+          menu={gameMenu}
+          onSelectBuilding={(building) => setCardBuilding(building.number)}
+          onCloseCard={() => setCardBuilding(null)}
+          onPlay={playLevel}
+          onNextJob={playNextJob}
+          onOpenRoad={openRoad}
+          onOpenList={() => {
+            setMenuOpen(false);
+            setPickerOpen(true);
+          }}
+          onDaily={openDaily}
+          onToggleSound={() => setMuted((value) => !value)}
+          onToggleMenu={() => {
+            setPickerOpen(false);
+            setMenuOpen((open) => !open);
+          }}
+          onRemoveAds={() => setRemoveOffer(true)}
+        />
+      )}
+      {screen === "road" && (
+        <RoadScreen
+          completed={completed}
+          town={hubTown}
+          onOpenTown={(town) => openTown(town)}
+          onBack={() => openTown(hubTown)}
+          onReplayIntro={replayIntro}
+        />
+      )}
+      {screen === "puzzle" && (
       <main
         className="pc-shell"
         data-phase={phase}
@@ -1035,12 +1425,20 @@ export function PathConnectGame() {
         <h1 className="sr-only">Path Connect · {theme.title}</h1>
         <header className="pc-top">
           <div className="pc-where">
+            <button
+              type="button"
+              className="pc-back-map"
+              aria-label={`Back to the ${storyTown(mode === "levels" ? townOfLevel(levelId) : hubTown).name} map`}
+              onClick={leavePuzzle}
+            >
+              <MapIcon aria-hidden="true" />
+            </button>
             <ThemeMark theme={theme.id} />
             <div className="min-w-0">
               <h2 className="pc-level-name">
                 {mode === "daily"
                   ? `Daily · ${formatDateKey(todayKey)}`
-                  : level.name}
+                  : jobName(levelId)}
                 {mode === "levels" && levelUnlock && <span className="pc-new">New: {levelUnlock}</span>}
               </h2>
               <p className="pc-level-sub">
@@ -1054,7 +1452,7 @@ export function PathConnectGame() {
                     </span>
                   </span>
                 ) : (
-                  level.blurb
+                  `${storyBuilding(buildingOfLevel(levelId)).name} · ${storyTown(townOfLevel(levelId)).name}`
                 )}
               </p>
             </div>
@@ -1168,7 +1566,7 @@ export function PathConnectGame() {
                   className="pc-level-pick"
                   aria-haspopup="dialog"
                   aria-expanded={pickerOpen}
-                  aria-label={`Level ${levelId}. Choose a level`}
+                  aria-label={`Job ${((levelId - 1) % 8) + 1} of 8. Choose a job`}
                   onClick={() => {
                     setMenuOpen(false);
                     const openPicker = () => setPickerOpen(true);
@@ -1176,7 +1574,7 @@ export function PathConnectGame() {
                     setPickerOpen((open) => !open);
                   }}
                 >
-                  Level {levelId}
+                  Job {((levelId - 1) % 8) + 1} of 8
                   <ChevronDown aria-hidden="true" />
                 </button>
               )}
@@ -1185,40 +1583,7 @@ export function PathConnectGame() {
               </span>
             </p>
           </div>
-          {pickerOpen && mode === "levels" && (
-            <LevelPicker
-              current={levelId}
-              unlocked={progress.unlocked}
-              openAll={ALL_LEVELS_OPEN || devUnlock}
-              onPick={pickLevel}
-              onClose={() => setPickerOpen(false)}
-            />
-          )}
-          {menuOpen && (
-            <GameMenu
-              offer={offer}
-              canHint={phase === "play"}
-              muted={muted}
-              onRestart={restart}
-              onHint={onHint}
-              onToggleSound={() => setMuted((value) => !value)}
-              onGuide={() => {
-                setGuide(true);
-                setLesson(1);
-              }}
-              adsRemoved={adsRemoved}
-              onRemoveAds={() => setRemoveOffer(true)}
-              onRestorePurchases={isIosApp() || isAndroidApp() ? restorePurchases : undefined}
-              onRate={isReviewAvailable() ? () => void rateApp() : undefined}
-              onShare={onShare}
-              reminderOn={reminder.enabled}
-              onToggleReminder={
-                reminderSupported() ? () => (reminder.enabled ? turnOffReminder() : void turnOnReminder()) : undefined
-              }
-              onPrivacySettings={privacyOptions ? () => void showPrivacyOptions() : undefined}
-              onClose={() => setMenuOpen(false)}
-            />
-          )}
+          {gameMenu}
         </header>
 
         <div ref={stageRef} className="pc-stage">
@@ -1452,16 +1817,8 @@ export function PathConnectGame() {
               How to play
             </Button>
             {phase === "won" && mode === "levels" && (
-              <Button
-                type="button"
-                className="pc-next"
-                onClick={() => {
-                  const advance = () => reset(lastLevel ? 1 : levelId + 1);
-                  if (holdForInterstitial(advance)) return;
-                  advance();
-                }}
-              >
-                {lastLevel ? "Play again" : "Next level"}
+              <Button type="button" className="pc-next" onClick={continueAfterWin}>
+                Continue
                 <ArrowRight />
               </Button>
             )}
@@ -1477,6 +1834,67 @@ export function PathConnectGame() {
           <Link to="/privacy">Privacy Policy</Link>
         </p>
       </main>
+      )}
+      {pickerOpen && (
+        <JobList
+          completed={completed}
+          current={mode === "levels" && screen === "puzzle" ? levelId : null}
+          openAll={openAll}
+          onPlay={playLevel}
+          onClose={() => setPickerOpen(false)}
+        />
+      )}
+      {introOpen && <OpeningIntro onDone={finishIntro} />}
+      {moment && (
+        <MomentView
+          key={`${momentIndex}-${moment.kind}`}
+          moment={moment}
+          handlers={{
+            onContinue: nextMoment,
+            onNextJob: () => finishMoments(playNextJob),
+            onSkip: skipMoment,
+            more: momentIndex < moments.length - 1,
+            nextLevel: nextJobLevel(completed),
+          }}
+        />
+      )}
+      {qaArrival !== null && (
+        <TownArrival
+          key={qaArrival}
+          town={qaArrival}
+          onDone={() => {
+            setQaArrival(null);
+            openTown(qaArrival);
+          }}
+          onSkip={() => {
+            trackTown("town_arrival_skipped", { town: qaArrival });
+            setQaArrival(null);
+            openTown(qaArrival);
+          }}
+        />
+      )}
+      {QaSwitcher && (
+        <Suspense fallback={null}>
+          <QaSwitcher
+            completed={completed}
+            onPreset={qaPreset}
+            onIntro={replayIntro}
+            onArrival={(town) => {
+              closeTownPanels();
+              trackTown("town_arrival_shown", { town });
+              setQaArrival(town);
+            }}
+            onCeremony={(town) => {
+              closeTownPanels();
+              const last = town * LEVELS_PER_TOWN;
+              const plan = celebrationPlan(last, last, EMPTY_TOWN_FLAGS);
+              setMomentIndex(0);
+              setMoments(plan.moments.filter((m) => m.kind !== "building"));
+            }}
+            onResetFlags={() => saveTownFlags(EMPTY_TOWN_FLAGS)}
+          />
+        </Suspense>
+      )}
       {interstitialLevel !== null && (
         <InterstitialPlaceholder levelId={interstitialLevel} onClose={finishInterstitial} />
       )}
@@ -2088,76 +2506,6 @@ function ReminderOffer({ onAnswer }: { onAnswer: (accept: boolean) => void }) {
   );
 }
 
-function LevelPicker({
-  current,
-  unlocked,
-  openAll,
-  onPick,
-  onClose,
-}: {
-  current: number;
-  unlocked: number;
-  openAll: boolean;
-  onPick: (id: number) => void;
-  onClose: () => void;
-}) {
-  const panelRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    const onDown = (event: PointerEvent) => {
-      const target = event.target as Node;
-      if (panelRef.current?.contains(target)) return;
-      if ((target as Element).closest?.(".pc-level-pick")) return;
-      onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    window.addEventListener("pointerdown", onDown);
-    panelRef.current?.querySelector<HTMLButtonElement>("[aria-current='true']")?.focus();
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      window.removeEventListener("pointerdown", onDown);
-    };
-  }, [onClose]);
-
-  return (
-    <div ref={panelRef} className="pc-picker" role="dialog" aria-label="Choose a level">
-      {CHAPTERS.map((chapter) => {
-        const ids = chapter.ids.filter((id) => openAll || id <= unlocked);
-        if (ids.length === 0) return null;
-        return (
-          <section key={chapter.title} className="pc-chapter" data-open="true">
-            <header>
-              <h3>{chapter.title}</h3>
-              <p>{chapter.note}</p>
-            </header>
-            <div className="pc-chapter-levels">
-              {ids.map((id) => {
-                const done = id < unlocked;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    aria-current={id === current}
-                    aria-label={`Level ${id}${done ? ", solved" : ""}`}
-                    data-done={done || undefined}
-                    onClick={() => onPick(id)}
-                  >
-                    {id}
-                    {done && id !== current && <Check aria-hidden="true" className="pc-done" />}
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-        );
-      })}
-    </div>
-  );
-}
-
 function GameMenu({
   offer,
   canHint,
@@ -2166,6 +2514,7 @@ function GameMenu({
   onHint,
   onToggleSound,
   onGuide,
+  onReplayIntro,
   adsRemoved,
   onRemoveAds,
   onRestorePurchases,
@@ -2179,10 +2528,13 @@ function GameMenu({
   offer: ReturnType<typeof hintOffer>;
   canHint: boolean;
   muted: boolean;
-  onRestart: () => void;
-  onHint: () => void;
+  /** Puzzle only. */
+  onRestart?: () => void;
+  /** Puzzle only. */
+  onHint?: () => void;
   onToggleSound: () => void;
   onGuide: () => void;
+  onReplayIntro: () => void;
   adsRemoved: boolean;
   onRemoveAds: () => void;
   onRestorePurchases?: () => void;
@@ -2241,23 +2593,27 @@ function GameMenu({
 
   return (
     <div ref={panelRef} className="pc-menu" role="menu" aria-label="Game menu">
-      <button type="button" role="menuitem" className="pc-menu-dup" onClick={pick(onRestart)}>
-        <RotateCcw aria-hidden="true" />
-        Restart
-      </button>
-      <button
-        type="button"
-        role="menuitem"
-        className="pc-hint pc-menu-dup"
-        data-offer={offer}
-        disabled={!canHint}
-        onClick={pick(onHint)}
-      >
-        <Lightbulb aria-hidden="true" />
-        Hint
-        {offer === "ad" && <span className="pc-hint-tag">Ad</span>}
-        {offer === "none" && <span className="pc-hint-tag">0 left</span>}
-      </button>
+      {onRestart && (
+        <button type="button" role="menuitem" className="pc-menu-dup" onClick={pick(onRestart)}>
+          <RotateCcw aria-hidden="true" />
+          Restart
+        </button>
+      )}
+      {onHint && (
+        <button
+          type="button"
+          role="menuitem"
+          className="pc-hint pc-menu-dup"
+          data-offer={offer}
+          disabled={!canHint}
+          onClick={pick(onHint)}
+        >
+          <Lightbulb aria-hidden="true" />
+          Hint
+          {offer === "ad" && <span className="pc-hint-tag">Ad</span>}
+          {offer === "none" && <span className="pc-hint-tag">0 left</span>}
+        </button>
+      )}
       <button
         type="button"
         role="menuitemcheckbox"
@@ -2287,9 +2643,13 @@ function GameMenu({
           Restore purchases
         </button>
       )}
-      <button type="button" role="menuitem" className="pc-menu-dup" onClick={pick(onGuide)}>
+      <button type="button" role="menuitem" className={onRestart ? "pc-menu-dup" : undefined} onClick={pick(onGuide)}>
         <CircleHelp aria-hidden="true" />
         How to play
+      </button>
+      <button type="button" role="menuitem" onClick={pick(onReplayIntro)}>
+        <CirclePlay aria-hidden="true" />
+        Replay intro
       </button>
       {onRate && (
         <button type="button" role="menuitem" onClick={pick(onRate)}>

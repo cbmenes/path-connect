@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { markOnboarded, markSourceTipSeen, needsOnboarding, needsSourceTip } from "./onboarding.ts";
+import {
+  launchScreen,
+  markOnboarded,
+  markSourceTipSeen,
+  needsOnboarding,
+  needsSourceTip,
+  shouldPlayIntro,
+} from "./onboarding.ts";
 
 function memory(seed: Record<string, string> = {}) {
   const data = new Map(Object.entries(seed));
@@ -50,4 +57,16 @@ test("the house tip shows once, separately from the lesson", () => {
   markSourceTipSeen(storage);
   assert.equal(needsSourceTip(storage), false);
   assert.equal(needsSourceTip(null), false);
+});
+
+test("a brand-new player gets the Route 66 intro, then Level 1", () => {
+  assert.equal(shouldPlayIntro(1, false), true);
+  assert.equal(launchScreen(1, false), "intro");
+  assert.equal(launchScreen(1, true), "puzzle");
+});
+
+test("players with solved levels open on their town map without the intro", () => {
+  assert.equal(shouldPlayIntro(2, false), false);
+  assert.equal(launchScreen(2, false), "town");
+  assert.equal(launchScreen(200, true), "town");
 });

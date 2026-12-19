@@ -1,4 +1,4 @@
-import { JOBS_PER_BUILDING, type Trade, type TownJob } from "./maple-falls";
+import { JOBS_PER_BUILDING, type Trade, type TownJob } from "./maple-falls.ts";
 
 /** Town 3 data: Bluebird Lake, an Oklahoma lake-country resort, and its five buildings, 81–120. */
 
