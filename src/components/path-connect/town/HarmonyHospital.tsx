@@ -35,7 +35,6 @@ import {
   GLOW_DEEP,
   GLOW_SOFT,
   GRAY,
-  GRAY_LIGHT,
   SHADOW,
   TIRE,
   WOOD,
@@ -82,7 +81,6 @@ const WORN = { ...wornPaint(FRESH), lawn: "#bfae86", lawnDark: "#a8966e", glass:
 
 const r2 = (n: number) => +n.toFixed(2);
 const HOLE = "#5b4535";
-const DIM = "#7d786e";
 const CONDUIT = "#b23a2e";
 const PLANK = "#a99c86";
 const LAMPLIGHT = "#f6dfaa";
@@ -422,7 +420,7 @@ function Center({ p, worn }: { p: Paint; worn?: boolean }) {
       {worn && (
         <g>
           <StuccoCracks x={x + 8} y={top + 22} s={0.9} />
-          <StuccoCracks x={x + w - 12} y={top - 10} s={0.8} />
+          <StuccoCracks x={x + w - 16} y={top + 18} s={0.8} />
           <StuccoCracks x={CROSS.x + CROSS.s + 4} y={CROSS.y + 6} s={0.8} />
           <path d={`M${x + 50} ${top + 30}h9v6h-9zM${x + 6} 182h8v5h-8z`} fill={p.deep} />
           <CrackedPane x={TOP_WINS[0]} y={TOP_TOP + 6} w={12} h={TOP_SILL - TOP_TOP - 6} />
