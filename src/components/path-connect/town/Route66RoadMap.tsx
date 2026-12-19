@@ -50,6 +50,7 @@ import {
   type Route66Landmark,
   type Route66StopProgress,
 } from "./route-66";
+import { starPath } from "./route-66-geometry";
 
 const MAP_W = 390;
 const MAP_H = 780;
@@ -207,15 +208,6 @@ const PLATE_W: Record<string, number> = {
  * Small map pieces.
  * ------------------------------------------------------------------------------------------ */
 
-function starPath(cx: number, cy: number, outer: number, inner: number, points = 5) {
-  return (
-    Array.from({ length: points * 2 }, (_, i) => {
-      const a = (i * Math.PI) / points - Math.PI / 2;
-      const rad = i % 2 ? inner : outer;
-      return `${i ? "L" : "M"}${r2(cx + Math.cos(a) * rad)} ${r2(cy + Math.sin(a) * rad)}`;
-    }).join("") + "Z"
-  );
-}
 
 /** A tiny top-down 1950s car pointing up the page at `angle` 0, about 10 long. */
 function MapCar({
@@ -244,7 +236,7 @@ function MapCar({
 }
 
 /** A Route 66 roadside shield on a short post, in the game's own cream-and-brass style. */
-function RouteShield({ x, y, s = 1, lit }: { x: number; y: number; s?: number; lit: boolean }) {
+export function RouteShield({ x, y, s = 1, lit }: { x: number; y: number; s?: number; lit: boolean }) {
   const shield =
     "M-9.6 -11.4h19.2c0.4 1.6 0.2 3.2-0.8 4.6 2.2 2.4 2.8 5.8 1.8 8.8-1.4 4.4-5.6 6.6-10.2 8.6-4.6-2-8.8-4.2-10.2-8.6-1-3-0.4-6.4 1.8-8.8-1-1.4-1.2-3-0.8-4.6z";
   return (
@@ -290,7 +282,7 @@ function RouteShield({ x, y, s = 1, lit }: { x: number; y: number; s?: number; l
 }
 
 /** A mid-century firework: long and short rays tipped with bulbs, around a soft glow. */
-function Firework({
+export function Firework({
   x,
   y,
   r,
