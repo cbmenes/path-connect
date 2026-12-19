@@ -6,6 +6,8 @@
 export const ROUTE_66_TOWN_COUNT = 8;
 export const ROUTE_66_LEVELS_PER_TOWN = 40;
 export const ROUTE_66_LEVELS = ROUTE_66_TOWN_COUNT * ROUTE_66_LEVELS_PER_TOWN;
+export const ROUTE_66_BUILDINGS_PER_TOWN = 5;
+export const ROUTE_66_LEVELS_PER_BUILDING = ROUTE_66_LEVELS_PER_TOWN / ROUTE_66_BUILDINGS_PER_TOWN;
 
 export type Route66Landmark =
   "maple" | "mill" | "sailboat" | "paddlewheel" | "saguaro" | "mission" | "ferris" | "deco";
@@ -133,6 +135,8 @@ export interface Route66StopProgress {
   state: Route66StopState;
   /** Levels solved in this town, 0–40. */
   levels: number;
+  /** Buildings restored in this town, 0–5. */
+  buildings: number;
 }
 
 /** Clamp a campaign count to whole levels on the route, 0–320. */
@@ -161,6 +165,6 @@ export function route66Progress(completedLevels: number): Route66StopProgress[] 
         : levels >= (stop.town - 1) * ROUTE_66_LEVELS_PER_TOWN
           ? "current"
           : "locked";
-    return { stop, state, levels: done };
+    return { stop, state, levels: done, buildings: Math.floor(done / ROUTE_66_LEVELS_PER_BUILDING) };
   });
 }
