@@ -25,6 +25,22 @@ import { HARMONY, HARMONY_BUILDINGS } from "../../components/path-connect/town/h
 import { STARLIGHT_BEACH, STARLIGHT_BEACH_BUILDINGS } from "../../components/path-connect/town/starlight-beach.ts";
 import { PACIFIC_CITY, PACIFIC_CITY_BUILDINGS } from "../../components/path-connect/town/pacific-city.ts";
 import { CREW_RANKS, type CrewRankName } from "../../components/path-connect/town/crew-ranks.ts";
+import {
+  ALMOST_DONE_CHEERS,
+  BUILDING_CHEERS,
+  CREW_NAME,
+  CREW_ORDER,
+  CUSTOMER_THANKS,
+  FINAL_ASKS,
+  FIRST_ASKS,
+  FIRST_JOB_CHEERS,
+  JOB_CHEERS,
+  LOCKED_LINES,
+  WORK_ASKS,
+  buildingLead,
+  fill,
+  pick,
+} from "./crew-lines.ts";
 
 export type { Trade };
 
@@ -432,33 +448,53 @@ export function celebrationPlan(level: number, previousUnlocked: number, flags: 
  * Crew lines
  * ------------------------------------------------------------------------------------------ */
 
-const CREW_BY_TRADE: Record<Trade, { first: string; ask: (job: string) => string; done: string }> = {
-  lighting: {
-    first: "Betty",
-    ask: (job) => `${job} next, hon. Let's get that glowing!`,
-    done: "Every bulb's burning bright, hon.",
-  },
-  plumbing: {
-    first: "Gus",
-    ask: (job) => `${job} is on my list. Let's get the water running.`,
-    done: "Pipes are tight and the water's sweet.",
-  },
-  pa: {
-    first: "Wally",
-    ask: (job) => `${job} up next. Let's get the sound back on.`,
-    done: "Loud and clear, folks. Loud and clear.",
-  },
-  fire: {
-    first: "Hank",
-    ask: (job) => `${job} next. Safety first, then we celebrate.`,
-    done: "Alarms tested. This place is safe and sound.",
-  },
-};
-
-export interface WorkOrder {
+export interface CrewLine {
   trade: Trade;
   speaker: string;
   line: string;
+}
+
+export type WorkOrder = CrewLine;
+
+const tradeSeq: number[] = (() => {
+  const seen: Record<string, number> = {};
+  return STORY_JOBS.map((job) => {
+    const n = seen[job.trade] ?? 0;
+    seen[job.trade] = n + 1;
+    return n;
+  });
+})();
+
+/** How many earlier jobs on the route share this job's trade: each crew member's own line count. */
+const sameTradeBefore = (level: number) => tradeSeq[clampLevel(level) - 1]!;
+
+const TRADE_SALT: Record<Trade, number> = { lighting: 3, plumbing: 11, pa: 5, fire: 7 };
+
+/** The cheer after job `level` is solved, from the crew member who did it. */
+export function jobCheer(level: number): CrewLine {
+  const job = storyJob(level);
+  const building = storyBuilding(job.building);
+  const values = { job: job.name, building: building.shortName, town: storyTown(job.town).name };
+  const seq = building.number - 1;
+  let line: string;
+  if (job.job === 1) line = pick(FIRST_JOB_CHEERS, seq);
+  else if (job.job === JOBS_PER_BUILDING - 1 && job.trade === "fire") line = pick([...ALMOST_DONE_CHEERS, ...JOB_CHEERS.fire], seq);
+  else line = pick(JOB_CHEERS[job.trade], sameTradeBefore(level), TRADE_SALT[job.trade]);
+  return { trade: job.trade, speaker: CREW_NAME[job.trade], line: fill(line, values) };
+}
+
+/** The cheer when building `number` is restored. The lead rotates through the crew. */
+export function buildingCheer(number: number): CrewLine {
+  const building = storyBuilding(number);
+  const trade = buildingLead(building.number);
+  const line = pick(BUILDING_CHEERS[trade], Math.floor((building.number - 1) / CREW_ORDER.length));
+  return { trade, speaker: CREW_NAME[trade], line: fill(line, { building: building.shortName }) };
+}
+
+/** What the town's customer says at the town ceremony. */
+export function customerThanks(town: number, variant = 0): string {
+  const lines = CUSTOMER_THANKS[storyTown(town).town - 1]!;
+  return pick(lines, variant);
 }
 
 /** The crew member's speech bubble on a building card. */
@@ -466,14 +502,13 @@ export function workOrder(building: StoryBuilding, completed: number): WorkOrder
   const state = buildingState(building.number, completed);
   if (state === "locked") {
     const before = storyBuilding(building.number - 1);
-    return { trade: "lighting", speaker: "Betty", line: `We'll get here right after ${before.shortName}, hon.` };
+    const trade = buildingLead(building.number);
+    return { trade, speaker: CREW_NAME[trade], line: fill(pick(LOCKED_LINES[trade], building.number), { prev: before.shortName }) };
   }
-  if (state === "done") {
-    const last = building.jobs[building.jobs.length - 1]!;
-    const crew = CREW_BY_TRADE[last.trade];
-    return { trade: last.trade, speaker: crew.first, line: `${building.shortName} is good as new. ${crew.done}` };
-  }
+  if (state === "done") return buildingCheer(building.number);
   const job = building.jobs.find((j) => jobState(j.level, completed) === "active")!;
-  const crew = CREW_BY_TRADE[job.trade];
-  return { trade: job.trade, speaker: crew.first, line: crew.ask(job.name) };
+  const values = { job: job.name, building: building.shortName };
+  const pool = job.job === 1 ? FIRST_ASKS : job.job === JOBS_PER_BUILDING ? FINAL_ASKS : WORK_ASKS[job.trade];
+  const seq = job.job === 1 || job.job === JOBS_PER_BUILDING ? building.number - 1 : job.level;
+  return { trade: job.trade, speaker: CREW_NAME[job.trade], line: fill(pick(pool, seq, TRADE_SALT[job.trade]), values) };
 }
