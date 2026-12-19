@@ -17,6 +17,10 @@ import {
   WOOD_DARK,
 } from "./palette";
 import { RiversideCafe } from "./RiversideCafe";
+import { RivertonDepot } from "./RivertonDepot";
+import { RivertonFishMarket } from "./RivertonFishMarket";
+import { RivertonInn } from "./RivertonInn";
+import { RivertonSteamboatLanding } from "./RivertonSteamboatLanding";
 import {
   BRICK_RED,
   BRICK_RED_DARK,
@@ -63,12 +67,6 @@ import {
   Wharf,
   Windmill,
 } from "./riverton-kit";
-import {
-  RivertonDepot,
-  RivertonFishMarket,
-  RivertonInn,
-  RivertonSteamboatLanding,
-} from "./riverton-minis";
 import { RivertonWelcomeSign } from "./RivertonWelcomeSign";
 
 type BuildingArt = ComponentType<
