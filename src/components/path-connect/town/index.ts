@@ -48,13 +48,10 @@ export { CaptainEarlDobbsPortrait } from "./CaptainEarlDobbsPortrait";
 
 export * from "./sagebrush-flats";
 export { FreightHouse } from "./FreightHouse";
-export {
-  FireStationNo1,
-  SAGEBRUSH_FLATS_MINIS,
-  StarlightDriveIn,
-  StarlightMotorCourt,
-  TrailwaysBusStation,
-} from "./sagebrush-flats-minis";
+export { TrailwaysBusStation } from "./TrailwaysBusStation";
+export { StarlightMotorCourt } from "./StarlightMotorCourt";
+export { StarlightDriveIn } from "./StarlightDriveIn";
+export { FireStationNo1 } from "./FireStationNo1";
 export { SagebrushFlatsMap, type SagebrushFlatsMapProps } from "./SagebrushFlatsMap";
 export { SagebrushFlatsWelcomeSign } from "./SagebrushFlatsWelcomeSign";
 export { LuluDelgadoPortrait } from "./LuluDelgadoPortrait";
