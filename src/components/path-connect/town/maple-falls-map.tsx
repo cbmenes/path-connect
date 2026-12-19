@@ -28,6 +28,7 @@ import {
   SAGE_LIGHT,
   SHADOW,
   svgId,
+  useMapSvgId,
   WOOD,
   WOOD_DARK,
 } from "./palette";
@@ -506,8 +507,8 @@ export interface MapleFallsMapProps extends Omit<SVGProps<SVGSVGElement>, "child
  * the building being worked on. Sized for a 390 px portrait phone.
  */
 export function MapleFallsMap({ completedLevels, ...svg }: MapleFallsMapProps) {
-  const id = svgId(useId());
   const levels = Math.max(0, Math.min(MAPLE_FALLS_LEVELS, Math.floor(completedLevels)));
+  const id = useMapSvgId("maple-falls", levels);
   const progress = levels / MAPLE_FALLS_LEVELS;
   const current = Math.min(SLOTS.length - 1, Math.floor(levels / 8));
   const litLamps = Math.round(progress * LAMPS.length);

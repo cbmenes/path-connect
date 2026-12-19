@@ -1,10 +1,10 @@
-import { useId, type ComponentType, type ReactNode, type SVGProps } from "react";
+import { type ComponentType, type ReactNode, type SVGProps } from "react";
 import { Bunting } from "./bluebird-lake-kit";
 import { WorkTruck } from "./kit";
 import { buildingJobs } from "./maple-falls";
 import { FreightHouse } from "./FreightHouse";
 import { FireStationNo1 } from "./FireStationNo1";
-import { GLOW, GLOW_DEEP, GLOW_SOFT, GOLD, GRAY, mix, svgId } from "./palette";
+import { GLOW, GLOW_DEEP, GLOW_SOFT, GOLD, GRAY, mix, useMapSvgId } from "./palette";
 import { Boxcar, Crossbuck, RailTrack, Windmill } from "./riverton-kit";
 import {
   ASPHALT,
@@ -368,8 +368,8 @@ export interface SagebrushFlatsMapProps extends Omit<SVGProps<SVGSVGElement>, "c
  * 390 px phone.
  */
 export function SagebrushFlatsMap({ completedLevels, ...svg }: SagebrushFlatsMapProps) {
-  const id = svgId(useId());
   const levels = Math.max(0, Math.min(SAGEBRUSH_FLATS_LEVELS, Math.floor(completedLevels)));
+  const id = useMapSvgId("sagebrush-flats", levels);
   const progress = levels / SAGEBRUSH_FLATS_LEVELS;
   const current = Math.min(SLOTS.length - 1, Math.floor(levels / 8));
   const decay = 1 - progress;

@@ -1,9 +1,9 @@
-import { useId, type ComponentType, type ReactNode, type SVGProps } from "react";
+import { type ComponentType, type ReactNode, type SVGProps } from "react";
 import { BeachUmbrella, Bunting, Piling, Ripples, Sailboat, Sparkles } from "./bluebird-lake-kit";
 import { PalmTree, PeriodSedan } from "./harmony-kit";
 import { WorkTruck } from "./kit";
 import { buildingJobs } from "./maple-falls";
-import { GLOW, GLOW_DEEP, GLOW_SOFT, GOLD, GRAY, mix, svgId } from "./palette";
+import { GLOW, GLOW_DEEP, GLOW_SOFT, GOLD, GRAY, mix, useMapSvgId } from "./palette";
 import { StringLights } from "./riverton-kit";
 import { CarFront, CarRear, FinnedSedan } from "./sagebrush-flats-kit";
 import {
@@ -336,8 +336,8 @@ export interface StarlightBeachMapProps extends Omit<SVGProps<SVGSVGElement>, "c
  * on. Sized for a 390 px phone.
  */
 export function StarlightBeachMap({ completedLevels, ...svg }: StarlightBeachMapProps) {
-  const id = svgId(useId());
   const levels = Math.max(0, Math.min(STARLIGHT_BEACH_LEVELS, Math.floor(completedLevels)));
+  const id = useMapSvgId("starlight-beach", levels);
   const progress = levels / STARLIGHT_BEACH_LEVELS;
   const current = Math.min(SLOTS.length - 1, Math.floor(levels / 8));
   const decay = 1 - progress;
