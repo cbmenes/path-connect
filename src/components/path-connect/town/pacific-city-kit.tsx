@@ -1213,6 +1213,190 @@ export function CityPill({
   );
 }
 
+/* ---------------------------------------------------------------------------------------------
+ * Lettering and trim
+ * -------------------------------------------------------------------------------------------*/
+
+/**
+ * Painted or cast letters spelling `text` in one `<text>` centered on `x`, the letters at
+ * `ghosts` fallen away and left as faint `<tspan>` ghosts.
+ */
+export function GhostLetters({
+  x,
+  y,
+  text,
+  size,
+  fill,
+  ghosts = [],
+  spacing = 0,
+  font = SERIF_STACK,
+  weight = 800,
+}: {
+  x: number;
+  y: number;
+  text: string;
+  size: number;
+  fill: string;
+  ghosts?: readonly number[];
+  spacing?: number;
+  font?: string;
+  weight?: number;
+}) {
+  return (
+    <text
+      x={x + spacing / 2}
+      y={y}
+      textAnchor="middle"
+      fontSize={size}
+      fontWeight={weight}
+      letterSpacing={spacing || undefined}
+      fill={fill}
+      fontFamily={font}
+    >
+      {text.split("").map((ch, i) => (
+        <tspan key={`${ch}-${i}`} fillOpacity={ghosts.includes(i) ? 0.12 : undefined}>
+          {ch}
+        </tspan>
+      ))}
+    </text>
+  );
+}
+
+/**
+ * Dead, dusty neon tubing spelling `text` in one `<text>` centered on `x`, the letters at
+ * `ghosts` burned clean away as ghost `<tspan>`s.
+ */
+export function GhostNeon({
+  x,
+  y,
+  text,
+  size,
+  ghosts,
+  spacing = 0,
+  font = SERIF_STACK,
+}: {
+  x: number;
+  y: number;
+  text: string;
+  size: number;
+  ghosts: readonly number[];
+  spacing?: number;
+  font?: string;
+}) {
+  return (
+    <text
+      x={x + spacing / 2}
+      y={y}
+      textAnchor="middle"
+      fontSize={size}
+      fontWeight="800"
+      letterSpacing={spacing || undefined}
+      fill="none"
+      stroke={GRAY}
+      strokeWidth="1.2"
+      opacity="0.82"
+      fontFamily={font}
+    >
+      {text.split("").map((ch, i) => (
+        <tspan key={`${ch}-${i}`} strokeOpacity={ghosts.includes(i) ? 0.14 : undefined}>
+          {ch}
+        </tspan>
+      ))}
+    </text>
+  );
+}
+
+/** A warm lit pane filling the `w` × `h` window at (`x`, `y`), with its glow behind. */
+export function LitPane({
+  x,
+  y,
+  w,
+  h,
+  glow,
+  fill = "#f8e2ae",
+}: {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  glow: string;
+  fill?: string;
+}) {
+  return (
+    <g>
+      <circle
+        cx={r2(x + w / 2)}
+        cy={r2(y + h / 2)}
+        r={r2(Math.max(w, h) * 0.9)}
+        fill={`url(#${glow})`}
+      />
+      <rect x={x} y={y} width={w} height={h} fill={fill} />
+    </g>
+  );
+}
+
+/** A run of deco chevrons, the zigzag frieze, along (`x`, `y`) for `w`, each `step` wide. */
+export function Chevrons({
+  x,
+  y,
+  w,
+  color,
+  step = 6,
+  width = 0.8,
+}: {
+  x: number;
+  y: number;
+  w: number;
+  color: string;
+  step?: number;
+  width?: number;
+}) {
+  const n = Math.floor(w / step);
+  const d = Array.from(
+    { length: n },
+    (_, i) => `M${r2(x + i * step)} ${y}l${r2(step / 2)} -2.4l${r2(step / 2)} 2.4`,
+  ).join("");
+  return <path d={d} stroke={color} strokeWidth={width} fill="none" />;
+}
+
+/**
+ * A cast-stone park bench with a deep-teal slatted back, seat center (`x`, `y` on the ground),
+ * about 22 wide at `s` 1. `worn`, the stone is sooty and a back slat is split and missing.
+ */
+export function CityBench({
+  x,
+  y,
+  s = 1,
+  worn,
+}: {
+  x: number;
+  y: number;
+  s?: number;
+  worn?: boolean;
+}) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <ellipse cx="0" cy="0.4" rx="11" ry="1.4" fill={SHADOW} />
+      <path d="M-9 0v-5h3v5zM6 0v-5h3v5z" fill={worn ? "#9f9a90" : CITY_STONE_SHADE} />
+      <rect
+        x="-11"
+        y="-7"
+        width="22"
+        height="2.4"
+        rx="0.8"
+        fill={worn ? "#b1aca2" : CITY_STONE_LIGHT}
+      />
+      <path d="M-9 -7v-6M9 -7v-6" stroke={worn ? "#6f6c66" : MIDNIGHT_DARK} strokeWidth="1" />
+      <rect x="-10" y="-13" width="20" height="2" rx="0.6" fill={worn ? "#8a7d6c" : DEEP_TEAL} />
+      {worn ? (
+        <path d="M-10 -10h9M3 -10l7 1.4" stroke="#8a7d6c" strokeWidth="1.6" />
+      ) : (
+        <rect x="-10" y="-10.4" width="20" height="2" rx="0.6" fill={DEEP_TEAL_LIGHT} />
+      )}
+    </g>
+  );
+}
+
 /** Shared paint for the Pacific City stone-and-deco buildings. */
 export const DECO_PAINT = {
   wall: CITY_CREAM,
