@@ -22,8 +22,9 @@ const SKIN_DEEP = "#9e6a48";
 const HAIR = "#2b1d18";
 const HAIR_SHINE = "#5a4034";
 const LASH = "#22160f";
-const LIPS = "#b8322c";
-const LIPS_DARK = "#8a2420";
+const LIPS = "#b4433f";
+const LIPS_LOWER = "#c45a54";
+const LIPS_DARK = "#8f3430";
 const PEARL = "#f7f2ea";
 const SILVER = "#cfd3d4";
 const PIPING = "#f3e6d1";
@@ -154,6 +155,23 @@ export function LuluDelgadoPortrait({
           <path d="M8 -5l4.5-3.4 4.5 3.4z" fill={MESA} />
         </g>
 
+        <path
+          d="M36.6 86c-5.4-9.6-5.8-22.4-1.6-32.4C39.4 42.4 48.6 36 60 36s20.6 6.4 25 17.6c4.2 10 3.8 22.8-1.6 32.4c1.4 5 1.8 10.4 0.4 18H36.2c-1.4-7.6-1-13 0.4-18z"
+          fill={HAIR}
+        />
+        <path
+          d="M36 80c-1.6 3.4-1 7 1.6 9 0.6-2.6 0.4-5.4-0.4-7.6M84 80c1.6 3.4 1 7-1.6 9-0.6-2.6-0.4-5.4 0.4-7.6"
+          fill={HAIR}
+        />
+        <path
+          d="M45.4 90c1.6-1.4 3.4-1.8 5-1.4M74.6 90c-1.6-1.4-3.4-1.8-5-1.4"
+          stroke={HAIR_SHINE}
+          strokeWidth="0.7"
+          strokeLinecap="round"
+          fill="none"
+          opacity="0.6"
+        />
+
         <path d="M14 140v-14c2-16 15-26 31-28h30c16 2 29 12 31 28v14z" fill={DESERT_TURQUOISE} />
         <path
           d="M106 140v-14c-2-14-10-22-20-26 8 6 12 14 12 26v14z"
@@ -215,14 +233,6 @@ export function LuluDelgadoPortrait({
           fill="none"
         />
 
-        <path
-          d="M36.6 86c-5.4-9.6-5.8-22.4-1.6-32.4C39.4 42.4 48.6 36 60 36s20.6 6.4 25 17.6c4.2 10 3.8 22.8-1.6 32.4-2 3.6-5.4 5.6-8.6 5 2.6-5.6 3.4-13.4 1.6-21.4H43.6c-1.8 8-1 15.8 1.6 21.4-3.2 0.6-6.6-1.4-8.6-5z"
-          fill={HAIR}
-        />
-        <path
-          d="M36 80c-1.6 3.4-1 7 1.6 9 0.6-2.6 0.4-5.4-0.4-7.6M84 80c1.6 3.4 1 7-1.6 9-0.6-2.6-0.4-5.4 0.4-7.6"
-          fill={HAIR}
-        />
         <ellipse cx="44.4" cy="70.4" rx="2.6" ry="4" fill={SKIN_SHADE} />
         <ellipse cx="75.6" cy="70.4" rx="2.6" ry="4" fill={SKIN_SHADE} />
         <path
@@ -250,26 +260,34 @@ export function LuluDelgadoPortrait({
           fill="none"
         />
         <path
-          d="M53.6 80.2c1.2-0.6 2.6-1 3.8-0.8 1-0.2 1.8 0.4 2.6 0.4s1.6-0.6 2.6-0.4c1.2-0.2 2.6 0.2 3.8 0.8-0.6 3.8-3.4 6-6.4 6s-5.8-2.2-6.4-6z"
+          d="M55.4 80.6c1-0.5 2.2-0.8 3.2-0.6 0.6-0.1 1 0.3 1.4 0.3s0.8-0.4 1.4-0.3c1-0.2 2.2 0.1 3.2 0.6-1.4 0.5-3 0.8-4.6 0.8s-3.2-0.3-4.6-0.8z"
           fill={LIPS}
         />
         <path
-          d="M55 81c1.6 0.4 3.2 0.6 5 0.6s3.4-0.2 5-0.6l-0.4 1.4c-1.4 0.4-3 0.6-4.6 0.6s-3.2-0.2-4.6-0.6z"
-          fill="white"
+          d="M55.4 80.6c1.4 0.5 3 0.8 4.6 0.8s3.2-0.3 4.6-0.8c-0.8 2-2.6 3-4.6 3s-3.8-1-4.6-3z"
+          fill={LIPS_LOWER}
         />
         <path
-          d="M53.6 80.2c2.2 0.8 4.4 1.2 6.4 1.2s4.2-0.4 6.4-1.2"
-          stroke={LIPS_DARK}
+          d="M58.4 82.4c1 0.3 2.2 0.3 3.2 0"
+          stroke="white"
           strokeWidth="0.5"
-          fill="none"
+          strokeLinecap="round"
+          opacity="0.35"
         />
         <path
-          d="M52.6 79.4q-0.8 0.8-0.4 1.8M67.4 79.4q0.8 0.8 0.4 1.8"
-          stroke={SKIN_DEEP}
-          strokeWidth="0.6"
+          d="M55 80.4c1.6 0.7 3.2 1 5 1s3.4-0.3 5-1"
+          stroke={LIPS_DARK}
+          strokeWidth="0.45"
           strokeLinecap="round"
           fill="none"
-          opacity="0.7"
+        />
+        <path
+          d="M54.4 80q-0.4 0.4-0.2 1M65.6 80q0.4 0.4 0.2 1"
+          stroke={SKIN_DEEP}
+          strokeWidth="0.45"
+          strokeLinecap="round"
+          fill="none"
+          opacity="0.35"
         />
 
         <Eye cx={53} side={-1} />
