@@ -5,11 +5,10 @@ import {
   BellRing,
   CalendarDays,
   Check,
-  ChevronDown,
   Droplets,
   Lightbulb,
-  ListTree,
   Lock,
+  Map as MapIcon,
   Megaphone,
   MoreHorizontal,
   Play,
@@ -19,10 +18,8 @@ import {
   X,
 } from "lucide-react";
 import {
-  STORY_TOWNS,
   buildingJobsDone,
   buildingState,
-  currentTown,
   focusBuilding,
   jobState,
   nextJobLevel,
@@ -111,12 +108,15 @@ export function BuildingCardBody({
   building,
   completed,
   openAll,
+  current = null,
   onPlay,
   onClose,
 }: {
   building: StoryBuilding;
   completed: number;
   openAll: boolean;
+  /** The level on the board right now, when the card is opened from a puzzle. */
+  current?: number | null;
   onPlay: (level: number, replay: boolean) => void;
   onClose?: () => void;
 }) {
@@ -161,7 +161,12 @@ export function BuildingCardBody({
         )}
         <span className="pc-card-pips" aria-hidden="true">
           {building.jobs.map((job) => (
-            <span key={job.job} data-done={job.level <= completed || undefined} data-active={job === active || undefined} />
+            <span
+              key={job.job}
+              data-done={job.level <= completed || undefined}
+              data-active={job === active || undefined}
+              data-current={job.level === current || undefined}
+            />
           ))}
         </span>
       </div>
@@ -182,15 +187,19 @@ export function BuildingCardBody({
         {building.jobs.map((job) => {
           const js = jobState(job.level, completed);
           const playable = js !== "locked" || openAll;
+          const here = job.level === current;
           return (
             <li key={job.level}>
               <button
                 type="button"
                 className="pc-job"
                 data-state={js}
+                aria-current={here || undefined}
                 disabled={!playable}
-                aria-label={`Job ${job.job}, ${job.name}, ${js === "done" ? "done, replay" : js === "active" ? "next job, start" : "locked"}`}
-                onClick={() => onPlay(job.level, js === "done")}
+                aria-label={`Job ${job.job}, ${job.name}, ${
+                  here ? "on the board now" : js === "done" ? "done, replay" : js === "active" ? "next job, start" : "locked"
+                }`}
+                onClick={() => onPlay(job.level, js === "done" && !here)}
               >
                 <TradeIcon trade={job.trade} />
                 <span className="pc-job-text">
@@ -200,7 +209,9 @@ export function BuildingCardBody({
                   </span>
                 </span>
                 <span className="pc-job-state" aria-hidden="true">
-                  {js === "done" ? (
+                  {here ? (
+                    <span className="pc-job-here">Playing</span>
+                  ) : js === "done" ? (
                     <>
                       <Check className="pc-job-check" />
                       <RotateCcw className="pc-job-replay" />
@@ -223,7 +234,7 @@ export function BuildingCardBody({
       {active && (
         <button type="button" className="pc-cta" onClick={() => onPlay(active.level, false)}>
           <span className="pc-cta-text">
-            <span className="pc-cta-title">Start job</span>
+            <span className="pc-cta-title">{active.level === current ? "Back to the job" : "Start job"}</span>
             <span className="pc-cta-sub">{active.name}</span>
           </span>
           <ArrowRight />
@@ -234,100 +245,69 @@ export function BuildingCardBody({
 }
 
 /* ------------------------------------------------------------------------------------------ *
- * Town → Building → Job list
+ * The building card opened from a puzzle's "Job X of 8"
  * ------------------------------------------------------------------------------------------ */
 
-export function JobList({
+export function BuildingCardSheet({
+  building,
   completed,
   current,
   openAll,
   onPlay,
+  onOpenTown,
+  onOpenRoad,
   onClose,
 }: {
+  building: StoryBuilding;
   completed: number;
-  /** The level on the board right now, highlighted in the list. */
   current: number | null;
   openAll: boolean;
   onPlay: (level: number, replay: boolean) => void;
+  onOpenTown: () => void;
+  onOpenRoad: () => void;
   onClose: () => void;
 }) {
-  const [open, setOpen] = useState(() => (current ? storyJob(current).town : currentTown(completed)));
-  const listRef = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    listRef.current?.querySelector<HTMLElement>("[data-state='active'], [aria-current='true']")?.scrollIntoView({ block: "center" });
-  }, []);
-
+  const town = storyTown(building.town);
   return (
-    <Sheet label="All jobs" onClose={onClose} className="pc-list-sheet">
-      <header className="pc-sheet-head">
-        <h3 className="pc-sheet-title">All jobs</h3>
-        <button type="button" className="pc-icon-btn" aria-label="Close job list" autoFocus onClick={onClose}>
-          <X />
+    <Sheet label={`${building.name} jobs`} onClose={onClose} className="pc-card-sheet">
+      <BuildingCardBody
+        building={building}
+        completed={completed}
+        openAll={openAll}
+        current={current}
+        onPlay={onPlay}
+        onClose={onClose}
+      />
+      <nav className="pc-card-nav" aria-label="Step out">
+        <button type="button" className="pc-ghost-btn" onClick={onOpenTown}>
+          <MapIcon />
+          {town.name} map
         </button>
-      </header>
-      <div ref={listRef} className="pc-list-scroll">
-        {STORY_TOWNS.map((town) => {
-          const state = townState(town.town, completed);
-          const reachable = state !== "locked" || openAll;
-          const expanded = open === town.town && reachable;
-          return (
-            <section key={town.town} className="pc-list-town" data-state={state}>
-              <button
-                type="button"
-                className="pc-list-town-head"
-                aria-expanded={expanded}
-                disabled={!reachable}
-                onClick={() => setOpen(expanded ? 0 : town.town)}
-              >
-                <span className="pc-list-town-num">{town.town}</span>
-                <span className="pc-list-town-name">{town.name}</span>
-                <span className="pc-list-town-state">
-                  {state === "finished" ? "Restored" : state === "current" ? "In progress" : <Lock aria-label="Locked" />}
-                </span>
-                {reachable && <ChevronDown aria-hidden="true" className="pc-list-chev" />}
-              </button>
-              {expanded &&
-                town.buildings.map((building) => (
-                  <div key={building.number} className="pc-list-building">
-                    <h4>
-                      {building.name}
-                      <span>{buildingJobsDone(building.number, completed)}/8</span>
-                    </h4>
-                    {building.jobs.map((job) => {
-                      const js = jobState(job.level, completed);
-                      const playable = js !== "locked" || openAll;
-                      return (
-                        <button
-                          key={job.level}
-                          type="button"
-                          className="pc-list-job"
-                          data-state={js}
-                          aria-current={job.level === current}
-                          disabled={!playable}
-                          onClick={() => onPlay(job.level, js === "done")}
-                        >
-                          <TradeIcon trade={job.trade} />
-                          <span className="pc-list-job-name">{job.name}</span>
-                          {js === "done" ? (
-                            <Check aria-label="Done" />
-                          ) : js === "active" ? (
-                            <span className="pc-job-go">
-                              <Play aria-hidden="true" />
-                              Next
-                            </span>
-                          ) : (
-                            <Lock aria-label="Locked" />
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                ))}
-            </section>
-          );
-        })}
-      </div>
+        <button type="button" className="pc-ghost-btn" onClick={onOpenRoad}>
+          <Route66Shield />
+          Route 66
+        </button>
+      </nav>
     </Sheet>
+  );
+}
+
+/** The one-tap jump into the job in progress, on the town map and the road map. */
+function NextJobButton({ completed, town, onNextJob }: { completed: number; town: number | null; onNextJob: () => void }) {
+  const next = nextJobLevel(completed);
+  const nextJob = next ? storyJob(next) : null;
+  return (
+    <button type="button" className="pc-cta pc-cta-next" onClick={onNextJob} disabled={!nextJob}>
+      <span className="pc-cta-text">
+        <span className="pc-cta-title">{nextJob ? "Next job" : "Route 66 restored"}</span>
+        <span className="pc-cta-sub">
+          {nextJob
+            ? `${nextJob.name} · ${storyBuilding(nextJob.building).shortName}${nextJob.town !== town ? ` · ${storyTown(nextJob.town).name}` : ""}`
+            : "Every town shines again"}
+        </span>
+      </span>
+      {nextJob && <ArrowRight />}
+    </button>
   );
 }
 
@@ -395,7 +375,6 @@ export interface TownHubProps {
   onPlay: (level: number, replay: boolean) => void;
   onNextJob: () => void;
   onOpenRoad: () => void;
-  onOpenList: () => void;
   onDaily: () => void;
   onToggleSound: () => void;
   onToggleMenu: () => void;
@@ -411,7 +390,6 @@ export function TownHub(props: TownHubProps) {
   const [ready, setReady] = useState(0);
   const onReady = useRef(() => setReady((n) => n + 1)).current;
   const spots = useHotspots(frameRef, [ready, town, completed, wide]);
-  const next = nextJobLevel(completed);
   const focus = focusBuilding(town, completed);
   const panelBuilding = card ?? focus;
   const state = townState(town, completed);
@@ -430,20 +408,7 @@ export function TownHub(props: TownHubProps) {
     scroller.scrollTop = Math.max(0, y - scroller.clientHeight * 0.55);
   }, [spots, ready, town, focus.id, wide]);
 
-  const nextJob = next ? storyJob(next) : null;
-  const cta = (
-    <button type="button" className="pc-cta pc-cta-next" onClick={props.onNextJob} disabled={!nextJob}>
-      <span className="pc-cta-text">
-        <span className="pc-cta-title">{nextJob ? "Next job" : "Route 66 restored"}</span>
-        <span className="pc-cta-sub">
-          {nextJob
-            ? `${nextJob.name} · ${storyBuilding(nextJob.building).shortName}${nextJob.town !== town ? ` · ${storyTown(nextJob.town).name}` : ""}`
-            : "Every town shines again"}
-        </span>
-      </span>
-      {nextJob && <ArrowRight />}
-    </button>
-  );
+  const cta = <NextJobButton completed={completed} town={town} onNextJob={props.onNextJob} />;
 
   return (
     <div className="pc-town" data-wide={wide || undefined}>
@@ -453,9 +418,6 @@ export function TownHub(props: TownHubProps) {
           <span>Route 66</span>
         </button>
         <div className="pc-town-tools">
-          <button type="button" className="pc-icon-btn" aria-label="All jobs list" onClick={props.onOpenList}>
-            <ListTree />
-          </button>
           <button
             type="button"
             className="pc-icon-btn"
@@ -572,12 +534,14 @@ export function RoadScreen({
   town,
   onOpenTown,
   onBack,
+  onNextJob,
   onReplayIntro,
 }: {
   completed: number;
   town: number;
   onOpenTown: (town: number) => void;
   onBack: () => void;
+  onNextJob: () => void;
   onReplayIntro: () => void;
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -610,11 +574,14 @@ export function RoadScreen({
             <MapReady onReady={onReady} />
           </ArtSuspense>
         </div>
-        <p className="pc-road-hint">Tap a lit town to visit it. Towns ahead open as the crew restores the road.</p>
+        <p className="pc-road-hint">Tap a lit town to visit it. Dark towns ahead light up as the crew restores the road.</p>
         <button type="button" className="pc-text-btn" onClick={onReplayIntro}>
           Replay intro
         </button>
       </div>
+      <footer className="pc-town-cta pc-road-cta">
+        <NextJobButton completed={completed} town={null} onNextJob={onNextJob} />
+      </footer>
     </div>
   );
 }
