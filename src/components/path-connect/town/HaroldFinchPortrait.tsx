@@ -171,11 +171,11 @@ export function HaroldFinchPortrait({
           opacity="0.55"
         />
         <path
-          d="M0 82V70L8 66L16 68L26 60L36 64L44 58V84H0zM76 58L84 62L94 56L102 61L110 57L120 62V84H76z"
+          d="M0 82V70L8 66L16 68L26 60L36 64L44 58L52 62L60 59L68 62L76 58L84 62L94 56L102 61L110 57L120 62V84H0z"
           fill={FOOTHILL_TAN}
         />
         <path
-          d="M26 60L36 64L44 58V84H34zM94 56L102 61L110 57L120 62V84H104z"
+          d="M26 60L36 64L44 58L52 62V84H34zM94 56L102 61L110 57L120 62V84H104z"
           fill={FOOTHILL_TAN_DARK}
           opacity="0.45"
         />
@@ -212,10 +212,6 @@ export function HaroldFinchPortrait({
         <path
           d="M41.4 64C40.6 54.6 43 45.6 48.6 40.8C54.4 36.2 65.6 36 71.4 40.8C77 45.6 79.4 54.6 78.6 64C78.4 68.4 77.4 71.8 76 74H44C42.6 71.8 41.6 68.4 41.4 64z"
           fill={HAIR}
-        />
-        <path
-          d="M42.8 68.4C43.2 76 44 84 44.8 92.4V96H75.2V92.4C76 84 76.8 76 77.2 68.4z"
-          fill={SKIN_SHADE}
         />
 
         <path
