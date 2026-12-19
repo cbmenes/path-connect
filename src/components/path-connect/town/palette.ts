@@ -1,5 +1,7 @@
 /** Shared colors for the Route 66 town art, matched to `surroundings.tsx`. */
 
+import { useId } from "react";
+
 export const SHADOW = "rgb(92 58 36 / 0.16)";
 
 export const CREAM = "#f6efe4";
@@ -87,4 +89,15 @@ export function restoring(hex: string, t: number): string {
 /** `useId` output made safe for `url(#…)` references. */
 export function svgId(raw: string): string {
   return `pc-town-${raw.replace(/[^a-zA-Z0-9_-]/g, "")}`;
+}
+
+/**
+ * Def-id prefix for a town map at `levels` solved. `useId()` restarts in every React root, so
+ * two maps rendered by separate roots on one page (0/40 beside 40/40) would otherwise share
+ * ids, and `url(#…)` resolves to the first match: the restored map would paint with the
+ * run-down map's sky, ground and desaturating tint. A map's defs depend only on its town and
+ * level count, so keying the prefix on both leaves any remaining clash between identical defs.
+ */
+export function useMapSvgId(town: string, levels: number): string {
+  return svgId(`${town}-${levels}-${useId()}`);
 }
