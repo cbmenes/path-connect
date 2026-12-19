@@ -45,3 +45,16 @@ export { RivertonDepot } from "./RivertonDepot";
 export { RivertonMap, type RivertonMapProps } from "./RivertonMap";
 export { RivertonWelcomeSign } from "./RivertonWelcomeSign";
 export { CaptainEarlDobbsPortrait } from "./CaptainEarlDobbsPortrait";
+
+export * from "./sagebrush-flats";
+export { FreightHouse } from "./FreightHouse";
+export {
+  FireStationNo1,
+  SAGEBRUSH_FLATS_MINIS,
+  StarlightDriveIn,
+  StarlightMotorCourt,
+  TrailwaysBusStation,
+} from "./sagebrush-flats-minis";
+export { SagebrushFlatsMap, type SagebrushFlatsMapProps } from "./SagebrushFlatsMap";
+export { SagebrushFlatsWelcomeSign } from "./SagebrushFlatsWelcomeSign";
+export { LuluDelgadoPortrait } from "./LuluDelgadoPortrait";
