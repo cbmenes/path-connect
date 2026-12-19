@@ -58,13 +58,10 @@ export { LuluDelgadoPortrait } from "./LuluDelgadoPortrait";
 
 export * from "./harmony";
 export { HarmonyPoliceStation } from "./HarmonyPoliceStation";
-export {
-  HARMONY_MINIS,
-  CountyFairgrounds,
-  HarmonyHospital,
-  HarmonyTownHall,
-  KhmyRadioStation,
-} from "./harmony-minis";
+export { HarmonyHospital } from "./HarmonyHospital";
+export { KhmyRadioStation } from "./KhmyRadioStation";
+export { HarmonyTownHall } from "./HarmonyTownHall";
+export { CountyFairgrounds } from "./CountyFairgrounds";
 export { HarmonyMap, type HarmonyMapProps } from "./HarmonyMap";
 export { HarmonyWelcomeSign } from "./HarmonyWelcomeSign";
 export { HaroldFinchPortrait } from "./HaroldFinchPortrait";

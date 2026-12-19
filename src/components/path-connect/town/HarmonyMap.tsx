@@ -44,14 +44,12 @@ import {
   StuccoBungalow,
   TiledFountain,
 } from "./harmony-kit";
-import {
-  HarmonyHospital,
-  HarmonyTownHall,
-  CountyFairgrounds,
-  KhmyRadioStation,
-} from "./harmony-minis";
+import { CountyFairgrounds } from "./CountyFairgrounds";
+import { HarmonyHospital } from "./HarmonyHospital";
 import { HarmonyPoliceStation } from "./HarmonyPoliceStation";
+import { HarmonyTownHall } from "./HarmonyTownHall";
 import { HarmonyWelcomeSign } from "./HarmonyWelcomeSign";
+import { KhmyRadioStation } from "./KhmyRadioStation";
 
 type BuildingArt = ComponentType<
   { completedJobs: number } & Omit<SVGProps<SVGSVGElement>, "children">
