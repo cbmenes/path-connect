@@ -102,6 +102,9 @@ const ROAD_DORMANT = "#b6aea2";
 const INTERSTATE = "#d3d6d1";
 const INTERSTATE_EDGE = "#6f7f8a";
 const GLASS = "#bcd6d6";
+const NIGHT = "#232a40";
+const LIT_PLATE = "#fff2c9";
+const DORMANT_PLATE = "#d8d3ca";
 
 /* ------------------------------------------------------------------------------------------ *
  * Geometry: the old road is a chain of S-bends through the stops, vertical at every stop, so
@@ -507,6 +510,20 @@ function Landmark({ kind }: { kind: Route66Landmark }) {
         </g>
       );
   }
+}
+
+/** A ring of lit marquee bulbs around an open stop's medallion. */
+function MarqueeBulbs({ x, y, r }: { x: number; y: number; r: number }) {
+  return (
+    <g className="pc-road-bulbs">
+      {Array.from({ length: 12 }, (_, i) => {
+        const a = (i / 12) * Math.PI * 2;
+        return (
+          <circle key={i} cx={r2(x + Math.cos(a) * r)} cy={r2(y + Math.sin(a) * r)} r="1.25" fill={i % 2 ? GLOW_SOFT : GLOW} />
+        );
+      })}
+    </g>
+  );
 }
 
 /** A small padlock tag for a stop that isn't open yet. */
@@ -962,6 +979,7 @@ export function Route66RoadMap({
   const faded = `${id}-faded`;
   const beacon = `${id}-beacon`;
   const burst = `${id}-burst`;
+  const night = `${id}-night`;
   const sea = `${id}-sea`;
   const paper = `${id}-paper`;
   const frame = `${id}-frame`;
@@ -992,6 +1010,11 @@ export function Route66RoadMap({
   };
 
   const completedTowns = stops.filter((p) => p.state === "finished").length;
+  /** The road ahead of the crew sleeps under a dusk wash, down to halfway past the town being worked. */
+  const frontier = currentTown === null ? null : ROUTE_66_STOPS[currentTown]
+    ? (ROUTE_66_STOPS[currentTown - 1]!.y + ROUTE_66_STOPS[currentTown]!.y) / 2
+    : null;
+  const nightEdge = frontier ?? 0;
   const truckTown = currentTown ?? ROUTE_66_STOPS.length;
   const truckStop = ROUTE_66_STOPS[truckTown - 1]!;
 
@@ -1035,7 +1058,7 @@ export function Route66RoadMap({
           <feGaussianBlur stdDeviation="3.2" />
         </filter>
         <filter id={faded} filterUnits="userSpaceOnUse" x="0" y="0" width={MAP_W} height={MAP_H}>
-          <feColorMatrix type="saturate" values="0.18" />
+          <feColorMatrix type="saturate" values="0.05" />
           <feComponentTransfer>
             <feFuncR type="linear" slope="0.92" intercept="0.07" />
             <feFuncG type="linear" slope="0.92" intercept="0.06" />
@@ -1047,6 +1070,11 @@ export function Route66RoadMap({
           <stop offset="0.55" stopColor={GLOW_DEEP} stopOpacity="0.35" />
           <stop offset="1" stopColor={GLOW_DEEP} stopOpacity="0" />
         </radialGradient>
+        <linearGradient id={night} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0" y2={nightEdge}>
+          <stop offset="0" stopColor={NIGHT} stopOpacity="0.5" />
+          <stop offset="0.82" stopColor={NIGHT} stopOpacity="0.42" />
+          <stop offset="1" stopColor={NIGHT} stopOpacity="0" />
+        </linearGradient>
         <radialGradient id={burst}>
           <stop offset="0" stopColor={GLOW_SOFT} stopOpacity="0.7" />
           <stop offset="1" stopColor={GLOW_SOFT} stopOpacity="0" />
@@ -1144,7 +1172,7 @@ export function Route66RoadMap({
             <g
               key={`scene-${stop.id}`}
               filter={state === "locked" ? `url(#${faded})` : undefined}
-              opacity={state === "locked" ? 0.72 : 1}
+              opacity={state === "locked" ? 0.5 : 1}
             >
               <Scene />
             </g>
@@ -1277,11 +1305,11 @@ export function Route66RoadMap({
                 d={segPath(seg)}
                 pathLength={1}
                 stroke={GLOW_DEEP}
-                strokeWidth="15"
+                strokeWidth="22"
                 strokeLinecap="round"
                 strokeDasharray={dash}
                 fill="none"
-                opacity="0.75"
+                opacity="0.95"
                 filter={`url(#${glowFilter})`}
               />
               <path
@@ -1334,6 +1362,16 @@ export function Route66RoadMap({
           </text>
         </g>
 
+        {frontier !== null && (
+          <rect
+            width={MAP_W}
+            height={r2(frontier + 6)}
+            fill={`url(#${night})`}
+            style={{ mixBlendMode: "multiply" }}
+            pointerEvents="none"
+          />
+        )}
+
         {/* Stops: plates, medallions, and the crew's truck at the stop being worked. */}
         {stops.map((p) => (
           <StopMarker
@@ -1342,7 +1380,7 @@ export function Route66RoadMap({
             selected={selected === p.stop.town && p.state !== "locked"}
             focused={focused === p.stop.town}
             interactive={interactive && p.state !== "locked"}
-            ids={{ faded, beacon }}
+            ids={{ faded, beacon, glow: glowFilter }}
             onSelect={() => select(p.stop.town)}
             onKeyDown={onKey(p.stop.town)}
             onFocus={() => setFocused(p.stop.town)}
@@ -1567,7 +1605,7 @@ function StopMarker({
   selected: boolean;
   focused: boolean;
   interactive: boolean;
-  ids: { faded: string; beacon: string };
+  ids: { faded: string; beacon: string; glow: string };
   onSelect: () => void;
   onKeyDown: (e: KeyboardEvent<SVGGElement>) => void;
   onFocus: () => void;
@@ -1630,16 +1668,17 @@ function StopMarker({
         />
       )}
 
-      <g opacity={locked ? 0.78 : 1}>
-        {current && (
+      <g opacity={locked ? 0.62 : 1}>
+        {!locked && (
           <rect
-            x={px - 2}
-            y={py - 2}
-            width={w + 4}
-            height={PLATE_H + 4}
-            rx="10"
+            x={px - 3}
+            y={py - 3}
+            width={w + 6}
+            height={PLATE_H + 6}
+            rx="11"
             fill={GLOW}
-            opacity="0.7"
+            opacity={current ? 0.95 : 0.8}
+            filter={`url(#${ids.glow})`}
           />
         )}
         <rect
@@ -1657,9 +1696,9 @@ function StopMarker({
           width={w}
           height={PLATE_H}
           rx="8"
-          fill={finished ? BROWN : locked ? mix(CREAM, GRAY_LIGHT, 0.55) : CREAM_LIGHT}
+          fill={finished ? LIT_PLATE : locked ? DORMANT_PLATE : CREAM_LIGHT}
           stroke={finished ? GOLD : locked ? GRAY_LIGHT : stop.accent}
-          strokeWidth={current ? 1.6 : 1}
+          strokeWidth={locked ? 1 : 1.6}
         />
         {finished && (
           <rect
@@ -1678,7 +1717,7 @@ function StopMarker({
           y={py + 13.2}
           fontSize={NAME_SIZE}
           fontWeight="800"
-          fill={finished ? CREAM_LIGHT : locked ? GRAY : BROWN}
+          fill={locked ? GRAY : BROWN}
           fontFamily={SERIF}
         >
           {stop.name}
@@ -1718,7 +1757,7 @@ function StopMarker({
               fontSize={STATUS_SIZE}
               fontWeight="800"
               letterSpacing="0.7"
-              fill={finished ? GOLD : GRAY}
+              fill={finished ? GOLD_DARK : GRAY}
               fontFamily={SANS}
             >
               {status}
@@ -1727,9 +1766,18 @@ function StopMarker({
         )}
       </g>
 
+      {!locked && (
+        <circle
+          className={current ? "pc-road-beacon" : undefined}
+          cx={x}
+          cy={y}
+          r={current ? 36 : 28}
+          fill={`url(#${ids.beacon})`}
+          style={{ transformOrigin: `${x}px ${y}px` }}
+        />
+      )}
       {current && (
         <g>
-          <circle cx={x} cy={y} r="28" fill={`url(#${ids.beacon})`} />
           <circle
             cx={x}
             cy={y}
@@ -1750,7 +1798,6 @@ function StopMarker({
           />
         </g>
       )}
-      {finished && <circle cx={x} cy={y} r="18" fill={`url(#${ids.beacon})`} opacity="0.7" />}
       {selected && !current && (
         <circle
           cx={x}
@@ -1777,6 +1824,7 @@ function StopMarker({
           <Landmark kind={stop.landmark} />
         </g>
       </g>
+      {!locked && <MarqueeBulbs x={x} y={y} r={14.4} />}
       {locked && <LockTag x={x + 8.6} y={y + 8.4} />}
       {finished && (
         <g>

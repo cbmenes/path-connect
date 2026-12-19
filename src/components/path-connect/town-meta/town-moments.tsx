@@ -1,14 +1,19 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowRight, Map as MapIcon } from "lucide-react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { ArrowRight, Check, Map as MapIcon } from "lucide-react";
 import {
+  BUILDING_COUNT,
+  JOBS_PER_BUILDING,
   STORY_TOWNS,
+  buildingCheer,
   buildingJobsDone,
+  customerThanks,
+  jobCheer,
   jobName,
   storyBuilding,
   storyJob,
   storyTown,
+  type CrewLine as CrewLineData,
   type TownMoment,
-  type Trade,
 } from "@/lib/path-connect/town-progress";
 import { CREW_RANKS } from "@/components/path-connect/town/crew-ranks";
 import {
@@ -45,7 +50,7 @@ function useAfter(ms: number, run: () => void, active = true, step: unknown = 0)
   }, [ms, active, step]);
 }
 
-function Stage({ label, tone, children }: { label: string; tone?: "night" | "paper"; children: ReactNode }) {
+function Stage({ label, tone, children }: { label: string; tone?: "night" | "paper" | "burst"; children: ReactNode }) {
   return (
     <div className="pc-moment" data-tone={tone} role="dialog" aria-modal="true" aria-label={label}>
       {children}
@@ -144,25 +149,21 @@ export interface MomentHandlers {
   nextLevel: number | null;
 }
 
-function CrewLine({ trade, children }: { trade: Trade; children: ReactNode }) {
+function CrewLine({ cheer, className }: { cheer: CrewLineData; className?: string }) {
   return (
-    <div className="pc-work-order pc-moment-crew">
+    <div className={`pc-work-order pc-moment-crew ${className ?? ""}`}>
       <span className="pc-work-portrait">
-        <ArtSuspense label="Crew">
-          <CrewPortrait crew={trade} showBanner={false} />
+        <ArtSuspense label={cheer.speaker}>
+          <CrewPortrait crew={cheer.trade} showBanner={false} />
         </ArtSuspense>
       </span>
-      <p className="pc-bubble">{children}</p>
+      <p className="pc-bubble">
+        <span className="pc-bubble-name">{cheer.speaker}</span>
+        {cheer.line}
+      </p>
     </div>
   );
 }
-
-const CHEERS: Record<Trade, string> = {
-  lighting: "Betty: Look at that glow, hon!",
-  plumbing: "Gus: Water's running sweet as can be.",
-  pa: "Wally: Testing, testing… loud and clear!",
-  fire: "Hank: Alarm's live. Safe and sound.",
-};
 
 function WinActions({ handlers, firstLevel }: { handlers: MomentHandlers; firstLevel?: boolean }) {
   if (handlers.more) {
@@ -233,7 +234,7 @@ function JobDone({ level, handlers }: { level: number; handlers: MomentHandlers 
             </span>
           </ArtSuspense>
         </div>
-        <CrewLine trade={job.trade}>{CHEERS[job.trade]}</CrewLine>
+        <CrewLine cheer={jobCheer(level)} />
         <div className="pc-moment-actions">
           <WinActions handlers={handlers} firstLevel={level === 1} />
         </div>
@@ -244,41 +245,98 @@ function JobDone({ level, handlers }: { level: number; handlers: MomentHandlers 
 
 const BUILDING_CELEBRATION_MS = 2600;
 
-/** Every eighth job: the restored building glows, confetti falls and the crew cheers. */
+const CONFETTI_COLORS = ["#f2c25a", "#ef8a74", "#5fb3a6", "#fff3d6", "#e0627e", "#7aa7e0", "#f6a23c"];
+
+/** Falling confetti, laid out from a fixed seed so every celebration looks the same on replay. */
+function Confetti({ count = 44 }: { count?: number }) {
+  return (
+    <div className="pc-confetti" aria-hidden="true">
+      {Array.from({ length: count }, (_, i) => {
+        const r = (n: number) => ((Math.sin(i * 12.9898 + n * 78.233) * 43758.5453) % 1 + 1) % 1;
+        return (
+          <span
+            key={i}
+            data-shape={i % 3}
+            style={
+              {
+                left: `${(r(1) * 100).toFixed(1)}%`,
+                background: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+                "--pc-fall": `${(2.6 + r(2) * 2.2).toFixed(2)}s`,
+                "--pc-delay": `${(r(3) * 1.8).toFixed(2)}s`,
+                "--pc-drift": `${Math.round((r(4) - 0.5) * 120)}px`,
+                "--pc-spin": `${Math.round(360 + r(5) * 540)}deg`,
+              } as CSSProperties
+            }
+          />
+        );
+      })}
+    </div>
+  );
+}
+
+/** Every eighth job: a full-screen showcase of the restored building, with the crew cheering. */
 function BuildingDone({ building: number, firstTime, handlers }: { building: number; firstTime: boolean; handlers: MomentHandlers }) {
   const building = storyBuilding(number);
+  const town = storyTown(building.town);
   const Art = townBuilding(building.town, building.slot);
-  const [shown, setShown] = useState(7);
-  const [settled, setSettled] = useState(!firstTime);
-  useAfter(300, () => setShown(8));
-  useAfter(BUILDING_CELEBRATION_MS, () => setSettled(true), firstTime);
+  const cheer = buildingCheer(number);
+  const [shown, setShown] = useState(JOBS_PER_BUILDING - 1);
+  const [settled, setSettled] = useState(false);
+  useAfter(420, () => setShown(JOBS_PER_BUILDING));
+  useAfter(BUILDING_CELEBRATION_MS, () => setSettled(true), !settled);
+  const next = number < BUILDING_COUNT ? storyBuilding(number + 1) : null;
+  const lit = shown === JOBS_PER_BUILDING;
+
   return (
-    <Stage label={`${building.name} restored`} tone="paper">
-      <div className="pc-moment-card pc-building-done">
-        <p className="pc-moment-eyebrow">{storyTown(building.town).name} · Building restored</p>
-        <h2 className="pc-moment-title">{building.name} shines again!</h2>
-        <div className="pc-moment-building pc-neon">
+    <Stage label={`Building restored: ${building.name}`} tone="burst">
+      <span className="pc-burst-rays" aria-hidden="true" />
+      <span className="pc-burst-core" aria-hidden="true" />
+      <Confetti />
+      <div className="pc-moment-card pc-restored">
+        <p className="pc-restored-ribbon">
+          <span>Building restored!</span>
+        </p>
+        <h2 className="pc-restored-name">{building.name}</h2>
+        <p className="pc-restored-sub">
+          <Check aria-hidden="true" />
+          All 8 jobs complete! · {town.name}
+        </p>
+        <div className="pc-restored-art" data-lit={lit || undefined}>
+          <span className="pc-restored-halo" aria-hidden="true" />
           <ArtSuspense label={building.name} ratio="320 / 280">
-            <span className="pc-warm-glow" aria-hidden="true" />
             <Art completedJobs={shown} className="pc-card-art-svg" />
             <span className="pc-celebration-layer" aria-hidden="true">
               <BuildingCelebrationOverlay animated />
             </span>
           </ArtSuspense>
+          <span className="pc-restored-pips" aria-hidden="true">
+            {Array.from({ length: JOBS_PER_BUILDING }, (_, i) => (
+              <span key={i} style={{ animationDelay: `${300 + i * 90}ms` }} />
+            ))}
+          </span>
         </div>
-        <div className="pc-crew-cheer" aria-label="The crew cheers">
-          {(["lighting", "plumbing", "pa", "fire"] as const).map((trade, i) => (
-            <span key={trade} className="pc-cheer-face" style={{ animationDelay: `${i * 120}ms` }}>
-              <ArtSuspense label="Crew">
-                <CrewPortrait crew={trade} showBanner={false} />
-              </ArtSuspense>
-            </span>
-          ))}
-        </div>
-        <p className="pc-moment-line">Hooray! All eight jobs done. The whole crew tips their caps.</p>
-        <div className="pc-moment-actions">
+        <CrewLine cheer={cheer} className="pc-restored-cheer" />
+        <div className="pc-moment-actions pc-restored-actions">
           {settled ? (
-            <WinActions handlers={handlers} />
+            handlers.more ? (
+              <WinActions handlers={handlers} />
+            ) : (
+              <>
+                <button type="button" className="pc-ghost-btn" onClick={handlers.onContinue}>
+                  <MapIcon />
+                  Back to {town.name}
+                </button>
+                {handlers.nextLevel && next && (
+                  <button type="button" className="pc-cta" autoFocus onClick={handlers.onNextJob}>
+                    <span className="pc-cta-text">
+                      <span className="pc-cta-title">Next building</span>
+                      <span className="pc-cta-sub">{next.name}</span>
+                    </span>
+                    <ArrowRight />
+                  </button>
+                )}
+              </>
+            )
           ) : (
             <span className="pc-moment-wait" aria-hidden="true">
               <span style={{ animationDuration: `${timing(BUILDING_CELEBRATION_MS)}ms` }} />
@@ -315,7 +373,7 @@ function TownCeremony({ town, handlers }: { town: number; handlers: MomentHandle
             </div>
             <p className="pc-bubble pc-bubble-big">
               <span className="pc-bubble-name">{info.customer}</span>
-              Thank you, crew! {info.name} hasn't looked this good since the old days.
+              {customerThanks(town)}
             </p>
           </div>
         )}

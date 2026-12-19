@@ -29,8 +29,19 @@ import {
   townOfLevel,
   townState,
   workOrder,
+  buildingCheer,
+  customerThanks,
+  jobCheer,
   type TownFlags,
 } from "./town-progress.ts";
+import {
+  ALMOST_DONE_CHEERS,
+  BUILDING_CHEERS,
+  CREW_ORDER,
+  FIRST_JOB_CHEERS,
+  JOB_CHEERS,
+  WORK_ASKS,
+} from "./crew-lines.ts";
 
 function memory(seed: Record<string, string> = {}) {
   const data = new Map(Object.entries(seed));
@@ -126,8 +137,78 @@ describe("progress derivation", () => {
     assert.match(workOrder(cottage, 0).line, /Porch light/);
     assert.equal(workOrder(cottage, 2).speaker, "Gus");
     assert.equal(workOrder(cottage, 4).speaker, "Wally");
-    assert.equal(workOrder(cottage, 6).speaker, "Hank");
+    assert.equal(workOrder(cottage, 6).speaker, "Chief Hank");
     assert.match(workOrder(STORY_BUILDINGS[1]!, 0).line, /Henderson Cottage/);
+    assert.match(workOrder(cottage, 7).line, /Porch alarm bell/);
+    assert.equal(workOrder(cottage, 8).line, buildingCheer(1).line);
+  });
+});
+
+/** Two lines of a ~300px phone speech bubble. */
+const MAX_LINE = 64;
+
+describe("crew dialogue", () => {
+  it("gives every crew member a deep pool of distinct lines", () => {
+    for (const trade of CREW_ORDER) {
+      const own = new Set([...JOB_CHEERS[trade], ...BUILDING_CHEERS[trade], ...WORK_ASKS[trade]]);
+      if (trade === "lighting") FIRST_JOB_CHEERS.forEach((l) => own.add(l));
+      if (trade === "fire") ALMOST_DONE_CHEERS.forEach((l) => own.add(l));
+      assert.ok(own.size >= 35, `${trade} has ${own.size} lines`);
+    }
+  });
+
+  it("never repeats the post-job cheer on consecutive levels", () => {
+    let previous = "";
+    for (let level = 1; level <= ROUTE_LEVELS; level++) {
+      if (level % 8 === 0) continue;
+      const cheer = jobCheer(level);
+      assert.notEqual(cheer.line, previous, `level ${level} repeats "${previous}"`);
+      previous = cheer.line;
+    }
+  });
+
+  it("cheers from the crew member whose trade the job is, aware of building progress", () => {
+    for (const job of STORY_JOBS) assert.equal(jobCheer(job.level).trade, job.trade);
+    assert.match(jobCheer(1).line, /Henderson Cottage/);
+    assert.equal(jobCheer(7).speaker, "Chief Hank");
+    assert.notEqual(jobCheer(2).line, jobCheer(10).line);
+  });
+
+  it("does not reuse a crew member's cheer until its pool has been used", () => {
+    const seen = new Map<string, number[]>();
+    for (let level = 1; level <= ROUTE_LEVELS; level++) {
+      if (level % 8 === 0) continue;
+      const { line, speaker } = jobCheer(level);
+      const key = `${speaker}:${line}`;
+      seen.set(key, [...(seen.get(key) ?? []), level]);
+    }
+    for (const [key, levels] of seen) {
+      for (let i = 1; i < levels.length; i++) assert.ok(levels[i]! - levels[i - 1]! >= 40, `${key} at ${levels}`);
+    }
+  });
+
+  it("celebrates all 40 buildings with different lines, rotating the lead", () => {
+    const lines = new Set(STORY_BUILDINGS.map((b) => buildingCheer(b.number).line));
+    assert.equal(lines.size, BUILDING_COUNT);
+    assert.deepEqual([1, 2, 3, 4, 5].map((n) => buildingCheer(n).speaker), ["Betty", "Gus", "Wally", "Chief Hank", "Betty"]);
+  });
+
+  it("fits every line in a phone speech bubble", () => {
+    const all = [
+      ...STORY_JOBS.map((j) => jobCheer(j.level).line),
+      ...STORY_BUILDINGS.map((b) => buildingCheer(b.number).line),
+      ...STORY_BUILDINGS.flatMap((b) => Array.from({ length: 10 }, (_, i) => workOrder(b, (b.number - 1) * 8 + i - 1).line)),
+      ...STORY_TOWNS.flatMap((t) => [customerThanks(t.town, 0), customerThanks(t.town, 1)]),
+    ];
+    for (const line of all) {
+      assert.ok(line.length <= MAX_LINE, `"${line}" is ${line.length} characters`);
+      assert.doesNotMatch(line, /[{}]/);
+    }
+  });
+
+  it("thanks each town in its customer's own words", () => {
+    const thanks = new Set(STORY_TOWNS.map((t) => customerThanks(t.town)));
+    assert.equal(thanks.size, STORY_TOWNS.length);
   });
 });
 
