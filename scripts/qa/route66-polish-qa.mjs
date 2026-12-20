@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 // End-to-end QA for the Route 66 hub: road map contrast and Next job, the puzzle's "Job X of 8"
-// building card, crew lines across consecutive levels, and the building-restored celebration.
+// building card, crew lines across consecutive levels, the building-restored celebration, the
+// desktop road map's centering and locked-town notes, the phone board tools, the first launch,
+// and the Daily banner and calendar.
 //   node scripts/qa/route66-polish-qa.mjs [--url http://127.0.0.1:8081] [--out dir] [--composite file.png]
 import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -153,7 +155,7 @@ async function solve(page) {
   for (let i = 0; i < 8; i++) {
     await page.locator(".pc-shell").waitFor();
     const level = await solve(page);
-    if (level % 8 !== 0) await page.locator(".pc-next").click();
+    if (level % 8 !== 0) await page.locator('.pc-next[data-action="continue"]').click();
     const moment = page.locator(".pc-moment");
     await page.locator(".pc-moment, .pc-ad").first().waitFor({ timeout: 4000 });
     await dismissAd(page);
@@ -174,6 +176,134 @@ async function solve(page) {
   check(new Set(texts).size === texts.length, "a different crew line after every level");
   check(lines.length === 8 && lines[7].startsWith("16 "), "level 16 launched the Miller House celebration");
   check(errors.length === 0, `dialogue run: no console errors ${errors.join(" | ")}`);
+  await context.close();
+}
+
+// 6. Desktop road map: the active town is centered, locked towns answer with a crew note.
+{
+  const { context, page, errors } = await open({ level: 89, unlocked: 89 }, { width: 1280, height: 800 });
+  await page.locator(".pc-town-route").click();
+  await page.locator(".pc-road svg.pc-road-map [data-town]").first().waitFor();
+  await page.waitForTimeout(1200);
+  const placed = await page.evaluate(() => {
+    const scroller = document.querySelector(".pc-road-scroll");
+    const stop = document.querySelector('.pc-road svg.pc-road-map [data-town="3"]');
+    const box = scroller.getBoundingClientRect();
+    const mark = stop.getBoundingClientRect();
+    return { offset: mark.top + mark.height / 2 - (box.top + box.height / 2), scrollable: scroller.scrollHeight > scroller.clientHeight };
+  });
+  check(placed.scrollable, "1280x800 road map scrolls instead of cropping the map");
+  check(Math.abs(placed.offset) < 120, `1280x800 road map centers Bluebird Lake (off by ${Math.round(placed.offset)}px)`);
+  check((await page.getByText("Replay intro").count()) === 0, "no Replay intro link on the road map");
+  await page.locator('.pc-road svg.pc-road-map [data-town="4"]').click();
+  const toast = page.locator(".pc-road-toast");
+  await toast.waitFor({ timeout: 2000 });
+  const note = await toast.innerText();
+  check(/Restore Bluebird Lake to unlock Riverton!/.test(note), `locked Riverton answers: ${note.replace(/\n/g, ": ")}`);
+  check((await page.locator(".pc-town").count()) === 0, "a locked town does not open");
+  const road = await page.locator(".pc-road").innerText();
+  check(!/\/\s*320|\/\s*40\b/.test(road), "desktop road shows no /320 or /40 level counts");
+  await page.screenshot({ path: join(out, "6-road-desktop.png") });
+  await page.waitForTimeout(3800);
+  check((await toast.count()) === 0, "the crew note clears on its own");
+  check(errors.length === 0, `desktop road: no console errors ${errors.join(" | ")}`);
+  await context.close();
+}
+
+// 7. Phone board tools and an ordinary win: Undo, Restart, callout, one-tap Next job.
+{
+  const { context, page, errors } = await open({ level: 10, unlocked: 10 });
+  if (!(await page.locator(".pc-shell").count())) await page.locator(".pc-cta-next").click();
+  await page.locator(".pc-shell").waitFor();
+  const bar = page.locator(".pc-phone-bar");
+  check(await bar.isVisible(), "phone puzzle shows the Undo / Restart / Hint bar");
+  const undo = bar.locator('[data-action="undo"]');
+  check(await undo.isDisabled(), "Undo starts disabled");
+  const turns = () => page.locator(".pc-hud-stats .text-pc-muted").innerText();
+  const spinOf = (i) => page.locator(`.pc-tile[data-index="${i}"] .pc-spin`).getAttribute("style");
+  const first = taps[10].findIndex((n) => n > 0);
+  const before = await spinOf(first);
+  await page.locator(`.pc-tile[data-index="${first}"]`).click({ force: true });
+  await page.locator(`.pc-tile[data-index="${first}"]`).click({ force: true });
+  check((await turns()) === "2 turns", "two taps count two turns");
+  await undo.click();
+  check((await turns()) === "1 turn", "Undo gives one turn back");
+  await undo.click();
+  check((await turns()) === "0 turns" && (await spinOf(first)) === before, "Undo turns the tile back to where it was");
+  check(await undo.isDisabled(), "Undo is spent once the attempt is back at the start");
+  await page.locator(`.pc-tile[data-index="${first}"]`).click({ force: true });
+  await bar.locator('[data-action="restart"]').click();
+  check((await turns()) === "0 turns" && (await undo.isDisabled()), "Restart clears the turns and the undo stack");
+  await solve(page);
+  const callout = page.locator(".pc-win-callout");
+  check(await callout.isVisible(), "an ordinary win shows a callout");
+  check(/fix · \d+ turns?/i.test(await callout.innerText()), `callout reads "${await callout.innerText()}"`);
+  check((await page.locator(".pc-win-burst").count()) === 1, "an ordinary win plays a sparkle burst");
+  await page.waitForTimeout(700);
+  await page.screenshot({ path: join(out, "7-job-win.png") });
+  await page.locator('.pc-next[data-action="next-job"]').click();
+  await dismissAd(page);
+  await page.waitForFunction(() => document.querySelector(".pc-shell")?.getAttribute("data-level") === "11");
+  check(true, "Next job on the win bar starts the next job in one tap");
+  check((await page.locator(".pc-moment").count()) === 0, "no full-screen moment for an ordinary job");
+  check(errors.length === 0, `board tools: no console errors ${errors.join(" | ")}`);
+  await context.close();
+}
+
+// 8. First launch: one welcome card, then Level 1, then the Porch Light reveal without a tap.
+{
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  await context.addInitScript(() => {
+    if (sessionStorage.getItem("seeded")) return;
+    sessionStorage.setItem("seeded", "1");
+    localStorage.clear();
+  });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  await page.goto(url, { waitUntil: "networkidle" });
+  const start = page.getByRole("button", { name: /Start restoring/ });
+  await start.waitFor({ timeout: 4000 });
+  check((await page.locator(".pc-intro-scene").count()) === 1, "first launch shows a single welcome card, not the 3-scene intro");
+  check((await page.getByRole("button", { name: /Skip/ }).count()) === 1, "the welcome card can be skipped");
+  await start.click();
+  await page.locator(".pc-shell").waitFor();
+  check((await page.locator(".pc-shell").getAttribute("data-level")) === "1", "Start restoring lands on Level 1 in one tap");
+  check((await page.locator(".pc-lesson").count()) === 0, "no lesson stands between the welcome card and Level 1");
+  await solve(page);
+  await page.locator(".pc-moment").waitFor({ timeout: 4000 });
+  check(await page.getByRole("button", { name: /See Maple Falls/ }).isVisible(), "the Porch Light reveal opens on its own after Level 1");
+  await page.getByRole("button", { name: /See Maple Falls/ }).click();
+  await page.locator(".pc-town").waitFor();
+  check(true, "one tap from the reveal reaches Maple Falls");
+  check(errors.length === 0, `first launch: no console errors ${errors.join(" | ")}`);
+  await context.close();
+}
+
+// 9. Daily: the banner waits for Level 5, the streak pill opens the calendar.
+{
+  for (const [unlocked, shown] of [[4, false], [5, true]]) {
+    const { context, page } = await open({ level: unlocked, unlocked });
+    if (!(await page.locator(".pc-shell").count())) await page.locator(".pc-cta-next").click();
+    await page.locator(".pc-shell").waitFor();
+    await page.waitForTimeout(300);
+    check((await page.locator(".pc-daily-go").count() > 0) === shown, `Daily banner ${shown ? "shows" : "hides"} at ${unlocked - 1} levels done`);
+    await context.close();
+  }
+  const { context, page, errors } = await open({ level: 12, unlocked: 12 });
+  if (!(await page.locator(".pc-shell").count())) await page.locator(".pc-cta-next").click();
+  await page.locator(".pc-shell").waitFor();
+  await page.locator(".pc-modes button", { hasText: "Daily" }).click();
+  await page.locator(".pc-streak-chip").click();
+  const sheet = page.locator(".pc-cal-sheet");
+  await sheet.waitFor();
+  check((await sheet.locator(".pc-cal-day").count()) >= 28, "the calendar shows the whole month");
+  check((await sheet.locator(".pc-cal-badge").count()) === 3, "3, 7 and 30-day milestone badges");
+  check(/Freeze/.test(await sheet.innerText()), "the calendar shows the streak freeze");
+  await page.keyboard.press("Escape");
+  check((await sheet.count()) === 0, "Escape closes the calendar");
+  check(errors.length === 0, `daily: no console errors ${errors.join(" | ")}`);
   await context.close();
 }
 

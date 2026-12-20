@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 // Opens Level 5 in Levels and Daily mode at each target viewport and checks that the
-// top bar's node meter never overlaps the title, NEW badge, subtitle or a header control.
+// top bar's node meter never overlaps the title, NEW badge, subtitle or a header control,
+// and that the board tools (the phone pill bar, or Undo in the wide footer) clear the board
+// and stay inside the viewport and its safe-area insets.
 //   node scripts/puzzle-header-check.mjs [--url http://127.0.0.1:8081] [--out dir]
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
@@ -38,7 +40,6 @@ const PARTS = {
   stats: ".pc-top .pc-hud-stats",
   modes: ".pc-top .pc-modes",
   daily: ".pc-top .pc-daily-ready",
-  removeAds: ".pc-top .pc-remove-ads",
   mute: ".pc-top .pc-mute",
   menu: ".pc-top .pc-menu-button",
 };
@@ -97,7 +98,27 @@ async function measure(page) {
     const lineHeight = title ? parseFloat(getComputedStyle(title).lineHeight) : 0;
     const top = document.querySelector(".pc-top")?.getBoundingClientRect();
     const board = document.querySelector(".pc-board")?.getBoundingClientRect();
+    const tray = document.querySelector(".pc-tray")?.getBoundingClientRect();
+    const bar = document.querySelector(".pc-phone-bar");
+    const barBox = bar && getComputedStyle(bar).display !== "none" ? bar.getBoundingClientRect() : null;
+    const probe = document.createElement("div");
+    probe.style.cssText =
+      "position:fixed;left:0;top:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);visibility:hidden";
+    document.body.append(probe);
+    const safe = getComputedStyle(probe);
+    const insets = { top: parseFloat(safe.paddingTop), right: parseFloat(safe.paddingRight), bottom: parseFloat(safe.paddingBottom), left: parseFloat(safe.paddingLeft) };
+    probe.remove();
+    const undo = [...document.querySelectorAll(".pc-bottom .pc-tool")].find((b) => /Undo/.test(b.textContent ?? ""));
+    const undoBox = undo?.getBoundingClientRect();
     return {
+      bar: barBox && { x: barBox.x, y: barBox.y, w: barBox.width, h: barBox.height },
+      barButtons: bar ? [...bar.querySelectorAll("button")].map((b) => b.textContent?.trim()) : [],
+      tray: tray && { x: tray.x, y: tray.y, w: tray.width, h: tray.height },
+      boardBox: board && { x: board.x, y: board.y, w: board.width, h: board.height },
+      insets,
+      viewport: { w: window.innerWidth, h: window.innerHeight },
+      wideUndo: Boolean(undoBox && undoBox.width > 0 && getComputedStyle(undo).display !== "none"),
+      legal: document.querySelectorAll(".pc-legal").length + [...document.querySelectorAll(".pc-shell a")].filter((a) => /privacy/i.test(a.textContent ?? "")).length,
       boxes,
       titleLines:
         title && lineHeight ? Math.round(title.getBoundingClientRect().height / lineHeight) : 0,
@@ -162,7 +183,8 @@ for (const vp of VIEWPORTS) {
     }
     if (boxes.text && boxes.text.w < 110)
       problems.push(`title column squeezed to ${Math.round(boxes.text.w)}px`);
-    if (mode !== "daily" && !boxes.badge) problems.push("NEW badge missing");
+    if (mode !== "daily" && vp.width >= 480 && !boxes.badge) problems.push("NEW badge missing");
+    if (vp.width < 480 && boxes.badge) problems.push("truncated NEW chip shows under 480px");
     if (mode !== "daily" && !boxes.daily) problems.push("Daily pill missing");
     if (
       boxes.title &&
@@ -173,12 +195,28 @@ for (const vp of VIEWPORTS) {
     if (m.titleLines > 2) problems.push(`title wraps to ${m.titleLines} lines`);
     if (m.overflowX) problems.push("horizontal overflow");
     if (m.boardTop < m.headerBottom) problems.push("header overlaps board");
+    if (m.legal) problems.push("Privacy footer on the puzzle screen");
+    if (vp.width < 720) {
+      if (!m.bar) problems.push("phone tool bar missing");
+      else {
+        if (m.barButtons.join(",") !== "Undo,Restart,Hint") problems.push(`phone bar buttons ${m.barButtons.join(",")}`);
+        if (m.boardBox && overlap(m.bar, m.boardBox)) problems.push("phone bar overlaps the board");
+        if (m.tray && m.bar.y < m.tray.y + m.tray.h - 0.5) problems.push("phone bar sits over the board tray");
+        if (m.bar.x < m.insets.left || m.bar.x + m.bar.w > m.viewport.w - m.insets.right) problems.push("phone bar leaves the viewport sides");
+        if (m.bar.y + m.bar.h > m.viewport.h - m.insets.bottom) problems.push("phone bar below the viewport or safe area");
+      }
+    } else {
+      if (m.bar) problems.push("phone tool bar shows on a wide screen");
+      if (!m.wideUndo) problems.push("Undo missing from the wide footer");
+    }
     if (errors.length) problems.push(`page errors: ${errors.join("; ")}`);
     const file = join(out, `${vp.name}-${mode}.png`);
     await page.screenshot({ path: file });
     await page.locator(".pc-top").screenshot({ path: join(out, `${vp.name}-${mode}-header.png`) });
     report.push({
       tag,
+      barGap: m.bar && m.tray ? Math.round(m.bar.y - (m.tray.y + m.tray.h)) : "-",
+      barBottomRoom: m.bar ? Math.round(m.viewport.h - m.insets.bottom - (m.bar.y + m.bar.h)) : "-",
       headerHeight: Math.round(m.headerHeight),
       textColumn: Math.round(boxes.text?.w ?? 0),
       titleLines: m.titleLines,
