@@ -97,6 +97,8 @@ export function lessonCopy(theme: CircuitTheme): {
   title2: string;
   body2: string;
   note2: string;
+  /** The turning tip under card one when it reopens from How to play. */
+  turnTip: string;
 } {
   const flow = theme.id === "plumbing" ? "water" : "power";
   const Flow = flow === "water" ? "Water" : "Power";
@@ -111,6 +113,7 @@ export function lessonCopy(theme: CircuitTheme): {
     title2: `Branch out to every ${node}`,
     body2: `${Flow} stops at each ${node}. ${Nodes} don't pass it on, so every ${node} needs its own path back to the ${source}.`,
     note2: `${Nodes} don't pass ${flow} on`,
+    turnTip: "Tap a tile to give it a quarter turn. Bolted tiles stay put.",
   };
 }
 

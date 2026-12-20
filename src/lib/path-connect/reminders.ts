@@ -35,11 +35,19 @@ export function hintNudgeVisible(input: {
   return input.campaign && input.playing && input.offered && input.hintsUsed === 0;
 }
 
+/**
+ * The furthest level opened before the "Today's Daily is ready" prompt shows on the campaign:
+ * four levels solved, so a brand-new player stays on Henderson Cottage for their first minutes.
+ */
+export const DAILY_BANNER_MIN_UNLOCKED = 5;
+
 /** A quiet line by the Daily button while today's board is still open. */
 export function dailyReminderVisible(input: {
   onCampaign: boolean;
   statsReady: boolean;
   completed: boolean;
+  /** The furthest campaign level opened. */
+  unlocked: number;
 }): boolean {
-  return input.onCampaign && input.statsReady && !input.completed;
+  return input.onCampaign && input.statsReady && !input.completed && input.unlocked >= DAILY_BANNER_MIN_UNLOCKED;
 }

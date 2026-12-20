@@ -99,6 +99,15 @@ test("how-to-play cards talk about water on Plumbing and devices on Fire Safety"
   assert.equal(fire.note2, "Devices don't pass power on");
 });
 
+test("How to play says pipes face each other only once on card one", () => {
+  for (const theme of THEMES) {
+    const copy = lessonCopy(theme);
+    const page = [copy.title1, copy.body1, copy.note1, copy.turnTip].join(" ");
+    assert.equal(page.match(/face each other/g)?.length, 1, theme.id);
+    assert.match(copy.turnTip, /quarter turn/);
+  }
+});
+
 test("the first-time lesson and the other themes still talk about power", () => {
   const lighting = lessonCopy(themeById("lights"));
   assert.equal(lighting.title1, "Power starts at the house");

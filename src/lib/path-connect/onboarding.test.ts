@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  LESSON_LEVEL,
   launchScreen,
+  lessonDue,
   markOnboarded,
   markSourceTipSeen,
-  needsOnboarding,
   needsSourceTip,
   shouldPlayIntro,
 } from "./onboarding.ts";
@@ -17,22 +18,26 @@ function memory(seed: Record<string, string> = {}) {
   };
 }
 
-test("a brand-new player sees the lesson", () => {
-  assert.equal(needsOnboarding(memory()), true);
+test("a brand-new player goes straight to Level 1 and meets the lesson on Level 2", () => {
+  assert.equal(LESSON_LEVEL, 2);
+  assert.equal(lessonDue(1, 1, memory()), false);
+  assert.equal(lessonDue(2, 2, memory({ "path-connect-progress": '{"level":2,"unlocked":2}' })), true);
 });
 
 test("the lesson shows only once", () => {
   const storage = memory();
   markOnboarded(storage);
-  assert.equal(needsOnboarding(storage), false);
+  assert.equal(lessonDue(2, 2, storage), false);
 });
 
-test("players with saved progress are not interrupted", () => {
-  assert.equal(needsOnboarding(memory({ "path-connect-progress": '{"level":4,"unlocked":4}' })), false);
+test("players further along are not interrupted on a Level 2 replay", () => {
+  assert.equal(lessonDue(2, 3, memory()), false);
+  assert.equal(lessonDue(2, 120, memory()), false);
+  assert.equal(lessonDue(5, 5, memory()), false);
 });
 
 test("no storage means no lesson", () => {
-  assert.equal(needsOnboarding(null), false);
+  assert.equal(lessonDue(2, 2, null), false);
 });
 
 test("storage that throws is treated as no lesson", () => {
@@ -44,7 +49,7 @@ test("storage that throws is treated as no lesson", () => {
       throw new Error("blocked");
     },
   };
-  assert.equal(needsOnboarding(broken), false);
+  assert.equal(lessonDue(2, 2, broken), false);
   assert.doesNotThrow(() => markOnboarded(broken));
   assert.equal(needsSourceTip(broken), false);
   assert.doesNotThrow(() => markSourceTipSeen(broken));
@@ -59,7 +64,7 @@ test("the house tip shows once, separately from the lesson", () => {
   assert.equal(needsSourceTip(null), false);
 });
 
-test("a brand-new player gets the Route 66 intro, then Level 1", () => {
+test("a brand-new player gets the Route 66 welcome card, then Level 1", () => {
   assert.equal(shouldPlayIntro(1, false), true);
   assert.equal(launchScreen(1, false), "intro");
   assert.equal(launchScreen(1, true), "puzzle");

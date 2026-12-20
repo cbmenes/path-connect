@@ -944,6 +944,8 @@ export interface Route66RoadMapProps extends Omit<
   activeTown?: number;
   /** Makes every open stop (finished or in progress) a button that reports its town number. */
   onSelectTown?: (townNumber: number) => void;
+  /** Makes locked stops buttons too, so the player can ask what unlocks them. */
+  onLockedTown?: (townNumber: number) => void;
   className?: string;
 }
 
@@ -961,6 +963,7 @@ export function Route66RoadMap({
   completedLevels,
   activeTown,
   onSelectTown,
+  onLockedTown,
   className,
   ...svg
 }: Route66RoadMapProps) {
@@ -1001,7 +1004,10 @@ export function Route66RoadMap({
   const coastD = smooth(COAST);
   const seaD = `M0 0H${MAP_W}V${COAST[COAST.length - 1]![1]}L${smooth([...COAST].reverse())}Z`;
 
-  const select = (town: number) => onSelectTown?.(town);
+  const select = (town: number) => {
+    if (stops[town - 1]?.state === "locked") onLockedTown?.(town);
+    else onSelectTown?.(town);
+  };
   const onKey = (town: number) => (e: KeyboardEvent<SVGGElement>) => {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
@@ -1379,7 +1385,7 @@ export function Route66RoadMap({
             progress={p}
             selected={selected === p.stop.town && p.state !== "locked"}
             focused={focused === p.stop.town}
-            interactive={interactive && p.state !== "locked"}
+            interactive={interactive && (p.state !== "locked" || Boolean(onLockedTown))}
             ids={{ faded, beacon, glow: glowFilter }}
             onSelect={() => select(p.stop.town)}
             onKeyDown={onKey(p.stop.town)}
@@ -1414,13 +1420,14 @@ export function Route66RoadMap({
           </g>
         )}
 
-        <rect width={MAP_W} height={MAP_H} fill={`url(#${paper})`} />
+        <rect width={MAP_W} height={MAP_H} fill={`url(#${paper})`} pointerEvents="none" />
         <rect
           width={MAP_W}
           height={MAP_H}
           fill={GRAY}
           opacity={r2((1 - progress) * 0.08)}
           style={{ mixBlendMode: "multiply" }}
+          pointerEvents="none"
         />
         <rect
           width={MAP_W}
@@ -1428,6 +1435,7 @@ export function Route66RoadMap({
           fill={GOLD}
           opacity={r2(progress * 0.1)}
           style={{ mixBlendMode: "soft-light" }}
+          pointerEvents="none"
         />
 
         <Cartouche completedTowns={completedTowns} />
