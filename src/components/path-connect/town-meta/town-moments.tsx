@@ -132,6 +132,41 @@ export function OpeningIntro({ onDone }: { onDone: (skipped: boolean) => void })
   );
 }
 
+/**
+ * First launch: one card, one tap to Level 1. The full three-scene intro stays under Replay intro
+ * in Settings.
+ */
+export function WelcomeCard({ onStart, onSkip }: { onStart: () => void; onSkip: () => void }) {
+  return (
+    <Stage label="Welcome to Route 66" tone="night">
+      <SkipButton onSkip={onSkip} />
+      <div className="pc-intro-art pc-welcome-art">
+        <ArtSuspense label="Your crew rolls out on Route 66" ratio="390 / 600">
+          <span className="pc-intro-scene" data-on aria-hidden="true">
+            <IntroArt scene="departure" className="pc-intro-svg" />
+          </span>
+        </ArtSuspense>
+      </div>
+      <div className="pc-moment-copy pc-welcome-copy">
+        <p className="pc-moment-eyebrow">Route 66 · 1955</p>
+        <h2 className="pc-moment-title">Bring the old road back to life</h2>
+        <p className="pc-moment-line">
+          The highway passed these towns by and their lights went dark. Turn the pipes, power them up, one job at a time.
+        </p>
+      </div>
+      <div className="pc-moment-actions">
+        <button type="button" className="pc-cta" autoFocus onClick={onStart}>
+          <span className="pc-cta-text">
+            <span className="pc-cta-title">Start restoring</span>
+            <span className="pc-cta-sub">Henderson Cottage · Porch light</span>
+          </span>
+          <ArrowRight />
+        </button>
+      </div>
+    </Stage>
+  );
+}
+
 /* ------------------------------------------------------------------------------------------ *
  * After a win
  * ------------------------------------------------------------------------------------------ */

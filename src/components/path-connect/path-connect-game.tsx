@@ -16,6 +16,7 @@ import {
   Ban,
   Bell,
   BellOff,
+  CalendarDays,
   ChevronDown,
   CircleHelp,
   CirclePlay,
@@ -29,8 +30,11 @@ import {
   Shield,
   RotateCw,
   SlidersHorizontal,
+  Snowflake,
+  Sparkles,
   Star,
   Timer,
+  Undo2,
   Volume2,
   VolumeX,
 } from "lucide-react";
@@ -49,7 +53,6 @@ import {
 import {
   EMPTY_STATS,
   dailyBoard,
-  dailyShareText,
   dateKey,
   dayNumber,
   formatClock,
@@ -63,6 +66,19 @@ import {
   type DailyFinish,
   type DailyStats,
 } from "@/lib/path-connect/daily";
+import {
+  FRESH_FREEZE,
+  dailyShareCard,
+  finishWithFreeze,
+  readFreeze,
+  settleWithFreeze,
+  weekRow,
+  writeFreeze,
+  type StreakFreeze,
+} from "@/lib/path-connect/daily-streak";
+import { EMPTY_UNDO, pushTurn, undoTurn, type UndoStack } from "@/lib/path-connect/undo";
+import { winCallout } from "@/lib/path-connect/win-feedback";
+import { DailyCalendar } from "@/components/path-connect/daily-calendar";
 import { LEVELS, boardCells, type Level } from "@/lib/path-connect/levels";
 import {
   DIRS,
@@ -86,14 +102,15 @@ import { interstitialStep, shouldShowInterstitial } from "@/lib/path-connect/int
 import { ALL_LEVELS_OPEN, captureDevUnlock, devUnlockAll, readProgress, writeProgress, type Progress } from "@/lib/path-connect/progress";
 import {
   launchScreen,
+  lessonDue,
   markOnboarded,
   markSourceTipSeen,
-  needsOnboarding,
   needsSourceTip,
 } from "@/lib/path-connect/onboarding";
 import { createCelebrationHold } from "@/lib/path-connect/celebration-hold";
 import {
   EMPTY_TOWN_FLAGS,
+  JOBS_PER_BUILDING,
   LEVELS_PER_TOWN,
   TOWN_COUNT,
   buildingOfLevel,
@@ -115,7 +132,7 @@ import {
   type TownMoment,
 } from "@/lib/path-connect/town-progress";
 import { BuildingCardSheet, RoadScreen, TownHub } from "@/components/path-connect/town-meta/town-ui";
-import { MomentView, OpeningIntro, TownArrival } from "@/components/path-connect/town-meta/town-moments";
+import { MomentView, OpeningIntro, TownArrival, WelcomeCard } from "@/components/path-connect/town-meta/town-moments";
 import { ensureAdMob, gatherConsent, isAdMobApp, isAndroidApp, isIosApp, showPrivacyOptions } from "@/lib/path-connect/admob";
 import { hideSplashAfterPaint } from "@/lib/path-connect/splash";
 import {
@@ -170,6 +187,7 @@ import { playTurn, playWin } from "@/lib/path-connect/sound";
 import { lessonCopy, themeById, type CircuitTheme, type ThemeId } from "@/lib/path-connect/styles";
 import { Surroundings } from "@/components/path-connect/surroundings";
 import { TileArt } from "@/components/path-connect/tile-art";
+import { JobSparkleBurst } from "@/components/path-connect/town-meta/town-art";
 
 type Phase = "play" | "won";
 type PlayMode = "levels" | "daily";
@@ -250,6 +268,15 @@ export function PathConnectGame() {
   const [phase, setPhase] = useState<Phase>("play");
   const [elapsed, setElapsed] = useState(0);
   const [stats, setStats] = useState<DailyStats>(EMPTY_STATS);
+  const [freeze, setFreeze] = useState<StreakFreeze>(FRESH_FREEZE);
+  const freezeRef = useRef(freeze);
+  freezeRef.current = freeze;
+  /** A streak freeze news line for the Daily result: earned on this finish, or spent on a missed day. */
+  const [freezeNews, setFreezeNews] = useState<"earned" | "protected" | null>(null);
+  const [calendarOpen, setCalendarOpen] = useState(false);
+  /** The quarter-turns of the current attempt, newest last. Cleared on Restart or a new board. */
+  const [undoStack, setUndoStack] = useState<UndoStack>(EMPTY_UNDO);
+  const undoRef = useRef(undoStack);
   const [statsReady, setStatsReady] = useState(false);
   const [levelSeconds, setLevelSeconds] = useState(0);
   const [hintNudged, setHintNudged] = useState<ReadonlySet<number>>(() => new Set());
@@ -316,7 +343,9 @@ export function PathConnectGame() {
   const footerRef = useRef<HTMLElement>(null);
   const playLayoutRef = useRef<PlayLayout | null>(null);
   const [screen, setScreen] = useState<GameScreen>("puzzle");
-  const [introOpen, setIntroOpen] = useState(false);
+  /** The first-launch welcome card, or the full three-scene intro replayed from Settings. */
+  const [intro, setIntro] = useState<"welcome" | "full" | null>(null);
+  const introOpen = intro !== null;
   const [townFlags, setTownFlags] = useState<TownFlags>(EMPTY_TOWN_FLAGS);
   const townFlagsRef = useRef(townFlags);
   const [hubTown, setHubTown] = useState(1);
@@ -432,8 +461,14 @@ export function PathConnectGame() {
 
   useEffect(() => {
     const saved = readStats();
-    const settled = settleStreak(saved, todayKey);
+    const savedFreeze = readFreeze();
+    const kept = settleWithFreeze(settleStreak(saved, todayKey), savedFreeze, todayKey);
+    const settled = kept.stats;
     setStats(settled);
+    freezeRef.current = kept.freeze;
+    setFreeze(kept.freeze);
+    if (kept.protectedDay) setFreezeNews("protected");
+    if (kept.freeze !== savedFreeze) writeFreeze(kept.freeze);
     if (settled.streak !== saved.streak || settled.longest !== saved.longest) writeStats(settled);
     setStatsReady(true);
   }, [todayKey]);
@@ -518,6 +553,13 @@ export function PathConnectGame() {
     });
   }, [mode, phase, lesson, hintUses, boardKey, hintNudged, levelSeconds, moves, level.par, levelId]);
 
+  // The how-to-play lesson waits for Level 2, the first board with a choice to make, so the very
+  // first tap after the welcome card lands on Level 1.
+  useEffect(() => {
+    if (lesson || introOpen || moments.length > 0 || screen !== "puzzle" || mode !== "levels" || phase !== "play") return;
+    if (lessonDue(levelId, progress.unlocked)) setLesson(1);
+  }, [lesson, introOpen, moments.length, screen, mode, phase, levelId, progress.unlocked]);
+
   useLayoutEffect(() => {
     captureDevUnlock();
     trackGameStart();
@@ -540,12 +582,9 @@ export function PathConnectGame() {
     setHubTown(currentTown(done));
     const first = launchScreen(saved.unlocked, flags.introSeen);
     if (first === "intro") {
-      setIntroOpen(true);
+      setIntro("welcome");
       trackTown("town_intro_shown");
-    } else {
-      if (first === "town") setScreen("town");
-      else if (needsOnboarding()) setLesson(1);
-    }
+    } else if (first === "town") setScreen("town");
     setSourceTip(needsSourceTip());
     // Read once after mount, so the server render and the first client render match.
     // A layout effect, so the saved level is on screen at the first paint and level 1 never flashes.
@@ -727,6 +766,7 @@ export function PathConnectGame() {
     spinsRef.current = initial;
     movesRef.current = 0;
     phaseRef.current = "play";
+    clearUndo();
     setMotionOn(false);
     if (nextId !== undefined) {
       setLevelId(nextId);
@@ -745,6 +785,30 @@ export function PathConnectGame() {
     requestAnimationFrame(() => {
       requestAnimationFrame(() => setMotionOn(true));
     });
+  }
+
+  function clearUndo() {
+    undoRef.current = EMPTY_UNDO;
+    setUndoStack(EMPTY_UNDO);
+  }
+
+  /** Takes back the last quarter-turn of this attempt, and the turn it cost. */
+  function undo() {
+    if (phaseRef.current !== "play" || adStep) return;
+    const step = undoTurn(spinsRef.current, undoRef.current);
+    if (!step) return;
+    spinsRef.current = step.spins;
+    undoRef.current = step.stack;
+    movesRef.current = Math.max(0, movesRef.current - 1);
+    setSpins(step.spins);
+    setUndoStack(step.stack);
+    setMoves(movesRef.current);
+    setNote(null);
+    playTurn(mutedRef.current);
+    const tile = level.tiles[step.index];
+    if (hint && tile && hint.index === step.index && turnsToSolve(tile.kind, step.spins[step.index]!, tile.solution) > 0) {
+      setNote("Your hint is still glowing on the board.");
+    }
   }
 
   function saveHintUses(next: HintUses, campaignId: number) {
@@ -896,12 +960,11 @@ export function PathConnectGame() {
   }
 
   function finishIntro(skipped: boolean) {
-    setIntroOpen(false);
+    setIntro(null);
     if (skipped) trackTown("town_intro_skipped");
     saveTownFlags(markIntroSeen(townFlagsRef.current));
     if (progressRef.current.unlocked > 1) return;
     setScreen("puzzle");
-    if (needsOnboarding()) setLesson(1);
   }
 
   /** Development only: jump to `done` solved levels, as an existing player would arrive there. */
@@ -923,7 +986,8 @@ export function PathConnectGame() {
     if (done === 0) {
       closeTownPanels();
       setScreen("puzzle");
-      replayIntro();
+      setIntro("welcome");
+      trackTown("town_intro_shown");
       return;
     }
     openTown(currentTown(completedLevels(unlocked, routeDone)));
@@ -931,7 +995,7 @@ export function PathConnectGame() {
 
   function replayIntro() {
     closeTownPanels();
-    setIntroOpen(true);
+    setIntro("full");
     trackTown("town_intro_shown");
   }
 
@@ -975,6 +1039,7 @@ export function PathConnectGame() {
     spinsRef.current = snap.spins;
     movesRef.current = snap.moves;
     phaseRef.current = snap.phase;
+    clearUndo();
     setLevelId(snap.levelId);
     setSpins(snap.spins);
     setMoves(snap.moves);
@@ -1009,6 +1074,8 @@ export function PathConnectGame() {
     const nextSpins = spinsRef.current.map((spin, i) => (i === index ? spin + 1 : spin));
     spinsRef.current = nextSpins;
     movesRef.current += 1;
+    undoRef.current = pushTurn(undoRef.current, index);
+    setUndoStack(undoRef.current);
     setSpins(nextSpins);
     setMoves(movesRef.current);
     setNote(null);
@@ -1022,8 +1089,19 @@ export function PathConnectGame() {
     setHint(null);
     if (modeRef.current === "daily") {
       const seconds = Math.floor((performance.now() - startedRef.current) / 1000);
-      const finish = recordFinish(readStats(), todayKey, { seconds, turns: movesRef.current });
+      const kept = finishWithFreeze(
+        recordFinish(readStats(), todayKey, { seconds, turns: movesRef.current }),
+        freezeRef.current,
+        todayKey,
+      );
+      const finish = kept.finish;
       if (finish.counted) writeStats(finish.stats);
+      if (kept.freeze !== freezeRef.current) {
+        freezeRef.current = kept.freeze;
+        setFreeze(kept.freeze);
+        writeFreeze(kept.freeze);
+      }
+      setFreezeNews(kept.earnedFreeze ? "earned" : null);
       setStats(finish.stats);
       setElapsed(seconds);
       setResult(finish);
@@ -1046,6 +1124,17 @@ export function PathConnectGame() {
       }
       if (holdsBreaks(plan)) {
         celebrationHold.begin();
+        clearCelebrationTimer();
+        celebrationTimerRef.current = window.setTimeout(
+          () => {
+            celebrationTimerRef.current = null;
+            if (winPlanRef.current !== plan || modeRef.current !== "levels" || phaseRef.current !== "won") return;
+            continueAfterWin();
+          },
+          prefersReducedMotion() ? 400 : WIN_FEEDBACK_MS + 300,
+        );
+      } else if (levelId === 1 && !plan.replay) {
+        // The very first win goes straight to the Porch Light reveal, one tap from Maple Falls.
         clearCelebrationTimer();
         celebrationTimerRef.current = window.setTimeout(
           () => {
@@ -1133,11 +1222,12 @@ export function PathConnectGame() {
     // A replay shares the day's first finish, the one that counts.
     const run = stats.days[todayKey] ?? result?.run;
     if (!run) return;
-    const text = dailyShareText({
+    const text = dailyShareCard({
       date: formatDateKey(todayKey),
       seconds: run.seconds,
       turns: run.turns,
       streak: stats.streak,
+      week: weekRow(stats.days, freeze, todayKey),
     });
     void shareDailyResult(text).then((outcome) => {
       if (outcome === "shared" || outcome === "copied") trackDailyShared(outcome);
@@ -1187,6 +1277,7 @@ export function PathConnectGame() {
   }
 
   function restart() {
+    if (adStep) closeAd();
     if (mode === "daily") startDaily();
     else reset(levelId);
   }
@@ -1254,6 +1345,7 @@ export function PathConnectGame() {
       switch (action) {
         case "skip-town-moment":
           if (introOpen) finishIntro(true);
+          else if (calendarOpen) setCalendarOpen(false);
           else if (qaArrival !== null) setQaArrival(null);
           else skipMoment();
           return true;
@@ -1315,6 +1407,7 @@ export function PathConnectGame() {
     showSourceTip,
     townMomentOpen,
     introOpen,
+    calendarOpen,
     qaArrival,
     moments,
     momentIndex,
@@ -1357,6 +1450,7 @@ export function PathConnectGame() {
       onCampaign: mode === "levels",
       statsReady,
       completed: Boolean(today),
+      unlocked: progress.unlocked,
     });
   const status =
     phase === "won"
@@ -1371,6 +1465,12 @@ export function PathConnectGame() {
           : null));
 
   const openAll = ALL_LEVELS_OPEN || devUnlock;
+  const callout = phase === "won" && mode === "levels" ? winCallout(moves, level.par) : null;
+  /** Jobs 1 to 7 of a building: the win bar offers the next job right away. */
+  const jobWin = phase === "won" && mode === "levels" && levelId !== 1 && levelId % JOBS_PER_BUILDING !== 0;
+  const canUndo = phase === "play" && undoStack.length > 0 && !adStep;
+  const hintLabel =
+    offer === "free" ? "Hint, one free" : offer === "ad" ? "Hint, watch an ad for one more" : "Hint, none left";
 
   function leavePuzzle() {
     if (phaseRef.current === "won" && modeRef.current === "levels") continueAfterWin();
@@ -1379,11 +1479,8 @@ export function PathConnectGame() {
 
   const gameMenu = menuOpen && (
     <GameMenu
-      offer={offer}
-      canHint={phase === "play"}
       muted={muted}
-      onRestart={screen === "puzzle" ? restart : undefined}
-      onHint={screen === "puzzle" ? onHint : undefined}
+      guideOnPage={screen === "puzzle"}
       onToggleSound={() => setMuted((value) => !value)}
       onGuide={() => {
         setGuide(true);
@@ -1421,7 +1518,6 @@ export function PathConnectGame() {
           wide={wide}
           card={cardBuilding !== null ? storyBuilding(cardBuilding) : null}
           muted={muted}
-          adsRemoved={adsRemoved}
           dailyDone={doneToday}
           menuOpen={menuOpen}
           menu={gameMenu}
@@ -1436,7 +1532,6 @@ export function PathConnectGame() {
             setPickerOpen(false);
             setMenuOpen((open) => !open);
           }}
-          onRemoveAds={() => setRemoveOffer(true)}
         />
       )}
       {screen === "road" && (
@@ -1446,7 +1541,6 @@ export function PathConnectGame() {
           onOpenTown={(town) => openTown(town)}
           onBack={() => openTown(hubTown)}
           onNextJob={playNextJob}
-          onReplayIntro={replayIntro}
         />
       )}
       {screen === "puzzle" && (
@@ -1518,9 +1612,22 @@ export function PathConnectGame() {
                 </button>
               </div>
               {mode === "daily" ? (
-                <p className="pc-daily-ready pc-streak-chip" data-milestone={streakMilestone(stats.streak) ? "" : undefined}>
+                <button
+                  type="button"
+                  className="pc-daily-ready pc-streak-chip"
+                  data-milestone={streakMilestone(stats.streak) ? "" : undefined}
+                  aria-haspopup="dialog"
+                  aria-expanded={calendarOpen}
+                  aria-label={`Streak ${stats.streak}, longest ${stats.longest}. Open the streak calendar`}
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setCalendarOpen(true);
+                  }}
+                >
                   <StreakWords current={stats.streak} longest={stats.longest} stacked />
-                </p>
+                  {freeze.available > 0 && <Snowflake className="pc-streak-freeze" aria-hidden="true" />}
+                  <CalendarDays className="pc-streak-open" aria-hidden="true" />
+                </button>
               ) : (
                 showDailyReminder && (
                   <button
@@ -1549,14 +1656,6 @@ export function PathConnectGame() {
                 )
               )}
             </div>
-            <button
-              type="button"
-              className="pc-remove-ads"
-              disabled={adsRemoved}
-              onClick={() => setRemoveOffer(true)}
-            >
-              {adsRemoved ? "Ads removed" : `Remove ads · ${REMOVE_ADS_PRICE}`}
-            </button>
             <Button
               type="button"
               variant="ghost"
@@ -1762,6 +1861,19 @@ export function PathConnectGame() {
                 })}
               </span>
             )}
+            {celebrate > 0 && phase === "won" && (
+              <span key={`burst-${celebrate}`} className="pc-win-burst" aria-hidden="true">
+                <Suspense fallback={null}>
+                  <JobSparkleBurst animated count={6} />
+                </Suspense>
+              </span>
+            )}
+            {callout && (
+              <span className="pc-win-callout" data-tone={callout.tone}>
+                <Sparkles aria-hidden="true" />
+                {callout.text}
+              </span>
+            )}
             {phase === "won" && (
               <>
                 <span className="pc-flash" aria-hidden="true" />
@@ -1771,6 +1883,31 @@ export function PathConnectGame() {
           </div>
           </div>
         </div>
+
+        <nav className="pc-phone-bar" aria-label="Board tools">
+          <button type="button" className="pc-pill" data-action="undo" disabled={!canUndo} onClick={undo}>
+            <Undo2 aria-hidden="true" />
+            Undo
+          </button>
+          <button type="button" className="pc-pill" data-action="restart" onClick={restart}>
+            <RotateCcw aria-hidden="true" />
+            Restart
+          </button>
+          <button
+            type="button"
+            className="pc-pill pc-hint"
+            data-action="hint"
+            data-offer={offer}
+            aria-label={hintLabel}
+            disabled={phase !== "play"}
+            onClick={onHint}
+          >
+            <Lightbulb aria-hidden="true" />
+            Hint
+            {offer === "ad" && <span className="pc-hint-tag">Ad</span>}
+            {offer === "none" && <span className="pc-hint-tag">0 left</span>}
+          </button>
+        </nav>
 
         {adStep && (
           <RewardedHint
@@ -1786,7 +1923,7 @@ export function PathConnectGame() {
           <PowerLesson
             step={lesson}
             theme={theme}
-            tip={guide ? theme.rule : undefined}
+            tip={guide ? lessonCopy(theme).turnTip : undefined}
             onNext={() => setLesson(2)}
             onDone={() => {
               markOnboarded();
@@ -1805,7 +1942,13 @@ export function PathConnectGame() {
 
         <footer ref={footerRef} className="pc-bottom" data-idle={(phase === "play" && !note) || undefined}>
           {phase === "won" && mode === "daily" && result && (
-            <DailyResult result={result} stats={stats} onShare={onShareDaily} />
+            <DailyResult
+              result={result}
+              stats={stats}
+              freezeNews={freezeNews}
+              onShare={onShareDaily}
+              onCalendar={() => setCalendarOpen(true)}
+            />
           )}
           <p className="pc-status pc-tip text-sm text-pretty" aria-live="polite">
             <NodeGlyph theme={theme.id} on={phase === "won"} />
@@ -1813,7 +1956,7 @@ export function PathConnectGame() {
               {phase === "won" ? (
                 <>
                   <span className="font-semibold text-pc-flow">
-                    {mode === "daily" ? "Challenge complete. " : "Level complete. "}
+                    {mode === "daily" ? "Challenge complete. " : `${callout?.text ?? "Level complete"}. `}
                   </span>
                   <span className="text-pc-muted">{status}</span>
                 </>
@@ -1824,6 +1967,10 @@ export function PathConnectGame() {
           </p>
 
           <div className="pc-actions">
+            <Button type="button" variant="ghost" className="pc-tool" disabled={!canUndo} onClick={undo}>
+              <Undo2 />
+              Undo
+            </Button>
             <Button type="button" variant="ghost" className="pc-tool" onClick={restart}>
               <RotateCcw />
               Restart
@@ -1833,13 +1980,7 @@ export function PathConnectGame() {
               variant="ghost"
               className="pc-tool pc-hint"
               data-offer={offer}
-              aria-label={
-                offer === "free"
-                  ? "Hint, one free"
-                  : offer === "ad"
-                    ? "Hint, watch an ad for one more"
-                    : "Hint, none left"
-              }
+              aria-label={hintLabel}
               disabled={phase !== "play"}
               onClick={onHint}
             >
@@ -1860,8 +2001,25 @@ export function PathConnectGame() {
               <CircleHelp />
               How to play
             </Button>
-            {phase === "won" && mode === "levels" && (
-              <Button type="button" className="pc-next" onClick={continueAfterWin}>
+            {jobWin && (
+              <>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="pc-next pc-next-alt"
+                  data-action="continue"
+                  onClick={continueAfterWin}
+                >
+                  See building
+                </Button>
+                <Button type="button" className="pc-next" data-action="next-job" onClick={playNextJob}>
+                  Next job
+                  <ArrowRight />
+                </Button>
+              </>
+            )}
+            {phase === "won" && mode === "levels" && !jobWin && (
+              <Button type="button" className="pc-next" data-action="continue" onClick={continueAfterWin}>
                 Continue
                 <ArrowRight />
               </Button>
@@ -1874,9 +2032,6 @@ export function PathConnectGame() {
             )}
           </div>
         </footer>
-        <p className="pc-legal">
-          <Link to="/privacy">Privacy Policy</Link>
-        </p>
       </main>
       )}
       {pickerOpen && (
@@ -1894,7 +2049,17 @@ export function PathConnectGame() {
           onClose={() => setPickerOpen(false)}
         />
       )}
-      {introOpen && <OpeningIntro onDone={finishIntro} />}
+      {intro === "welcome" && <WelcomeCard onStart={() => finishIntro(false)} onSkip={() => finishIntro(true)} />}
+      {intro === "full" && <OpeningIntro onDone={finishIntro} />}
+      {calendarOpen && (
+        <DailyCalendar
+          stats={stats}
+          freeze={freeze}
+          today={todayKey}
+          onShare={doneToday ? onShareDaily : undefined}
+          onClose={() => setCalendarOpen(false)}
+        />
+      )}
       {moment && (
         <MomentView
           key={`${momentIndex}-${moment.kind}`}
@@ -2468,7 +2633,19 @@ function dailyCheer(result: DailyFinish): string {
   return "Solid run. Come back tomorrow to beat your bests.";
 }
 
-function DailyResult({ result, stats, onShare }: { result: DailyFinish; stats: DailyStats; onShare: () => void }) {
+function DailyResult({
+  result,
+  stats,
+  freezeNews,
+  onShare,
+  onCalendar,
+}: {
+  result: DailyFinish;
+  stats: DailyStats;
+  freezeNews: "earned" | "protected" | null;
+  onShare: () => void;
+  onCalendar: () => void;
+}) {
   const [wait, setWait] = useState(() => untilNextDaily(new Date()));
   useEffect(() => {
     const id = window.setInterval(() => setWait(untilNextDaily(new Date())), 30_000);
@@ -2506,10 +2683,24 @@ function DailyResult({ result, stats, onShare }: { result: DailyFinish; stats: D
           · Next board in <span className="tabular">{wait}</span>
         </span>
       </p>
-      <button type="button" className="pc-daily-share" onClick={onShare}>
-        <Share2 aria-hidden="true" />
-        Share result
-      </button>
+      {freezeNews && (
+        <p className="pc-daily-freeze">
+          <Snowflake aria-hidden="true" />
+          {freezeNews === "earned"
+            ? "Streak freeze earned. It covers one missed day on its own."
+            : "Your streak freeze saved a missed day."}
+        </p>
+      )}
+      <div className="pc-daily-links">
+        <button type="button" className="pc-daily-share" onClick={onShare}>
+          <Share2 aria-hidden="true" />
+          Share result
+        </button>
+        <button type="button" className="pc-daily-share pc-daily-cal" onClick={onCalendar}>
+          <Flame aria-hidden="true" />
+          Streak calendar
+        </button>
+      </div>
     </section>
   );
 }
@@ -2557,11 +2748,8 @@ function ReminderOffer({ onAnswer }: { onAnswer: (accept: boolean) => void }) {
 }
 
 function GameMenu({
-  offer,
-  canHint,
   muted,
-  onRestart,
-  onHint,
+  guideOnPage,
   onToggleSound,
   onGuide,
   onReplayIntro,
@@ -2575,13 +2763,9 @@ function GameMenu({
   onPrivacySettings,
   onClose,
 }: {
-  offer: ReturnType<typeof hintOffer>;
-  canHint: boolean;
   muted: boolean;
-  /** Puzzle only. */
-  onRestart?: () => void;
-  /** Puzzle only. */
-  onHint?: () => void;
+  /** The puzzle footer has its own How to play on wide screens. */
+  guideOnPage: boolean;
   onToggleSound: () => void;
   onGuide: () => void;
   onReplayIntro: () => void;
@@ -2643,27 +2827,6 @@ function GameMenu({
 
   return (
     <div ref={panelRef} className="pc-menu" role="menu" aria-label="Game menu">
-      {onRestart && (
-        <button type="button" role="menuitem" className="pc-menu-dup" onClick={pick(onRestart)}>
-          <RotateCcw aria-hidden="true" />
-          Restart
-        </button>
-      )}
-      {onHint && (
-        <button
-          type="button"
-          role="menuitem"
-          className="pc-hint pc-menu-dup"
-          data-offer={offer}
-          disabled={!canHint}
-          onClick={pick(onHint)}
-        >
-          <Lightbulb aria-hidden="true" />
-          Hint
-          {offer === "ad" && <span className="pc-hint-tag">Ad</span>}
-          {offer === "none" && <span className="pc-hint-tag">0 left</span>}
-        </button>
-      )}
       <button
         type="button"
         role="menuitemcheckbox"
@@ -2676,12 +2839,12 @@ function GameMenu({
       </button>
       <span className="pc-menu-rule pc-menu-dup" role="separator" />
       {adsRemoved ? (
-        <button type="button" role="menuitem" className="pc-menu-dup" disabled>
+        <button type="button" role="menuitem" disabled>
           <Ban aria-hidden="true" />
           Ads removed
         </button>
       ) : (
-        <button type="button" role="menuitem" className="pc-menu-dup" onClick={pick(onRemoveAds)}>
+        <button type="button" role="menuitem" onClick={pick(onRemoveAds)}>
           <Ban aria-hidden="true" />
           Remove ads
           <span className="pc-hint-tag">{REMOVE_ADS_PRICE}</span>
@@ -2693,7 +2856,7 @@ function GameMenu({
           Restore purchases
         </button>
       )}
-      <button type="button" role="menuitem" className={onRestart ? "pc-menu-dup" : undefined} onClick={pick(onGuide)}>
+      <button type="button" role="menuitem" className={guideOnPage ? "pc-menu-dup" : undefined} onClick={pick(onGuide)}>
         <CircleHelp aria-hidden="true" />
         How to play
       </button>
@@ -2719,7 +2882,7 @@ function GameMenu({
       )}
       <Link to="/privacy" role="menuitem" onClick={onClose}>
         <Shield aria-hidden="true" />
-        Privacy
+        Privacy Policy
       </Link>
       {onPrivacySettings && (
         <button type="button" role="menuitem" onClick={pick(onPrivacySettings)}>

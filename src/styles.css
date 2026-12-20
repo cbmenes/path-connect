@@ -1926,24 +1926,6 @@ html[data-native="ios"] .path-connect[data-style="cozy"] .pc-shell {
   min-height: 38px;
 }
 
-.path-connect[data-style="cozy"] .pc-remove-ads {
-  min-height: 36px;
-  padding: 0 12px;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--color-pc-muted);
-  font-size: 0.8125rem;
-  font-weight: 600;
-}
-
-.path-connect[data-style="cozy"] .pc-remove-ads:hover:not(:disabled) {
-  color: var(--color-pc-fg);
-}
-
-.path-connect[data-style="cozy"] .pc-remove-ads:disabled {
-  cursor: default;
-}
-
 .path-connect[data-style="cozy"] .pc-hud {
   grid-area: hud;
   display: flex;
@@ -2066,32 +2048,6 @@ html[data-native="ios"] .path-connect[data-style="cozy"] .pc-shell {
 
 .path-connect[data-style="cozy"] .pc-bottom .pc-actions .pc-next:hover {
   background: color-mix(in oklab, white 12%, var(--color-pc-flow));
-}
-
-.path-connect[data-style="cozy"] .pc-legal {
-  position: relative;
-  z-index: 2;
-  margin: 2px 0 0;
-  text-align: center;
-}
-
-.path-connect[data-style="cozy"] .pc-legal a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 10px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--color-pc-muted);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.path-connect[data-style="cozy"] .pc-legal a:hover,
-.path-connect[data-style="cozy"] .pc-legal a:focus-visible {
-  color: var(--color-pc-fg);
-  outline: none;
 }
 
 @media (min-width: 720px) {
@@ -3309,9 +3265,9 @@ html[data-native="ios"] .path-connect[data-style="cozy"] .pc-shell {
 
 /*
  * Tablets and other wide screens keep the menu button, so Rate, Share, Restore
- * purchases and Privacy settings stay reachable. Restart, Hint, sound, Remove
- * ads and How to play already have their own buttons on the page here, so the
- * panel leaves those out instead of showing every control twice.
+ * purchases, Remove ads and Privacy stay reachable. Sound and How to play
+ * already have their own buttons on the page here, so the panel leaves those
+ * out instead of showing every control twice.
  */
 @media (min-width: 720px) {
   .path-connect[data-style="cozy"] .pc-menu {
@@ -3370,8 +3326,7 @@ html[data-native="ios"] .path-connect[data-style="cozy"] .pc-shell {
   }
 
   .path-connect[data-style="cozy"] .pc-level-sub,
-  .path-connect[data-style="cozy"] .pc-top .pc-mute,
-  .path-connect[data-style="cozy"] .pc-remove-ads {
+  .path-connect[data-style="cozy"] .pc-top .pc-mute {
     display: none;
   }
 
@@ -3818,8 +3773,8 @@ html[data-native="ios"] .path-connect[data-style="cozy"] .pc-shell {
 /*
  * Phones and portrait tablets: the title shares its row with the mode toggle
  * and the icon buttons only. The two wrappers step aside (display: contents)
- * so the Daily prompt gets a full-width row of its own and Remove ads can sit
- * beside the meter, instead of all of them squeezing the title.
+ * so the Daily prompt gets a full-width row of its own instead of squeezing
+ * the title.
  */
 @media (max-width: 719px),
   (min-width: 720px) and (max-width: 959px) and (min-height: 560px),
@@ -3836,11 +3791,6 @@ html[data-native="ios"] .path-connect[data-style="cozy"] .pc-shell {
   .path-connect[data-style="cozy"] .pc-top .pc-daily-ready {
     grid-area: daily;
     max-width: none;
-  }
-
-  .path-connect[data-style="cozy"] .pc-top .pc-remove-ads {
-    grid-area: ads;
-    justify-self: end;
   }
 
   .path-connect[data-style="cozy"] .pc-top .pc-mute {
@@ -4260,23 +4210,6 @@ html[data-native="ios"] .path-connect[data-style="cozy"] .pc-shell {
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.pc-town-ads {
-  flex: none;
-  min-height: 36px;
-  padding: 0 12px;
-  border: 1.5px dashed color-mix(in oklab, var(--pc-town-muted) 55%, transparent);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--pc-town-muted);
-  font-size: 0.8125rem;
-  font-weight: 700;
-}
-
-.pc-town-ads:disabled {
-  border-style: solid;
-  opacity: 0.7;
 }
 
 .pc-town-body {
@@ -5849,5 +5782,684 @@ html[data-native="ios"] .path-connect[data-style="cozy"] .pc-shell {
 
   .pc-town-scroll {
     scroll-behavior: auto;
+  }
+}
+
+/* ---- Retention polish: board tools, win callout, Daily calendar, road toast, welcome ---- */
+
+/* Phones: Undo, Restart and Hint in one pill bar tucked under the board. */
+.path-connect[data-style="cozy"] .pc-phone-bar {
+  display: none;
+}
+
+@media (max-width: 719px) {
+  .path-connect[data-style="cozy"] .pc-phone-bar {
+    position: relative;
+    z-index: 6;
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    width: max-content;
+    max-width: calc(100% - 16px);
+    margin: 12px auto 0;
+    padding: 4px;
+    border: 1.5px solid color-mix(in oklab, var(--color-pc-shade) 22%, transparent);
+    border-radius: 999px;
+    background: color-mix(in oklab, white 55%, var(--color-pc-tray));
+    box-shadow:
+      inset 0 1px 0 white,
+      0 10px 22px -14px color-mix(in oklab, var(--color-pc-shade) 75%, transparent);
+  }
+
+  .path-connect[data-style="cozy"] .pc-stage:has(.pc-phone-bar) {
+    align-content: center;
+    padding-bottom: calc(var(--pc-sur-bottom) - 34px);
+  }
+
+  .path-connect[data-style="cozy"] .pc-shell[data-phase="won"] .pc-phone-bar {
+    visibility: hidden;
+  }
+
+  .path-connect[data-style="cozy"] .pc-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-width: 84px;
+    min-height: 40px;
+    padding: 0 13px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--color-pc-accent);
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    transition: background-color 120ms ease, transform 120ms ease;
+  }
+
+  .path-connect[data-style="cozy"] .pc-pill svg {
+    width: 17px;
+    height: 17px;
+    flex: none;
+  }
+
+  .path-connect[data-style="cozy"] .pc-pill:not(:disabled):hover {
+    background: color-mix(in oklab, white 55%, var(--color-pc-tile));
+  }
+
+  .path-connect[data-style="cozy"] .pc-pill:not(:disabled):active {
+    transform: scale(0.96);
+  }
+
+  .path-connect[data-style="cozy"] .pc-pill:focus-visible {
+    outline: 3px solid var(--color-pc-flow);
+    outline-offset: 1px;
+  }
+
+  .path-connect[data-style="cozy"] .pc-pill:disabled {
+    color: var(--color-pc-muted);
+    opacity: 0.55;
+    cursor: default;
+  }
+
+  .path-connect[data-style="cozy"] .pc-pill.pc-hint[data-offer="free"] {
+    background: color-mix(in oklab, var(--color-pc-flow) 16%, white);
+    color: var(--color-pc-fg);
+  }
+
+  .path-connect[data-style="cozy"] .pc-pill .pc-hint-tag {
+    padding: 0 5px;
+  }
+
+  /* The fixed note and the hint nudge sit above the bar's row. */
+  .path-connect[data-style="cozy"] .pc-hint-nudge {
+    bottom: calc(14px + env(safe-area-inset-bottom));
+  }
+
+  /* Win bar: See building and Next job side by side. */
+  .path-connect[data-style="cozy"] .pc-bottom .pc-actions:has(.pc-next-alt) {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  }
+
+  .path-connect[data-style="cozy"] .pc-bottom .pc-actions:has(.pc-next-alt) .pc-next {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 380px) {
+  .path-connect[data-style="cozy"] .pc-pill {
+    min-width: 0;
+    padding: 0 11px;
+  }
+}
+
+/* Wide win bar: tools that can't be used on a finished board step aside for Next job. */
+.path-connect[data-style="cozy"] .pc-shell[data-phase="won"] .pc-bottom .pc-tool:disabled {
+  display: none;
+}
+
+.path-connect[data-style="cozy"] .pc-bottom .pc-actions .pc-next.pc-next-alt {
+  border: 1.5px solid color-mix(in oklab, var(--color-pc-flow) 55%, transparent);
+  background: color-mix(in oklab, white 70%, var(--color-pc-tile));
+  color: var(--color-pc-fg);
+}
+
+.path-connect[data-style="cozy"] .pc-bottom .pc-actions .pc-next.pc-next-alt:hover {
+  background: color-mix(in oklab, white 50%, var(--color-pc-tile));
+}
+
+.path-connect[data-style="cozy"] .pc-bottom .pc-actions .pc-tool:disabled {
+  opacity: 0.45;
+}
+
+/* Under 480px the long "New: …" chip only truncates, so it steps aside. */
+@media (max-width: 479px) {
+  .path-connect[data-style="cozy"] .pc-level-name .pc-new {
+    display: none;
+  }
+}
+
+/* Remove ads lives in the menu now; tablets give its old slot back to the meter. */
+@media (min-width: 720px) and (max-width: 959px) and (min-height: 560px),
+  (min-width: 720px) and (min-height: 560px) and (orientation: portrait) {
+  .path-connect[data-style="cozy"] .pc-top {
+    grid-template-areas:
+      "where modes mute menu"
+      "hud hud hud hud";
+  }
+
+  .path-connect[data-style="cozy"] .pc-top[data-daily="go"] {
+    grid-template-areas:
+      "where modes mute menu"
+      "daily daily daily daily"
+      "hud hud hud hud";
+  }
+
+  .path-connect[data-style="cozy"] .pc-top[data-daily="streak"] {
+    grid-template-areas:
+      "where modes mute menu"
+      "daily daily daily daily"
+      "hud hud hud hud";
+  }
+}
+
+/* A win on a campaign board: a sparkle burst and a short callout over the lit board. */
+.pc-win-burst {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 5;
+  width: min(62%, 240px);
+  aspect-ratio: 1;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  animation: pc-win-burst 1500ms cubic-bezier(0.2, 1.2, 0.4, 1) 120ms both;
+}
+
+.pc-win-burst svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes pc-win-burst {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.3) rotate(-12deg);
+  }
+  35% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.05) rotate(0deg);
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.25) rotate(6deg);
+  }
+}
+
+.path-connect[data-style="cozy"] .pc-win-callout {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 14px;
+  border: 2px solid #fff8ee;
+  border-radius: 999px;
+  background: var(--color-pc-flow);
+  color: var(--color-pc-onflow);
+  font-size: 0.875rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 10px 22px -12px color-mix(in oklab, var(--color-pc-shade) 85%, transparent);
+  transform: translate(-50%, -60%);
+  animation: pc-callout-in 520ms cubic-bezier(0.2, 1.4, 0.4, 1) 260ms both;
+}
+
+.path-connect[data-style="cozy"] .pc-win-callout[data-tone="done"] {
+  background: color-mix(in oklab, var(--color-pc-accent) 80%, var(--color-pc-flow));
+}
+
+.pc-win-callout svg {
+  width: 15px;
+  height: 15px;
+}
+
+@keyframes pc-callout-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -20%) scale(0.7);
+  }
+}
+
+/* The streak pill opens the Daily calendar. */
+.path-connect[data-style="cozy"] .pc-top .pc-streak-chip {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0 4px;
+  max-width: 12rem;
+  min-height: 40px;
+  padding: 4px 12px;
+  border: 1.5px solid color-mix(in oklab, var(--color-pc-flow) 45%, transparent);
+  border-radius: 14px;
+  background: color-mix(in oklab, white 62%, var(--color-pc-tile));
+  color: var(--color-pc-fg);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.3;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 white;
+  transition: background-color 120ms ease, transform 120ms ease;
+}
+
+.path-connect[data-style="cozy"] .pc-top .pc-streak-chip:hover {
+  background: white;
+}
+
+.path-connect[data-style="cozy"] .pc-top .pc-streak-chip:active {
+  transform: scale(0.97);
+}
+
+.path-connect[data-style="cozy"] .pc-top .pc-streak-chip:focus-visible {
+  outline: 3px solid var(--color-pc-flow);
+  outline-offset: 2px;
+}
+
+.path-connect[data-style="cozy"] .pc-streak-open {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  color: var(--color-pc-flow);
+}
+
+@media (max-width: 719px) {
+  .path-connect[data-style="cozy"] .pc-top .pc-streak-chip .pc-streak-open {
+    margin-left: auto;
+  }
+}
+
+.path-connect[data-style="cozy"] .pc-streak-freeze {
+  width: 14px;
+  height: 14px;
+  color: #4b8db4;
+}
+
+@media (max-width: 719px) {
+  .path-connect[data-style="cozy"] .pc-top .pc-streak-chip {
+    justify-content: flex-start;
+    max-width: none;
+    min-height: 36px;
+  }
+}
+
+.path-connect[data-style="cozy"] .pc-daily-links {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.path-connect[data-style="cozy"] .pc-daily-links .pc-daily-share {
+  margin-top: 2px;
+}
+
+.path-connect[data-style="cozy"] .pc-daily-freeze {
+  grid-column: 1 / -1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  color: #2f6c91;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.path-connect[data-style="cozy"] .pc-daily-freeze svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Daily calendar sheet */
+.pc-cal-sheet {
+  gap: 14px;
+}
+
+@media (min-width: 720px) {
+  .pc-cal-sheet {
+    width: min(100%, 440px);
+  }
+}
+
+.pc-cal-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.pc-cal-stats > div {
+  display: grid;
+  gap: 2px;
+  padding: 9px 10px;
+  border: 1.5px solid var(--pc-town-edge);
+  border-radius: 14px;
+  background: var(--pc-town-paper);
+}
+
+.pc-cal-stats dt {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--pc-town-muted);
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.pc-cal-stats dt svg {
+  width: 13px;
+  height: 13px;
+}
+
+.pc-cal-stats [data-tone="flame"] dt svg {
+  color: var(--pc-town-red);
+}
+
+.pc-cal-stats [data-tone="gold"] dt svg {
+  color: var(--pc-town-gold);
+}
+
+.pc-cal-stats [data-tone="ice"] dt svg {
+  color: #4b8db4;
+}
+
+.pc-cal-stats dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.pc-cal-stats [data-off] dd {
+  color: var(--pc-town-muted);
+}
+
+.pc-cal {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.pc-cal-weekday {
+  color: var(--pc-town-muted);
+  font-size: 0.6875rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.pc-cal-day {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  max-height: 44px;
+  border-radius: 11px;
+  background: rgb(92 58 36 / 0.06);
+  color: var(--pc-town-muted);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.pc-cal-day svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 3;
+}
+
+.pc-cal-day[data-mark="done"] {
+  background: var(--pc-town-teal);
+  color: #fff8ee;
+  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.15);
+}
+
+.pc-cal-day[data-mark="frozen"] {
+  background: #d7e9f4;
+  color: #2f6c91;
+  box-shadow: inset 0 0 0 1.5px #9cc4dd;
+}
+
+.pc-cal-day[data-mark="today"] {
+  background: white;
+  color: var(--pc-town-ink);
+  box-shadow: inset 0 0 0 2px var(--pc-town-red);
+}
+
+.pc-cal-day[data-mark="future"] {
+  background: transparent;
+  opacity: 0.5;
+}
+
+.pc-cal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 6px;
+  margin: -4px 0 0;
+  color: var(--pc-town-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.pc-cal-legend span {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.pc-cal-legend [data-mark="done"] {
+  background: var(--pc-town-teal);
+}
+
+.pc-cal-legend [data-mark="frozen"] {
+  background: #9cc4dd;
+}
+
+.pc-cal-badges {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.pc-cal-badge {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0;
+  padding: 10px 6px 8px;
+  border: 2px dashed color-mix(in oklab, var(--pc-town-muted) 45%, transparent);
+  border-radius: 18px 18px 22px 22px;
+  color: var(--pc-town-muted);
+  background: transparent;
+}
+
+.pc-cal-badge[data-earned] {
+  border: 2px solid #8e6a22;
+  background: radial-gradient(120% 90% at 50% 0%, #ffe9a8 0%, #e9b94f 70%, #c99634 100%);
+  color: #4a3313;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 8px 16px -10px rgb(92 58 36 / 0.7);
+}
+
+.pc-cal-badge-num {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.pc-cal-badge-label {
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.pc-cal-note {
+  margin: 0;
+  color: var(--pc-town-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: center;
+  text-wrap: pretty;
+}
+
+/* ---- Road map: scroll the whole map, and a crew note for a locked town ---- */
+.pc-road-scroll {
+  grid-auto-rows: max-content;
+  padding-bottom: 40px;
+}
+
+.pc-road-toast-slot {
+  position: relative;
+  z-index: 5;
+  width: min(100% - 28px, 460px);
+  height: 0;
+  margin-inline: auto;
+}
+
+.pc-road-toast {
+  position: absolute;
+  right: 0;
+  bottom: 14px;
+  left: 0;
+  width: 100%;
+  grid-template-columns: 50px minmax(0, 1fr) auto;
+  align-items: center;
+  padding: 8px 12px 8px 8px;
+  border: 1.5px solid var(--pc-town-edge);
+  border-radius: 20px;
+  background: var(--pc-town-cream);
+  color: var(--pc-town-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 18px 36px -18px rgb(46 30 20 / 0.7);
+  animation: pc-toast-in 260ms cubic-bezier(0.2, 1.2, 0.4, 1) both;
+}
+
+.pc-road-toast .pc-work-portrait {
+  width: 50px;
+}
+
+.pc-road-toast .pc-bubble {
+  display: block;
+  border-radius: 14px 14px 14px 4px;
+  font-size: 0.875rem;
+}
+
+.pc-road-toast-lock {
+  width: 18px;
+  height: 18px;
+  color: var(--pc-town-muted);
+}
+
+@keyframes pc-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+}
+
+/* ---- Town map: the lowest label clears the Next job bar on phones ---- */
+.pc-town:not([data-wide]) .pc-town-scroll {
+  padding-bottom: 44px;
+}
+
+@media (min-width: 600px) {
+  .pc-town:not([data-wide]) .pc-town-scroll {
+    padding-bottom: 56px;
+  }
+}
+
+/* ---- Building card on tablets and desktops: short art, scrolling jobs, pinned actions ---- */
+@media (min-width: 720px) {
+  .pc-card-sheet {
+    display: flex;
+    flex-direction: column;
+    max-height: min(88dvh, 860px);
+    overflow: hidden;
+  }
+
+  .pc-card-sheet > .pc-card {
+    flex: 1 1 auto;
+  }
+
+  .pc-card-sheet > .pc-card-nav {
+    flex: none;
+  }
+}
+
+@media (min-width: 720px) {
+  .pc-card-sheet > .pc-card,
+  .pc-town-panel > .pc-card {
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+    min-height: 0;
+  }
+
+  .pc-card-sheet .pc-card-art,
+  .pc-town-panel .pc-card-art {
+    height: clamp(120px, 24dvh, 240px);
+  }
+
+  .pc-card-sheet .pc-card-art > .pc-art-loading,
+  .pc-town-panel .pc-card-art > .pc-art-loading {
+    height: 100%;
+    aspect-ratio: auto !important;
+  }
+
+  .pc-card-sheet .pc-card-art-svg,
+  .pc-town-panel .pc-card-art-svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .pc-card-sheet .pc-jobs,
+  .pc-town-panel .pc-jobs {
+    align-content: start;
+    min-height: 104px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    margin: -3px;
+    padding: 3px;
+    scrollbar-width: thin;
+  }
+
+  .pc-town-panel {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .pc-town-panel > .pc-card {
+    flex: 1 1 auto;
+  }
+
+  .pc-town-panel > .pc-cta {
+    flex: none;
+  }
+}
+
+/* ---- First launch welcome card ---- */
+.pc-welcome-art {
+  width: min(100%, 360px, calc((100dvh - 360px) * 0.65));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pc-win-burst,
+  .pc-win-callout,
+  .pc-road-toast {
+    animation: none !important;
+  }
+
+  .pc-win-burst {
+    display: none;
   }
 }
