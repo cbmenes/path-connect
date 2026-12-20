@@ -497,6 +497,22 @@ export function customerThanks(town: number, variant = 0): string {
   return pick(lines, variant);
 }
 
+/**
+ * What the crew says when a locked town on the road map is tapped. The town right after the one
+ * being worked names it; a town further down the road points at the next stop first.
+ */
+export function lockedTownLine(town: number, completed: number): CrewLine {
+  const target = storyTown(town);
+  const working = storyTown(currentTown(completed));
+  const trade = buildingLead(focusBuilding(working.town, completed).number);
+  const next = storyTown(working.town + 1);
+  const line =
+    target.town <= next.town
+      ? `Restore ${working.name} to unlock ${target.name}!`
+      : `${target.name} is further down the road. Restore ${working.name} to unlock ${next.name} first!`;
+  return { trade, speaker: CREW_NAME[trade], line };
+}
+
 /** The crew member's speech bubble on a building card. */
 export function workOrder(building: StoryBuilding, completed: number): WorkOrder {
   const state = buildingState(building.number, completed);

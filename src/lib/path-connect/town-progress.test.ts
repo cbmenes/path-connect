@@ -32,15 +32,18 @@ import {
   buildingCheer,
   customerThanks,
   jobCheer,
+  lockedTownLine,
   type TownFlags,
 } from "./town-progress.ts";
 import {
   ALMOST_DONE_CHEERS,
   BUILDING_CHEERS,
+  CREW_NAME,
   CREW_ORDER,
   FIRST_JOB_CHEERS,
   JOB_CHEERS,
   WORK_ASKS,
+  buildingLead,
 } from "./crew-lines.ts";
 
 function memory(seed: Record<string, string> = {}) {
@@ -305,5 +308,25 @@ describe("celebration plan", () => {
     assert.deepEqual(plan.moments, []);
     assert.equal(plan.flags, fresh);
     assert.equal(celebrationPlan(40, 41, fresh).replay, true);
+  });
+});
+
+describe("locked towns on the road map", () => {
+  it("names the town being worked and the one it unlocks", () => {
+    const tip = lockedTownLine(4, 88);
+    assert.equal(tip.line, "Restore Bluebird Lake to unlock Riverton!");
+    assert.ok(Object.values(CREW_NAME).includes(tip.speaker));
+  });
+
+  it("points a town further down the road at the next stop first", () => {
+    assert.equal(
+      lockedTownLine(6, 88).line,
+      "Harmony is further down the road. Restore Bluebird Lake to unlock Riverton first!",
+    );
+  });
+
+  it("speaks for the crew member leading the building in progress", () => {
+    assert.equal(lockedTownLine(2, 0).speaker, CREW_NAME[buildingLead(1)]);
+    assert.equal(lockedTownLine(2, 0).line, "Restore Maple Falls to unlock Cedar Hollow!");
   });
 });

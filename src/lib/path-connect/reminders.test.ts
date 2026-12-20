@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  DAILY_BANNER_MIN_UNLOCKED,
   HINT_NUDGE_SECONDS,
   dailyReminderVisible,
   hintNudgeVisible,
@@ -49,10 +50,19 @@ describe("stuck-level hint reminder", () => {
 });
 
 describe("daily reminder", () => {
+  const open = { onCampaign: true, statsReady: true, completed: false, unlocked: DAILY_BANNER_MIN_UNLOCKED };
+
   it("shows on the campaign screen until today is finished", () => {
-    assert.equal(dailyReminderVisible({ onCampaign: true, statsReady: true, completed: false }), true);
-    assert.equal(dailyReminderVisible({ onCampaign: true, statsReady: true, completed: true }), false);
-    assert.equal(dailyReminderVisible({ onCampaign: false, statsReady: true, completed: false }), false);
-    assert.equal(dailyReminderVisible({ onCampaign: true, statsReady: false, completed: false }), false);
+    assert.equal(dailyReminderVisible(open), true);
+    assert.equal(dailyReminderVisible({ ...open, completed: true }), false);
+    assert.equal(dailyReminderVisible({ ...open, onCampaign: false }), false);
+    assert.equal(dailyReminderVisible({ ...open, statsReady: false }), false);
+  });
+
+  it("waits until a new player has solved four levels", () => {
+    assert.equal(DAILY_BANNER_MIN_UNLOCKED, 5);
+    for (const unlocked of [1, 2, 3, 4]) assert.equal(dailyReminderVisible({ ...open, unlocked }), false);
+    assert.equal(dailyReminderVisible({ ...open, unlocked: 5 }), true);
+    assert.equal(dailyReminderVisible({ ...open, unlocked: 120 }), true);
   });
 });
