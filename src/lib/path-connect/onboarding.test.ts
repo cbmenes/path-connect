@@ -18,26 +18,33 @@ function memory(seed: Record<string, string> = {}) {
   };
 }
 
-test("a brand-new player goes straight to Level 1 and meets the lesson on Level 2", () => {
-  assert.equal(LESSON_LEVEL, 2);
-  assert.equal(lessonDue(1, 1, memory()), false);
-  assert.equal(lessonDue(2, 2, memory({ "path-connect-progress": '{"level":2,"unlocked":2}' })), true);
+test("a brand-new player meets the lesson on Level 1", () => {
+  assert.equal(LESSON_LEVEL, 1);
+  assert.equal(lessonDue(1, 1, memory()), true);
+});
+
+test("the lesson is not held back for Level 2", () => {
+  const progress = memory({ "path-connect-progress": '{"level":2,"unlocked":2}' });
+  assert.equal(lessonDue(2, 2, progress), false);
+  assert.equal(lessonDue(2, 2, memory()), false);
 });
 
 test("the lesson shows only once", () => {
   const storage = memory();
+  assert.equal(lessonDue(1, 1, storage), true);
   markOnboarded(storage);
+  assert.equal(lessonDue(1, 1, storage), false);
   assert.equal(lessonDue(2, 2, storage), false);
 });
 
-test("players further along are not interrupted on a Level 2 replay", () => {
-  assert.equal(lessonDue(2, 3, memory()), false);
-  assert.equal(lessonDue(2, 120, memory()), false);
+test("players further along are not interrupted on a Level 1 replay", () => {
+  assert.equal(lessonDue(1, 2, memory()), false);
+  assert.equal(lessonDue(1, 120, memory()), false);
   assert.equal(lessonDue(5, 5, memory()), false);
 });
 
 test("no storage means no lesson", () => {
-  assert.equal(lessonDue(2, 2, null), false);
+  assert.equal(lessonDue(1, 1, null), false);
 });
 
 test("storage that throws is treated as no lesson", () => {
@@ -49,7 +56,7 @@ test("storage that throws is treated as no lesson", () => {
       throw new Error("blocked");
     },
   };
-  assert.equal(lessonDue(2, 2, broken), false);
+  assert.equal(lessonDue(1, 1, broken), false);
   assert.doesNotThrow(() => markOnboarded(broken));
   assert.equal(needsSourceTip(broken), false);
   assert.doesNotThrow(() => markSourceTipSeen(broken));

@@ -250,7 +250,8 @@ async function solve(page) {
   await context.close();
 }
 
-// 8. First launch: one welcome card, then Level 1, then the Porch Light reveal without a tap.
+// 8. First launch: one welcome card, then How to play on Level 1, then the Porch Light reveal
+// without a tap, and no lesson again on Level 2.
 {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   await context.addInitScript(() => {
@@ -267,16 +268,32 @@ async function solve(page) {
   await start.waitFor({ timeout: 4000 });
   check((await page.locator(".pc-intro-scene").count()) === 1, "first launch shows a single welcome card, not the 3-scene intro");
   check((await page.getByRole("button", { name: /Skip/ }).count()) === 1, "the welcome card can be skipped");
+  check((await page.locator(".pc-lesson").count()) === 0, "How to play waits until the welcome card is gone");
   await start.click();
   await page.locator(".pc-shell").waitFor();
   check((await page.locator(".pc-shell").getAttribute("data-level")) === "1", "Start restoring lands on Level 1 in one tap");
-  check((await page.locator(".pc-lesson").count()) === 0, "no lesson stands between the welcome card and Level 1");
+  const lesson = page.locator(".pc-lesson");
+  await lesson.waitFor({ timeout: 4000 }).catch(() => {});
+  check(await lesson.isVisible(), "How to play opens on Level 1 for a brand-new player");
+  check((await page.locator(".pc-shell").getAttribute("data-level")) === "1", "the lesson sits over Level 1, not a later level");
+  await page.screenshot({ path: join(out, "8-first-lesson.png") });
+  await lesson.getByRole("button", { name: /Next/ }).click();
+  await lesson.getByRole("button", { name: /Start playing/ }).click();
+  await lesson.waitFor({ state: "detached", timeout: 2000 });
+  check(
+    await page.evaluate(() => localStorage.getItem("path-connect-onboarded") === "1"),
+    "finishing the lesson marks the player as onboarded",
+  );
   await solve(page);
   await page.locator(".pc-moment").waitFor({ timeout: 4000 });
   check(await page.getByRole("button", { name: /See Maple Falls/ }).isVisible(), "the Porch Light reveal opens on its own after Level 1");
   await page.getByRole("button", { name: /See Maple Falls/ }).click();
   await page.locator(".pc-town").waitFor();
   check(true, "one tap from the reveal reaches Maple Falls");
+  await page.locator(".pc-cta-next").click();
+  await page.waitForFunction(() => document.querySelector(".pc-shell")?.getAttribute("data-level") === "2");
+  await page.waitForTimeout(600);
+  check((await page.locator(".pc-lesson").count()) === 0, "How to play does not come back on Level 2");
   check(errors.length === 0, `first launch: no console errors ${errors.join(" | ")}`);
   await context.close();
 }
