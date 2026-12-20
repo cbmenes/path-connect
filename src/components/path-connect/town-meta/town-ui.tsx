@@ -22,6 +22,7 @@ import {
   buildingState,
   focusBuilding,
   jobState,
+  lockedTownLine,
   nextJobLevel,
   storyBuilding,
   storyJob,
@@ -29,6 +30,7 @@ import {
   townLevelsDone,
   townState,
   workOrder,
+  type CrewLine,
   type StoryBuilding,
   type Trade,
 } from "@/lib/path-connect/town-progress";
@@ -127,6 +129,20 @@ export function BuildingCardBody({
   const Art = townBuilding(building.town, building.slot);
   const active = building.jobs.find((job) => jobState(job.level, completed) === "active");
   const titleId = `pc-card-${building.number}`;
+  const jobsRef = useRef<HTMLOListElement>(null);
+  const focusLevel = current ?? active?.level ?? null;
+
+  // On short screens the job list scrolls on its own; keep the job that matters in view.
+  useLayoutEffect(() => {
+    const list = jobsRef.current;
+    if (!list || focusLevel === null || list.scrollHeight <= list.clientHeight) return;
+    const row = list.querySelector<HTMLElement>(`[data-level="${focusLevel}"]`);
+    if (!row) return;
+    const top = row.offsetTop - list.offsetTop;
+    if (top < list.scrollTop || top + row.offsetHeight > list.scrollTop + list.clientHeight) {
+      list.scrollTop = Math.max(0, top - (list.clientHeight - row.offsetHeight) / 2);
+    }
+  }, [building.number, focusLevel]);
 
   return (
     <article className="pc-card" data-state={state} aria-labelledby={titleId}>
@@ -183,13 +199,13 @@ export function BuildingCardBody({
         </p>
       </div>
 
-      <ol className="pc-jobs" aria-label={`${building.name} jobs`}>
+      <ol ref={jobsRef} className="pc-jobs" aria-label={`${building.name} jobs`}>
         {building.jobs.map((job) => {
           const js = jobState(job.level, completed);
           const playable = js !== "locked" || openAll;
           const here = job.level === current;
           return (
-            <li key={job.level}>
+            <li key={job.level} data-level={job.level}>
               <button
                 type="button"
                 className="pc-job"
@@ -366,7 +382,6 @@ export interface TownHubProps {
   wide: boolean;
   card: StoryBuilding | null;
   muted: boolean;
-  adsRemoved: boolean;
   dailyDone: boolean;
   menuOpen: boolean;
   menu: ReactNode;
@@ -378,7 +393,6 @@ export interface TownHubProps {
   onDaily: () => void;
   onToggleSound: () => void;
   onToggleMenu: () => void;
-  onRemoveAds: () => void;
 }
 
 export function TownHub(props: TownHubProps) {
@@ -456,9 +470,6 @@ export function TownHub(props: TownHubProps) {
             {state === "finished" ? "Restored" : state === "current" ? `Building ${focus.slot + 1} of 5` : "Locked"} · {info.region}
           </p>
         </div>
-        <button type="button" className="pc-town-ads" disabled={props.adsRemoved} onClick={props.onRemoveAds}>
-          {props.adsRemoved ? "Ads removed" : "Remove ads"}
-        </button>
       </div>
 
       <div className="pc-town-body">
@@ -535,25 +546,52 @@ export function RoadScreen({
   onOpenTown,
   onBack,
   onNextJob,
-  onReplayIntro,
 }: {
   completed: number;
   town: number;
   onOpenTown: (town: number) => void;
   onBack: () => void;
   onNextJob: () => void;
-  onReplayIntro: () => void;
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const onReady = useRef(() => setReady(true)).current;
+  const [locked, setLocked] = useState<{ town: number; line: CrewLine; id: number } | null>(null);
+  const toastId = useRef(0);
+
+  // The road runs bottom to top; settle the selected town in the middle of the view.
   useLayoutEffect(() => {
     const el = scrollRef.current;
     if (!el || !ready) return;
-    // The road runs bottom to top; open with the selected town in view.
-    const fraction = 1 - (town - 0.5) / 8;
-    el.scrollTop = Math.max(0, el.scrollHeight * fraction * 0.86 - el.clientHeight / 2);
+    const stop = el.querySelector<SVGGElement>(`[data-town="${town}"]`);
+    if (!stop) return;
+    const center = () => {
+      const box = el.getBoundingClientRect();
+      const mark = stop.getBoundingClientRect();
+      return Math.max(0, el.scrollTop + mark.top - box.top + mark.height / 2 - el.clientHeight / 2);
+    };
+    const target = center();
+    if (Math.abs(target - el.scrollTop) < 2) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) {
+      el.scrollTop = target;
+      return;
+    }
+    // Start just short of the town so the glide is a short settle, not a trip down the whole road.
+    el.scrollTop = Math.max(0, target - Math.min(160, el.clientHeight * 0.25));
+    el.scrollTo({ top: center(), behavior: "smooth" });
   }, [ready, town]);
+
+  useEffect(() => {
+    if (!locked) return;
+    const id = window.setTimeout(() => setLocked(null), 3400);
+    return () => window.clearTimeout(id);
+  }, [locked]);
+
+  const onLockedTown = (target: number) => {
+    toastId.current += 1;
+    setLocked({ town: target, line: lockedTownLine(target, completed), id: toastId.current });
+  };
 
   return (
     <div className="pc-road">
@@ -570,14 +608,40 @@ export function RoadScreen({
       <div ref={scrollRef} className="pc-road-scroll">
         <div className="pc-road-frame">
           <ArtSuspense label="Route 66 road map" ratio="390 / 780">
-            <RoadMap completedLevels={completed} activeTown={town} onSelectTown={onOpenTown} className="pc-road-map" />
+            <RoadMap
+              completedLevels={completed}
+              activeTown={town}
+              onSelectTown={onOpenTown}
+              onLockedTown={onLockedTown}
+              className="pc-road-map"
+            />
             <MapReady onReady={onReady} />
           </ArtSuspense>
         </div>
         <p className="pc-road-hint">Tap a lit town to visit it. Dark towns ahead light up as the crew restores the road.</p>
-        <button type="button" className="pc-text-btn" onClick={onReplayIntro}>
-          Replay intro
-        </button>
+      </div>
+      <div className="pc-road-toast-slot" role="status" aria-live="polite">
+        {locked && (
+          <button
+            key={locked.id}
+            type="button"
+            className="pc-road-toast pc-work-order"
+            data-town={locked.town}
+            aria-label={`${locked.line.speaker}: ${locked.line.line} Dismiss`}
+            onClick={() => setLocked(null)}
+          >
+            <span className="pc-work-portrait">
+              <ArtSuspense label={locked.line.speaker}>
+                <CrewPortrait crew={locked.line.trade} showBanner={false} />
+              </ArtSuspense>
+            </span>
+            <span className="pc-bubble">
+              <span className="pc-bubble-name">{locked.line.speaker}</span>
+              {locked.line.line}
+            </span>
+            <Lock className="pc-road-toast-lock" aria-hidden="true" />
+          </button>
+        )}
       </div>
       <footer className="pc-town-cta pc-road-cta">
         <NextJobButton completed={completed} town={null} onNextJob={onNextJob} />
