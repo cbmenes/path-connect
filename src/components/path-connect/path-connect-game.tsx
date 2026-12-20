@@ -318,6 +318,7 @@ export function PathConnectGame() {
   const hintUsesRef = useRef(hintUses);
   const [hint, setHint] = useState<Hint | null>(null);
   const [adStep, setAdStep] = useState<"offer" | "playing" | null>(null);
+  const [launched, setLaunched] = useState(false);
   const [lesson, setLesson] = useState<1 | 2 | null>(null);
   const lessonRef = useRef(lesson);
   lessonRef.current = lesson;
@@ -553,12 +554,14 @@ export function PathConnectGame() {
     });
   }, [mode, phase, lesson, hintUses, boardKey, hintNudged, levelSeconds, moves, level.par, levelId]);
 
-  // The how-to-play lesson waits for Level 2, the first board with a choice to make, so the very
-  // first tap after the welcome card lands on Level 1.
+  // The how-to-play lesson opens on Level 1 once the welcome card is gone, before the first turn.
+  // It waits for `launched`: the first render still holds the defaults, not the saved progress
+  // and the welcome card.
   useEffect(() => {
-    if (lesson || introOpen || moments.length > 0 || screen !== "puzzle" || mode !== "levels" || phase !== "play") return;
+    if (!launched || lesson || introOpen || moments.length > 0) return;
+    if (screen !== "puzzle" || mode !== "levels" || phase !== "play") return;
     if (lessonDue(levelId, progress.unlocked)) setLesson(1);
-  }, [lesson, introOpen, moments.length, screen, mode, phase, levelId, progress.unlocked]);
+  }, [launched, lesson, introOpen, moments.length, screen, mode, phase, levelId, progress.unlocked]);
 
   useLayoutEffect(() => {
     captureDevUnlock();
@@ -586,6 +589,7 @@ export function PathConnectGame() {
       trackTown("town_intro_shown");
     } else if (first === "town") setScreen("town");
     setSourceTip(needsSourceTip());
+    setLaunched(true);
     // Read once after mount, so the server render and the first client render match.
     // A layout effect, so the saved level is on screen at the first paint and level 1 never flashes.
     // eslint-disable-next-line react-hooks/exhaustive-deps

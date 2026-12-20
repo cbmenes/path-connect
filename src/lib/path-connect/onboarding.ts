@@ -1,12 +1,11 @@
 /**
- * The short "how power works" lesson. Level 1 has a single light and its own house tip, so a
- * brand-new player goes straight to the board; the lesson waits for Level 2, the first board that
- * branches to two lights. It shows once, and never again after it is finished or skipped.
+ * The short "how power works" lesson. A brand-new player meets it on Level 1, right after the
+ * welcome card, before their first turn. It shows once, and never again after it is finished or
+ * skipped.
  */
 const STORAGE_KEY = "path-connect-onboarded";
 
-/** The first board that needs the lesson's second card: every light needs its own path. */
-export const LESSON_LEVEL = 2;
+export const LESSON_LEVEL = 1;
 
 type Store = Pick<Storage, "getItem" | "setItem">;
 
