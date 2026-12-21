@@ -343,11 +343,14 @@ export interface UnlockToast {
   action: string;
   /** Set for a finish, so the toast can equip it in one tap. */
   finish: FinishId | null;
+  /** A keepsake that unlocked alongside the finish. */
+  also: string | null;
 }
 
 /** A new board finish wins over a keepsake. Stamps and badges only light the dot. */
 export function unlockToast(newly: readonly string[]): UnlockToast | null {
   const finish = BOARD_FINISHES.find((f) => f.id !== DEFAULT_FINISH && newly.includes(finishItemId(f.id)));
+  const keepsake = KEEPSAKES.find((k) => newly.includes(k.id));
   if (finish) {
     return {
       kind: "finish",
@@ -356,9 +359,9 @@ export function unlockToast(newly: readonly string[]): UnlockToast | null {
       detail: finish.title,
       action: "Equip Now",
       finish: finish.id,
+      also: keepsake ? `+ ${keepsake.title} in your Glovebox` : null,
     };
   }
-  const keepsake = KEEPSAKES.find((k) => newly.includes(k.id));
   if (keepsake) {
     return {
       kind: "keepsake",
@@ -367,6 +370,7 @@ export function unlockToast(newly: readonly string[]): UnlockToast | null {
       detail: keepsake.title,
       action: "Open Glovebox",
       finish: null,
+      also: null,
     };
   }
   return null;

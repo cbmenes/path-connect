@@ -166,6 +166,8 @@ describe("unlockToast", () => {
     assert.equal(toast?.title, "New Board Finish Unlocked");
     assert.equal(toast?.action, "Equip Now");
     assert.equal(toast?.finish, "brass");
+    assert.equal(toast?.also, "+ Henderson Cottage Matchbook in your Glovebox");
+    assert.equal(unlockToast([finishItemId("neon")])?.also, null);
   });
 
   it("announces a keepsake on its own", () => {
