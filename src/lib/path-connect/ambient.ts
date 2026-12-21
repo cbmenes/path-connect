@@ -1,38 +1,58 @@
 /**
  * Which living-town ambient effects a building or Route 66 stop may show.
- * Dark 0-job buildings stay still. Partial jobs wake a faint spark; a full
- * restoration is richer so the town visibly comes alive as work progresses.
+ * Buildings stay exactly as drawn until fully restored; then a hearth with a
+ * real chimney sends up a curl of smoke from its flue. Nothing is laid over
+ * the illustrations themselves.
  */
 
 export const JOBS_TO_RESTORE = 8;
 
-export type AmbientEffect = "glow" | "steam" | "shimmer" | "spark";
+export type AmbientEffect = "smoke";
 
 export type TownStopState = "locked" | "current" | "finished";
 
-const STEAM_IDS = new Set([
-  "henderson-cottage",
-  "miller-house",
-  "oak-street-house",
-  "main-street-bakery",
-  "corner-grocery",
-  "starlight-diner",
-  "corner-drugstore",
-  "riverside-cafe",
-  "riverton-inn",
-  "riverton-fish-market",
-  "lakeside-swimming-pool",
-  "cedar-hollow-school",
-]);
+/** Every building's art shares this viewBox, and slots keep its aspect ratio. */
+export const ART_WIDTH = 320;
+export const ART_HEIGHT = 280;
 
-/** Ambient layers for one building. Empty at 0 jobs; spark while waking; glow + shimmer at 8/8. */
+/**
+ * Flue tops, in the building art's 320×280 viewBox, for each slot building
+ * whose restored illustration draws a chimney. Smoke rises from these points.
+ */
+export const CHIMNEY_FLUES: Readonly<Record<string, readonly (readonly [x: number, y: number])[]>> = {
+  "henderson-cottage": [[177, 45.5]],
+  "miller-house": [[177.5, 46]],
+  "oak-street-house": [[105, 50]],
+  "main-street-bakery": [[196, 30]],
+  "riverside-cafe": [[29.5, 134]],
+  "bluebird-lake-library": [
+    [106, 55],
+    [220, 55],
+  ],
+};
+
+export function chimneyFlues(buildingId: string): readonly (readonly [number, number])[] {
+  return CHIMNEY_FLUES[buildingId] ?? [];
+}
+
+/** Ambient layers for one building: chimney smoke at 8/8 where there is a chimney, otherwise none. */
 export function buildingAmbient(buildingId: string, jobs: number): readonly AmbientEffect[] {
-  if (jobs <= 0) return [];
-  if (jobs < JOBS_TO_RESTORE) return ["spark"];
-  const effects: AmbientEffect[] = ["glow"];
-  if (STEAM_IDS.has(buildingId)) effects.push("steam");
-  effects.push("shimmer");
-  return effects;
+  if (jobs < JOBS_TO_RESTORE) return [];
+  return chimneyFlues(buildingId).length > 0 ? ["smoke"] : [];
+}
+
+/**
+ * Maps a flue from art coordinates to the town map, given where the art is
+ * drawn (`left`, `top`) and at what width.
+ */
+export function flueOnMap(
+  flue: readonly [number, number],
+  left: number,
+  top: number,
+  width: number,
+): { x: number; y: number; scale: number } {
+  const scale = width / ART_WIDTH;
+  return { x: left + flue[0] * scale, y: top + flue[1] * scale, scale };
 }
 
 /** Lit highway segments get a slow headlight shimmer; dormant road stays still. */

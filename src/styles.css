@@ -4424,40 +4424,12 @@ html[data-native="ios"] .path-connect[data-style="cozy"] .pc-shell {
   height: auto;
 }
 
-/* Living town maps: waking spark at 1–7 jobs, richer glow/steam/shimmer at 8/8. */
-.pc-ambient-spark {
-  opacity: 0.28;
-  animation: pc-ambient-spark 2.8s ease-in-out infinite;
-}
-
-.pc-ambient-spark-window {
-  opacity: 0.4;
-  animation: pc-ambient-spark-window 2.4s ease-in-out infinite;
-}
-
-.pc-ambient-glow {
-  opacity: 0.34;
-  animation: pc-ambient-glow 3.8s ease-in-out infinite;
-}
-
-.pc-ambient-shimmer {
-  opacity: 0.3;
-  animation: pc-ambient-shimmer 4.6s ease-in-out infinite;
-}
-
-.pc-ambient-shimmer-late {
-  animation-delay: 1.4s;
-}
-
-.pc-ambient-steam {
+/* Living town maps: restored hearths send up curling chimney smoke; the lit highway and finished stops breathe. */
+.pc-smoke-puff {
   opacity: 0;
   transform-box: fill-box;
-  transform-origin: center;
-  animation: pc-ambient-steam 5.2s ease-in-out infinite;
-}
-
-.pc-ambient-steam-late {
-  animation-delay: 1.8s;
+  transform-origin: 50% 90%;
+  animation: pc-chimney-smoke 5s infinite;
 }
 
 .pc-highway-shimmer {
@@ -4466,73 +4438,38 @@ html[data-native="ios"] .path-connect[data-style="cozy"] .pc-shell {
 }
 
 .pc-stop-alive {
-  animation: pc-ambient-glow 4.2s ease-in-out infinite;
+  animation: pc-stop-breathe 4.2s ease-in-out infinite;
 }
 
 .pc-skyline-alive rect {
-  animation: pc-ambient-shimmer 5s ease-in-out infinite;
+  animation: pc-skyline-twinkle 5s ease-in-out infinite;
 }
 
-@keyframes pc-ambient-spark {
-  0%,
-  100% {
-    opacity: 0.18;
-  }
-  38% {
-    opacity: 0.46;
-  }
-  52% {
-    opacity: 0.22;
-  }
-  70% {
-    opacity: 0.4;
-  }
-}
-
-@keyframes pc-ambient-spark-window {
-  0%,
-  100% {
-    opacity: 0.28;
-  }
-  45% {
-    opacity: 0.62;
-  }
-  62% {
-    opacity: 0.34;
-  }
-}
-
-@keyframes pc-ambient-glow {
-  0%,
-  100% {
-    opacity: 0.26;
-  }
-  50% {
-    opacity: 0.58;
-  }
-}
-
-@keyframes pc-ambient-shimmer {
-  0%,
-  100% {
-    opacity: 0.22;
-  }
-  50% {
-    opacity: 0.64;
-  }
-}
-
-@keyframes pc-ambient-steam {
+/* Rises in a gentle S, swelling and thinning out; eased per leg so the drift curls instead of zigzagging. */
+@keyframes pc-chimney-smoke {
   0% {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translate(0, 1px) scale(0.36);
+    animation-timing-function: ease-out;
   }
-  24% {
-    opacity: 0.72;
+  6% {
+    opacity: 0.92;
+    transform: translate(0, -1px) scale(0.46);
+    animation-timing-function: ease-in-out;
+  }
+  32% {
+    opacity: 0.86;
+    transform: translate(4px, -12px) scale(0.74);
+    animation-timing-function: ease-in-out;
+  }
+  64% {
+    opacity: 0.52;
+    transform: translate(-3px, -26px) scale(1.06);
+    animation-timing-function: ease-in-out;
   }
   100% {
     opacity: 0;
-    transform: translateY(-22px);
+    transform: translate(4px, -40px) scale(1.4);
   }
 }
 
@@ -4546,26 +4483,43 @@ html[data-native="ios"] .path-connect[data-style="cozy"] .pc-shell {
   }
 }
 
+@keyframes pc-stop-breathe {
+  0%,
+  100% {
+    opacity: 0.26;
+  }
+  50% {
+    opacity: 0.58;
+  }
+}
+
+@keyframes pc-skyline-twinkle {
+  0%,
+  100% {
+    opacity: 0.22;
+  }
+  50% {
+    opacity: 0.64;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .pc-ambient-spark,
-  .pc-ambient-spark-window,
-  .pc-ambient-glow,
-  .pc-ambient-shimmer,
-  .pc-ambient-steam,
+  .pc-smoke-puff,
   .pc-highway-shimmer,
   .pc-stop-alive,
   .pc-skyline-alive rect {
     animation: none !important;
   }
 
-  .pc-ambient-spark,
-  .pc-ambient-spark-window {
-    opacity: 0.32;
+  /* A still, hand-drawn wisp: two puffs held mid-rise. */
+  .pc-smoke-puff:nth-child(1) {
+    opacity: 0.9;
+    transform: translate(0, -1px) scale(0.5);
   }
 
-  .pc-ambient-steam {
-    opacity: 0.32;
-    transform: none;
+  .pc-smoke-puff:nth-child(2) {
+    opacity: 0.75;
+    transform: translate(3px, -10px) scale(0.76);
   }
 }
 
@@ -6090,11 +6044,7 @@ html[data-native="ios"] .path-connect[data-style="cozy"] .pc-shell {
   .pc-moment-copy,
   .pc-road-beacon,
   .pc-road-bulbs circle,
-  .pc-ambient-spark,
-  .pc-ambient-spark-window,
-  .pc-ambient-glow,
-  .pc-ambient-shimmer,
-  .pc-ambient-steam,
+  .pc-smoke-puff,
   .pc-highway-shimmer,
   .pc-stop-alive,
   .pc-skyline-alive rect,

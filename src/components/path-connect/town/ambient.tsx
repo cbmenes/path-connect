@@ -1,10 +1,17 @@
-import { buildingAmbient } from "@/lib/path-connect/ambient";
+import { buildingAmbient, chimneyFlues, flueOnMap } from "@/lib/path-connect/ambient";
+
+const PUFF =
+  "M-5.2 0.6c-2.4-0.1-3-3.1-0.9-4.1c-0.3-2.7 2.7-4.1 4.6-2.5c1.3-2.5 5.2-2.2 5.8 0.7c2.5-0.1 3.7 2.7 1.8 4.1c0.6 2.1-1.7 3.3-3.3 2.2c-1.5 1.4-4.1 1.4-5.1 0c-1.1 0.6-2.5 0.3-2.9-0.4z";
+const CURL = "M-2.6-1.2c0.8-1.7 3.4-1.9 4.2-0.2";
+
+/** Five puffs evenly staggered keep one unbroken wisp; sizes vary so it reads hand-drawn. */
+const PUFFS = [0.82, 1, 0.9, 1.08, 0.94];
+const CYCLE_S = 5;
 
 /**
- * Soft 1950s overlays for a town-map building.
- * 0-job buildings render nothing. Partial jobs show a faint waking spark.
- * Fully restored buildings get a warm golden glow, lit windows, and chimney
- * steam where the building has a hearth. Motion is CSS transform/opacity only.
+ * Curling 1950s storybook smoke from each chimney of a fully restored
+ * building. Anchored to the flue drawn in the building art, so it rises
+ * straight out of the chimney. Renders nothing for any other building.
  */
 export function RestoredAmbient({
   buildingId,
@@ -12,7 +19,6 @@ export function RestoredAmbient({
   cx,
   top,
   width,
-  height,
 }: {
   buildingId: string;
   jobs: number;
@@ -22,92 +28,34 @@ export function RestoredAmbient({
   height: number;
 }) {
   const effects = buildingAmbient(buildingId, jobs);
-  if (effects.length === 0) return null;
-  const glow = effects.includes("glow");
-  const steam = effects.includes("steam");
-  const shimmer = effects.includes("shimmer");
-  const spark = effects.includes("spark");
+  if (!effects.includes("smoke")) return null;
   const left = cx - width / 2;
   return (
-    <g
-      className="pc-ambient"
-      data-ambient={effects.join(" ")}
-      pointerEvents="none"
-      aria-hidden="true"
-    >
-      {spark && (
-        <>
-          <ellipse
-            className="pc-ambient-spark"
-            cx={cx}
-            cy={top + height * 0.4}
-            rx={width * 0.3}
-            ry={height * 0.16}
-            fill="#ffd166"
-          />
-          <rect
-            className="pc-ambient-spark-window"
-            x={left + width * 0.38}
-            y={top + height * 0.44}
-            width={width * 0.14}
-            height={height * 0.1}
-            rx="0.8"
-            fill="#ffb703"
-          />
-        </>
-      )}
-      {glow && (
-        <ellipse
-          className="pc-ambient-glow"
-          cx={cx}
-          cy={top + height * 0.4}
-          rx={width * 0.5}
-          ry={height * 0.28}
-          fill="#ffd166"
-        />
-      )}
-      {shimmer && (
-        <>
-          <rect
-            className="pc-ambient-shimmer"
-            x={left + width * 0.2}
-            y={top + height * 0.4}
-            width={width * 0.16}
-            height={height * 0.12}
-            rx="0.8"
-            fill="#ffd166"
-          />
-          <rect
-            className="pc-ambient-shimmer pc-ambient-shimmer-late"
-            x={left + width * 0.6}
-            y={top + height * 0.44}
-            width={width * 0.14}
-            height={height * 0.11}
-            rx="0.8"
-            fill="#ffb703"
-          />
-        </>
-      )}
-      {steam && (
-        <>
-          <ellipse
-            className="pc-ambient-steam"
-            cx={cx - width * 0.1}
-            cy={top + height * 0.02}
-            rx={width * 0.07}
-            ry={height * 0.07}
-            fill="#f4efe6"
-          />
-          <ellipse
-            className="pc-ambient-steam pc-ambient-steam-late"
-            cx={cx + width * 0.04}
-            cy={top - height * 0.02}
-            rx={width * 0.058}
-            ry={height * 0.06}
-            fill="#efe6d6"
-          />
-        </>
-      )}
+    <g className="pc-chimney-smoke" data-ambient="smoke" pointerEvents="none" aria-hidden="true">
+      {chimneyFlues(buildingId).map((flue, f) => {
+        const { x, y, scale } = flueOnMap(flue, left, top, width);
+        return (
+          <g
+            key={f}
+            className="pc-smoke-wisp"
+            data-flue={`${x.toFixed(2)},${y.toFixed(2)}`}
+            transform={`translate(${x} ${y}) scale(${scale})`}
+          >
+            {PUFFS.map((size, i) => (
+              <g
+                key={i}
+                className="pc-smoke-puff"
+                style={{ animationDelay: `${-((i + f * 0.5) * CYCLE_S) / PUFFS.length}s` }}
+              >
+                <g transform={`translate(0 -2.6) scale(${size})`}>
+                  <path d={PUFF} fill="#f8f3ea" stroke="#d8ccb6" strokeWidth="0.7" strokeLinejoin="round" />
+                  <path d={CURL} fill="none" stroke="#e2d7c4" strokeWidth="0.7" strokeLinecap="round" />
+                </g>
+              </g>
+            ))}
+          </g>
+        );
+      })}
     </g>
   );
 }
