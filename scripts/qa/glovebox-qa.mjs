@@ -293,7 +293,7 @@ await browser.close();
 // A contact sheet of every finish across the four trades, for review.
 if (run("boards")) {
   const finishes = ["classic", "brass", "blueprint", "neon", "midnight"];
-  const titles = { classic: "Classic Diner", brass: "Brass & Copper", blueprint: "Architect Blueprint", neon: "1950s Neon", midnight: "Midnight Highway" };
+  const titles = { classic: "Classic (Default)", brass: "Brass & Copper", blueprint: "Architect Blueprint", neon: "1950s Neon", midnight: "Midnight Highway" };
   const html = `<!doctype html><html><body style="margin:0;background:#f6efe4;font:700 15px system-ui;color:#5c3a24">
     <table style="border-collapse:collapse"><tr><td></td>${BOARDS.map((b) => `<td style="padding:8px;text-align:center">${b.theme} ${b.size}</td>`).join("")}</tr>
     ${finishes

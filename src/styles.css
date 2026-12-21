@@ -8955,7 +8955,7 @@ html[data-native="ios"] .path-connect[data-style="cozy"] .pc-shell {
 
 /* ---- Board finishes on the live board ----
    A finish reskins only the tray, its trim and hardware, and each tile's backing. Pipes, wires,
-   water, hoses and fixtures keep their own art. Classic Diner sets no data-finish at all. */
+   water, hoses and fixtures keep their own art. Classic (Default) sets no data-finish at all. */
 
 [data-finish="brass"] {
   --pcf-tile: color-mix(in oklab, #f4e7cb 78%, var(--color-pc-tile, #f3e7d4));

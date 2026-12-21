@@ -42,12 +42,14 @@ const snap = (over: Partial<GloveboxSnapshot> = {}): GloveboxSnapshot => ({ ...E
 const stamp = { weekendKey: "2026-12-18", title: "Mojave Run", earnedAt: "2026-12-20T18:00:00.000Z", miles: 150 };
 
 describe("catalog", () => {
-  it("has five board finishes with Classic Diner first", () => {
+  it("has five board finishes with Classic (Default) first", () => {
     assert.deepEqual(
       BOARD_FINISHES.map((f) => f.id),
       ["classic", "brass", "blueprint", "neon", "midnight"],
     );
     assert.equal(DEFAULT_FINISH, "classic");
+    assert.equal(BOARD_FINISHES[0]!.title, "Classic (Default)");
+    assert.match(BOARD_FINISHES[0]!.blurb, /original board finish/);
   });
 
   it("orders keepsakes by unlock and opens the first one at Building 1 (8 levels)", () => {
@@ -71,7 +73,7 @@ describe("catalog", () => {
 });
 
 describe("finishEarned", () => {
-  it("always owns Classic Diner", () => {
+  it("always owns Classic (Default)", () => {
     assert.equal(finishEarned("classic", EMPTY_SNAPSHOT), true);
   });
 
@@ -102,7 +104,7 @@ describe("finishEarned", () => {
 });
 
 describe("earnedIds", () => {
-  it("starts with only Classic Diner", () => {
+  it("starts with only Classic (Default)", () => {
     assert.deepEqual(earnedIds(EMPTY_SNAPSHOT), [finishItemId("classic")]);
   });
 
@@ -196,7 +198,7 @@ describe("storage", () => {
     assert.deepEqual(parseGlovebox("null"), EMPTY_GLOVEBOX);
   });
 
-  it("falls back to Classic Diner when the saved finish is locked or unknown", () => {
+  it("falls back to Classic (Default) when the saved finish is locked or unknown", () => {
     assert.equal(parseGlovebox(JSON.stringify({ unlocked: [], seen: [], finish: "neon" })).finish, "classic");
     assert.equal(parseGlovebox(JSON.stringify({ unlocked: ["finish:neon"], finish: "chrome" })).finish, "classic");
     assert.equal(parseGlovebox(JSON.stringify({ unlocked: ["finish:neon"], finish: "neon" })).finish, "neon");

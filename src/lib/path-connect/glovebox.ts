@@ -29,8 +29,8 @@ export interface BoardFinish {
 export const BOARD_FINISHES: readonly BoardFinish[] = [
   {
     id: "classic",
-    title: "Classic Diner",
-    blurb: "The cozy cream-and-copper tray you started with.",
+    title: "Classic (Default)",
+    blurb: "Each Route 66 town's original board finish.",
     unlock: "Yours from day one",
   },
   {

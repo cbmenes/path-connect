@@ -101,7 +101,7 @@ export interface SurgeModeProps {
   rallyStrip?: ReactNode;
   /** Awards Rally Miles for a cleared Surge board and returns any tier callouts. */
   onBoardCleared?: () => string[];
-  /** The Glovebox board finish. Classic Diner is the plain tray. */
+  /** The Glovebox board finish. Classic (Default) is the plain tray. */
   finish?: FinishId;
 }
 
