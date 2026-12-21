@@ -1,11 +1,12 @@
 /**
- * Which living-town ambient effects a restored building or Route 66 stop may
- * show. Unrestored / dark places stay still so a restoration feels newly alive.
+ * Which living-town ambient effects a building or Route 66 stop may show.
+ * Dark 0-job buildings stay still. Partial jobs wake a faint spark; a full
+ * restoration is richer so the town visibly comes alive as work progresses.
  */
 
 export const JOBS_TO_RESTORE = 8;
 
-export type AmbientEffect = "glow" | "steam" | "shimmer";
+export type AmbientEffect = "glow" | "steam" | "shimmer" | "spark";
 
 export type TownStopState = "locked" | "current" | "finished";
 
@@ -47,9 +48,10 @@ const GLOW_IDS = new Set([
   "freight-house",
 ]);
 
-/** Ambient layers for one building. Empty unless every job is done. */
+/** Ambient layers for one building. Empty at 0 jobs; spark while waking; full set at 8/8. */
 export function buildingAmbient(buildingId: string, jobs: number): readonly AmbientEffect[] {
-  if (jobs < JOBS_TO_RESTORE) return [];
+  if (jobs <= 0) return [];
+  if (jobs < JOBS_TO_RESTORE) return ["spark"];
   const effects: AmbientEffect[] = [];
   if (GLOW_IDS.has(buildingId)) effects.push("glow");
   if (STEAM_IDS.has(buildingId)) effects.push("steam");

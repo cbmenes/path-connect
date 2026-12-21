@@ -108,16 +108,21 @@ describe("pipe turn sounds", () => {
     assert.ok(Math.max(...gains) <= 0.05, `click peaks at ${Math.max(...gains)}`);
   });
 
-  test("a live lock is deeper and longer than a dry click", () => {
+  test("a live lock is warmer, louder, and longer than a dry click", () => {
     const click = recorder();
     const lock = recorder();
     const clickEnd = scheduleTurnSound(click.ctx, {} as AudioNode, 0, 440);
     const lockEnd = scheduleLockSound(lock.ctx, {} as AudioNode, 0);
     assert.ok(lockEnd > clickEnd, `lock ${lockEnd}s vs click ${clickEnd}s`);
+    assert.ok(lockEnd >= 0.15 && lockEnd <= 0.22, `lock ends at ${lockEnd}s`);
     const clickShape = `${click.voices.join(",")}|${click.stops.map((stop) => stop.toFixed(3)).join(",")}`;
     const lockShape = `${lock.voices.join(",")}|${lock.stops.map((stop) => stop.toFixed(3)).join(",")}`;
     assert.notEqual(clickShape, lockShape);
-    assert.ok(Math.max(...lock.gains) <= 0.05, `lock peaks at ${Math.max(...lock.gains)}`);
+    const clickPeak = Math.max(...click.gains);
+    const lockPeak = Math.max(...lock.gains);
+    assert.ok(lockPeak > clickPeak, `lock peak ${lockPeak} vs click peak ${clickPeak}`);
+    assert.ok(lockPeak <= 0.08, `lock peaks at ${lockPeak}`);
+    assert.ok(lock.voices.filter((voice) => voice !== "noise").length >= 3, "lock layers a latch with a harmonic chime");
   });
 
   test("consecutive clicks walk through nearby pitches", () => {

@@ -38,16 +38,27 @@ export function liveCells(cells: readonly Cell[], cols?: number): Set<number> {
   return live;
 }
 
+/** Indices of tiles that just gained power on this turn, in board order. */
+export function newlyEnergizedIndices(
+  prevCells: readonly Cell[],
+  nextCells: readonly Cell[],
+  cols?: number,
+): number[] {
+  const previous = liveCells(prevCells, cols);
+  const next = liveCells(nextCells, cols);
+  const indices: number[] = [];
+  for (const index of next) {
+    if (!previous.has(index)) indices.push(index);
+  }
+  indices.sort((a, b) => a - b);
+  return indices;
+}
+
 /** True when the turn newly powers at least one tile or fixture. */
 export function energizedNewPower(
   before: readonly Cell[],
   after: readonly Cell[],
   cols?: number,
 ): boolean {
-  const previous = liveCells(before, cols);
-  const next = liveCells(after, cols);
-  for (const index of next) {
-    if (!previous.has(index)) return true;
-  }
-  return false;
+  return newlyEnergizedIndices(before, after, cols).length > 0;
 }

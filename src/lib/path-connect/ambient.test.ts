@@ -8,10 +8,15 @@ import {
   townStopAmbient,
 } from "./ambient.ts";
 
-test("unrestored buildings stay still", () => {
+test("0-job buildings stay still", () => {
   assert.deepEqual(buildingAmbient("starlight-diner", 0), []);
-  assert.deepEqual(buildingAmbient("starlight-diner", 7), []);
-  assert.deepEqual(buildingAmbient("henderson-cottage", 3), []);
+  assert.deepEqual(buildingAmbient("henderson-cottage", 0), []);
+});
+
+test("partially restored buildings wake with a spark", () => {
+  assert.deepEqual(buildingAmbient("starlight-diner", 1), ["spark"]);
+  assert.deepEqual(buildingAmbient("starlight-diner", 7), ["spark"]);
+  assert.deepEqual(buildingAmbient("henderson-cottage", 3), ["spark"]);
 });
 
 test("a restored diner glows, steams, and shimmers", () => {
@@ -42,13 +47,18 @@ test("only finished Route 66 towns and a lit skyline come alive", () => {
 
 test("ambient CSS is transform/opacity only and respects reduced motion", () => {
   const css = readFileSync(new URL("../../styles.css", import.meta.url), "utf8");
+  assert.match(css, /@keyframes pc-ambient-spark/);
   assert.match(css, /@keyframes pc-ambient-glow/);
   assert.match(css, /@keyframes pc-ambient-steam/);
   assert.match(css, /@keyframes pc-highway-shimmer/);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
   assert.match(css, /\.pc-ambient-glow[\s\S]*animation:\s*none\s*!important/);
+  assert.match(css, /\.pc-ambient-spark[\s\S]*animation:\s*none\s*!important/);
   const steam = css.slice(css.indexOf("@keyframes pc-ambient-steam"), css.indexOf("@keyframes pc-highway-shimmer"));
   assert.match(steam, /opacity:/);
   assert.match(steam, /transform:/);
   assert.doesNotMatch(steam, /(?:^|[^-])(top|left|width|height|filter):/m);
+  const spark = css.slice(css.indexOf("@keyframes pc-ambient-spark"), css.indexOf("@keyframes pc-ambient-glow"));
+  assert.match(spark, /opacity:/);
+  assert.doesNotMatch(spark, /(?:^|[^-])(top|left|width|height|filter):/m);
 });

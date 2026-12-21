@@ -184,7 +184,7 @@ import {
 } from "@/lib/path-connect/fixture-colors";
 import { rewardedAds } from "@/lib/path-connect/rewarded-ad";
 import { pulseHaptic } from "@/lib/path-connect/haptics";
-import { energizedNewPower } from "@/lib/path-connect/pipe-feedback";
+import { energizedNewPower, newlyEnergizedIndices } from "@/lib/path-connect/pipe-feedback";
 import { playLock, playTurn, playWin } from "@/lib/path-connect/sound";
 import { lessonCopy, themeById, type CircuitTheme, type ThemeId } from "@/lib/path-connect/styles";
 import { Surroundings } from "@/components/path-connect/surroundings";
@@ -316,6 +316,12 @@ export function PathConnectGame() {
   progressRef.current = progress;
   const [pickerOpen, setPickerOpen] = useState(false);
   const [nudged, setNudged] = useState<number | null>(null);
+  const [tapFx, setTapFx] = useState<{ id: number; index: number; lock: boolean } | null>(null);
+  const tapFxIdRef = useRef(0);
+  const tapFxTimerRef = useRef<number | null>(null);
+  const [energizeFx, setEnergizeFx] = useState<{ id: number; indices: ReadonlySet<number> } | null>(null);
+  const energizeIdRef = useRef(0);
+  const energizeTimerRef = useRef<number | null>(null);
   const [hintUses, setHintUses] = useState<HintUses>({});
   const hintUsesRef = useRef(hintUses);
   const [hint, setHint] = useState<Hint | null>(null);
@@ -619,6 +625,8 @@ export function PathConnectGame() {
       if (interstitialTimerRef.current !== null) window.clearTimeout(interstitialTimerRef.current);
       if (reviewTimerRef.current !== null) window.clearTimeout(reviewTimerRef.current);
       if (celebrationTimerRef.current !== null) window.clearTimeout(celebrationTimerRef.current);
+      if (tapFxTimerRef.current !== null) window.clearTimeout(tapFxTimerRef.current);
+      if (energizeTimerRef.current !== null) window.clearTimeout(energizeTimerRef.current);
     },
     [],
   );
@@ -788,9 +796,35 @@ export function PathConnectGame() {
     setResult(null);
     closeAd();
     setHint(null);
+    setTapFx(null);
+    setEnergizeFx(null);
     requestAnimationFrame(() => {
       requestAnimationFrame(() => setMotionOn(true));
     });
+  }
+
+  function flashTap(index: number, lock: boolean) {
+    if (!motionOn || prefersReducedMotion()) return;
+    tapFxIdRef.current += 1;
+    const id = tapFxIdRef.current;
+    setTapFx({ id, index, lock });
+    if (tapFxTimerRef.current !== null) window.clearTimeout(tapFxTimerRef.current);
+    tapFxTimerRef.current = window.setTimeout(() => {
+      setTapFx((current) => (current?.id === id ? null : current));
+      tapFxTimerRef.current = null;
+    }, lock ? 360 : 160);
+  }
+
+  function flashEnergize(indices: readonly number[]) {
+    if (!motionOn || prefersReducedMotion() || indices.length === 0) return;
+    energizeIdRef.current += 1;
+    const id = energizeIdRef.current;
+    setEnergizeFx({ id, indices: new Set(indices) });
+    if (energizeTimerRef.current !== null) window.clearTimeout(energizeTimerRef.current);
+    energizeTimerRef.current = window.setTimeout(() => {
+      setEnergizeFx((current) => (current?.id === id ? null : current));
+      energizeTimerRef.current = null;
+    }, 380);
   }
 
   function clearUndo() {
@@ -812,6 +846,7 @@ export function PathConnectGame() {
     setNote(null);
     playTurn(mutedRef.current);
     pulseHaptic("click", mutedRef.current);
+    flashTap(step.index, false);
     const tile = level.tiles[step.index];
     if (hint && tile && hint.index === step.index && turnsToSolve(tile.kind, step.spins[step.index]!, tile.solution) > 0) {
       setNote("Your hint is still glowing on the board.");
@@ -1087,13 +1122,16 @@ export function PathConnectGame() {
     setSpins(nextSpins);
     setMoves(movesRef.current);
     setNote(null);
+    const previousCells = boardCells(level, previousSpins);
     const nextCells = boardCells(level, nextSpins);
     const network = reachTargets(nextCells, level.cols);
+    const connected = energizedNewPower(previousCells, nextCells, level.cols);
+    flashTap(index, connected && !network.complete);
     if (!network.complete) {
-      const connected = energizedNewPower(boardCells(level, previousSpins), nextCells, level.cols);
       if (connected) {
         playLock(mutedRef.current);
         pulseHaptic("lock", mutedRef.current);
+        flashEnergize(newlyEnergizedIndices(previousCells, nextCells, level.cols));
       } else {
         playTurn(mutedRef.current);
         pulseHaptic("click", mutedRef.current);
@@ -1797,6 +1835,10 @@ export function PathConnectGame() {
                   data-live={order >= 0}
                   data-fixed={tile.fixed || undefined}
                   data-nudge={nudged === index || undefined}
+                  data-tap={tapFx?.index === index ? (tapFx.id % 2 === 0 ? "even" : "odd") : undefined}
+                  data-energize={
+                    energizeFx?.indices.has(index) ? (energizeFx.id % 2 === 0 ? "even" : "odd") : undefined
+                  }
                   data-hint={(hintTile && hint?.index === index && hintLeft > 0) || undefined}
                   data-source-tip={(showSourceTip && index === sourceIndex) || undefined}
                   aria-disabled={locked}
@@ -1857,6 +1899,14 @@ export function PathConnectGame() {
               );
             })}
             {showSourceTip && <SourceTip index={sourceIndex} cols={level.cols} rows={level.rows} />}
+            {tapFx?.lock && (
+              <PowerLockBurst
+                key={tapFx.id}
+                index={tapFx.index}
+                cols={level.cols}
+                rows={level.rows}
+              />
+            )}
             {celebrate > 0 && flowPaths && (
               <ChargeRun key={celebrate} paths={flowPaths} boardRef={boardRef} />
             )}
@@ -2620,6 +2670,38 @@ function ChargeRun({
         }}
       />
     </>
+  );
+}
+
+const LOCK_SPARKS = [0, 1, 2, 3, 4] as const;
+
+/** Brief golden ring and radial sparks on the tile that just locked new power. */
+function PowerLockBurst({
+  index,
+  cols,
+  rows,
+}: {
+  index: number;
+  cols: number;
+  rows: number;
+}) {
+  const { row, col } = rowCol(index, cols);
+  return (
+    <span
+      className="pc-lock-burst"
+      aria-hidden="true"
+      style={
+        {
+          left: `${((col + 0.5) / cols) * 100}%`,
+          top: `${((row + 0.5) / rows) * 100}%`,
+        } as CSSProperties
+      }
+    >
+      <span className="pc-lock-ring" />
+      {LOCK_SPARKS.map((spark) => (
+        <span key={spark} className="pc-lock-spark" style={{ "--i": spark } as CSSProperties} />
+      ))}
+    </span>
   );
 }
 

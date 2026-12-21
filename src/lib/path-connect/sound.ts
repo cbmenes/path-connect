@@ -70,42 +70,48 @@ export function scheduleTurnSound(
 }
 
 /**
- * A deeper, warmer snap when a turn newly feeds tiles or fixtures from the
- * source. Distinct from the dry unpowered click.
+ * A tight mechanical latch plus a warm harmonic fifth when a turn newly feeds
+ * tiles or fixtures. Distinctly richer than the dry unpowered click, and short
+ * enough for rapid tapping.
  */
 export function scheduleLockSound(ctx: BaseAudioContext, destination: AudioNode, when: number): number {
   const warmth = ctx.createBiquadFilter();
   warmth.type = "lowpass";
-  warmth.frequency.value = 2400;
-  warmth.Q.value = 0.55;
+  warmth.frequency.value = 3400;
+  warmth.Q.value = 0.5;
   warmth.connect(destination);
-  const snap = hiss(ctx, warmth, {
+  const latch = hiss(ctx, warmth, {
     at: when,
-    length: 0.04,
-    peak: 0.03,
-    filter: "bandpass",
-    freq: 900,
-    sweepTo: 420,
-    q: 1.2,
+    length: 0.03,
+    peak: 0.044,
+    filter: "highpass",
+    freq: 1700,
   });
-  const lock = ping(ctx, warmth, {
+  const seat = ping(ctx, warmth, {
     type: "triangle",
-    freq: 196,
-    glideTo: 146,
-    glide: 0.06,
+    freq: 208,
+    glideTo: 148,
+    glide: 0.045,
     at: when,
-    peak: 0.036,
-    decay: 0.11,
-    attack: 0.003,
+    peak: 0.042,
+    decay: 0.06,
+    attack: 0.002,
   });
-  const glow = ping(ctx, warmth, {
-    freq: 293.66,
-    at: when + 0.018,
-    peak: 0.016,
-    decay: 0.14,
+  const chime = ping(ctx, warmth, {
+    freq: 392,
+    at: when + 0.01,
+    peak: 0.05,
+    decay: 0.16,
+    attack: 0.006,
+  });
+  const fifth = ping(ctx, warmth, {
+    freq: 587.33,
+    at: when + 0.016,
+    peak: 0.034,
+    decay: 0.15,
     attack: 0.008,
   });
-  return Math.max(snap, lock, glow);
+  return Math.max(latch, seat, chime, fifth);
 }
 
 export function playTurn(muted: boolean) {

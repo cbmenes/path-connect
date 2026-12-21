@@ -730,6 +730,191 @@
   transition-delay: var(--delay, 0ms);
 }
 
+.pc-tile[data-tap="odd"] {
+  z-index: 2;
+  animation: pc-tile-tap-odd 150ms cubic-bezier(0.22, 1.15, 0.36, 1);
+}
+
+.pc-tile[data-tap="even"] {
+  z-index: 2;
+  animation: pc-tile-tap-even 150ms cubic-bezier(0.22, 1.15, 0.36, 1);
+}
+
+.pc-tile[data-energize="odd"] {
+  z-index: 2;
+  animation: pc-energize-odd 380ms ease-out;
+}
+
+.pc-tile[data-energize="even"] {
+  z-index: 2;
+  animation: pc-energize-even 380ms ease-out;
+}
+
+.pc-tile[data-tap="odd"][data-energize="odd"] {
+  animation:
+    pc-tile-tap-odd 150ms cubic-bezier(0.22, 1.15, 0.36, 1),
+    pc-energize-odd 380ms ease-out;
+}
+
+.pc-tile[data-tap="odd"][data-energize="even"] {
+  animation:
+    pc-tile-tap-odd 150ms cubic-bezier(0.22, 1.15, 0.36, 1),
+    pc-energize-even 380ms ease-out;
+}
+
+.pc-tile[data-tap="even"][data-energize="odd"] {
+  animation:
+    pc-tile-tap-even 150ms cubic-bezier(0.22, 1.15, 0.36, 1),
+    pc-energize-odd 380ms ease-out;
+}
+
+.pc-tile[data-tap="even"][data-energize="even"] {
+  animation:
+    pc-tile-tap-even 150ms cubic-bezier(0.22, 1.15, 0.36, 1),
+    pc-energize-even 380ms ease-out;
+}
+
+@keyframes pc-tile-tap-odd {
+  0% {
+    scale: 0.92;
+  }
+  55% {
+    scale: 1.04;
+  }
+  100% {
+    scale: 1;
+  }
+}
+
+@keyframes pc-tile-tap-even {
+  0% {
+    scale: 0.92;
+  }
+  55% {
+    scale: 1.04;
+  }
+  100% {
+    scale: 1;
+  }
+}
+
+@keyframes pc-energize-odd {
+  0% {
+    filter: brightness(1);
+    box-shadow: var(--pc-face), var(--pc-lip);
+  }
+  32% {
+    filter: brightness(1.22);
+    box-shadow:
+      var(--pc-face),
+      var(--pc-lip),
+      0 0 0 3px color-mix(in oklab, var(--color-pc-spark) 80%, white),
+      0 0 18px color-mix(in oklab, var(--color-pc-spark) 70%, transparent);
+  }
+  100% {
+    filter: brightness(1);
+    box-shadow: var(--pc-face), var(--pc-lip);
+  }
+}
+
+@keyframes pc-energize-even {
+  0% {
+    filter: brightness(1);
+    box-shadow: var(--pc-face), var(--pc-lip);
+  }
+  32% {
+    filter: brightness(1.22);
+    box-shadow:
+      var(--pc-face),
+      var(--pc-lip),
+      0 0 0 3px color-mix(in oklab, var(--color-pc-spark) 80%, white),
+      0 0 18px color-mix(in oklab, var(--color-pc-spark) 70%, transparent);
+  }
+  100% {
+    filter: brightness(1);
+    box-shadow: var(--pc-face), var(--pc-lip);
+  }
+}
+
+.pc-lock-burst {
+  pointer-events: none;
+  position: absolute;
+  z-index: 6;
+  width: 0;
+  height: 0;
+}
+
+.pc-lock-ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border-radius: 999px;
+  border: 2.5px solid color-mix(in oklab, var(--color-pc-spark) 92%, white);
+  box-shadow:
+    0 0 14px color-mix(in oklab, var(--color-pc-spark) 85%, transparent),
+    inset 0 0 10px color-mix(in oklab, var(--color-pc-spark) 55%, transparent);
+  animation: pc-lock-ring 360ms ease-out both;
+}
+
+.pc-lock-spark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 999px;
+  background: radial-gradient(circle, white 0%, var(--color-pc-spark) 52%, transparent 78%);
+  box-shadow: 0 0 9px color-mix(in oklab, var(--color-pc-spark) 88%, transparent);
+  animation: pc-lock-spark 360ms ease-out both;
+}
+
+@keyframes pc-lock-ring {
+  0% {
+    opacity: 1;
+    transform: scale(0.55);
+  }
+  38% {
+    opacity: 0.92;
+    transform: scale(1.45);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.35);
+  }
+}
+
+@keyframes pc-lock-spark {
+  0% {
+    opacity: 1;
+    transform: rotate(calc(var(--i) * 72deg)) translateY(-8px) scale(1);
+  }
+  42% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(calc(var(--i) * 72deg)) translateY(-30px) scale(0.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pc-tile[data-tap],
+  .pc-tile[data-energize],
+  .pc-lock-burst,
+  .pc-lock-ring,
+  .pc-lock-spark {
+    animation: none !important;
+  }
+
+  .pc-lock-burst {
+    display: none;
+  }
+}
+
 .pc-depth {
   position: absolute;
   inset: 0;
@@ -4239,14 +4424,24 @@ html[data-native="ios"] .path-connect[data-style="cozy"] .pc-shell {
   height: auto;
 }
 
-/* Living town maps: restored buildings only. Transform + opacity, GPU-friendly. */
+/* Living town maps: waking spark at 1–7 jobs, richer glow/steam/shimmer at 8/8. */
+.pc-ambient-spark {
+  opacity: 0.28;
+  animation: pc-ambient-spark 2.8s ease-in-out infinite;
+}
+
+.pc-ambient-spark-window {
+  opacity: 0.4;
+  animation: pc-ambient-spark-window 2.4s ease-in-out infinite;
+}
+
 .pc-ambient-glow {
-  opacity: 0.22;
+  opacity: 0.34;
   animation: pc-ambient-glow 3.8s ease-in-out infinite;
 }
 
 .pc-ambient-shimmer {
-  opacity: 0.18;
+  opacity: 0.3;
   animation: pc-ambient-shimmer 4.6s ease-in-out infinite;
 }
 
@@ -4266,7 +4461,7 @@ html[data-native="ios"] .path-connect[data-style="cozy"] .pc-shell {
 }
 
 .pc-highway-shimmer {
-  opacity: 0.2;
+  opacity: 0.32;
   animation: pc-highway-shimmer 3.4s ease-in-out infinite;
 }
 
@@ -4278,51 +4473,82 @@ html[data-native="ios"] .path-connect[data-style="cozy"] .pc-shell {
   animation: pc-ambient-shimmer 5s ease-in-out infinite;
 }
 
+@keyframes pc-ambient-spark {
+  0%,
+  100% {
+    opacity: 0.18;
+  }
+  38% {
+    opacity: 0.46;
+  }
+  52% {
+    opacity: 0.22;
+  }
+  70% {
+    opacity: 0.4;
+  }
+}
+
+@keyframes pc-ambient-spark-window {
+  0%,
+  100% {
+    opacity: 0.28;
+  }
+  45% {
+    opacity: 0.62;
+  }
+  62% {
+    opacity: 0.34;
+  }
+}
+
 @keyframes pc-ambient-glow {
   0%,
   100% {
-    opacity: 0.16;
+    opacity: 0.26;
   }
   50% {
-    opacity: 0.38;
+    opacity: 0.58;
   }
 }
 
 @keyframes pc-ambient-shimmer {
   0%,
   100% {
-    opacity: 0.12;
+    opacity: 0.22;
   }
   50% {
-    opacity: 0.42;
+    opacity: 0.64;
   }
 }
 
 @keyframes pc-ambient-steam {
   0% {
     opacity: 0;
-    transform: translateY(3px);
+    transform: translateY(4px);
   }
   28% {
-    opacity: 0.38;
+    opacity: 0.56;
   }
   100% {
     opacity: 0;
-    transform: translateY(-9px);
+    transform: translateY(-12px);
   }
 }
 
 @keyframes pc-highway-shimmer {
   0%,
   100% {
-    opacity: 0.12;
+    opacity: 0.22;
   }
   50% {
-    opacity: 0.48;
+    opacity: 0.7;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .pc-ambient-spark,
+  .pc-ambient-spark-window,
   .pc-ambient-glow,
   .pc-ambient-shimmer,
   .pc-ambient-steam,
@@ -4332,8 +4558,13 @@ html[data-native="ios"] .path-connect[data-style="cozy"] .pc-shell {
     animation: none !important;
   }
 
+  .pc-ambient-spark,
+  .pc-ambient-spark-window {
+    opacity: 0.32;
+  }
+
   .pc-ambient-steam {
-    opacity: 0.22;
+    opacity: 0.32;
     transform: none;
   }
 }
@@ -5859,12 +6090,18 @@ html[data-native="ios"] .path-connect[data-style="cozy"] .pc-shell {
   .pc-moment-copy,
   .pc-road-beacon,
   .pc-road-bulbs circle,
+  .pc-ambient-spark,
+  .pc-ambient-spark-window,
   .pc-ambient-glow,
   .pc-ambient-shimmer,
   .pc-ambient-steam,
   .pc-highway-shimmer,
   .pc-stop-alive,
   .pc-skyline-alive rect,
+  .pc-tile[data-tap],
+  .pc-tile[data-energize],
+  .pc-lock-ring,
+  .pc-lock-spark,
   .pc-burst-rays,
   .pc-burst-core,
   .pc-restored,
