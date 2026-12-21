@@ -396,6 +396,7 @@ export interface TownHubProps {
   surgeDot?: boolean;
   onToggleSound: () => void;
   onToggleMenu: () => void;
+  rallyStrip?: ReactNode;
 }
 
 export function TownHub(props: TownHubProps) {
@@ -476,6 +477,7 @@ export function TownHub(props: TownHubProps) {
           {props.menu}
         </div>
       </header>
+      {props.rallyStrip}
       <div className="pc-town-sub">
         <div className="min-w-0">
           <h2 className="pc-town-name">{info.name}</h2>
@@ -559,12 +561,14 @@ export function RoadScreen({
   onOpenTown,
   onBack,
   onNextJob,
+  rallyStrip,
 }: {
   completed: number;
   town: number;
   onOpenTown: (town: number) => void;
   onBack: () => void;
   onNextJob: () => void;
+  rallyStrip?: ReactNode;
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
@@ -618,6 +622,7 @@ export function RoadScreen({
         </h2>
         <span className="pc-road-spacer" aria-hidden="true" />
       </header>
+      {rallyStrip}
       <div ref={scrollRef} className="pc-road-scroll">
         <div className="pc-road-frame">
           <ArtSuspense label="Route 66 road map" ratio="390 / 780">

@@ -7849,3 +7849,212 @@ html[data-native="ios"] .path-connect[data-style="cozy"] .pc-shell {
     transition: none;
   }
 }
+
+/* ---- Weekend Road Rally ---- */
+
+.path-connect[data-style="cozy"] .pc-rally-strip,
+.pc-surge .pc-rally-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(100% - 24px, 560px);
+  min-height: 36px;
+  margin: 6px auto 0;
+  padding: 4px 12px 4px 10px;
+  border: 1.5px solid color-mix(in oklab, var(--color-pc-accent) 50%, #8a5a22);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fff4d8, #f3d7a4);
+  color: #5c3014;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.7),
+    0 1px 0 color-mix(in oklab, var(--color-pc-shade) 28%, transparent);
+}
+
+.path-connect[data-style="cozy"] .pc-rally-strip svg,
+.pc-surge .pc-rally-strip svg {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+}
+
+.path-connect[data-style="cozy"] .pc-rally-strip-label,
+.pc-surge .pc-rally-strip-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.path-connect[data-style="cozy"] .pc-rally-strip-track,
+.pc-surge .pc-rally-strip-track {
+  flex: 1 1 48px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in oklab, #8a5a22 18%, white);
+}
+
+.path-connect[data-style="cozy"] .pc-rally-strip-fill,
+.pc-surge .pc-rally-strip-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #c4844a;
+}
+
+.path-connect[data-style="cozy"] .pc-rally-strip[data-complete],
+.pc-surge .pc-rally-strip[data-complete] {
+  background: linear-gradient(180deg, #ffe9a0, #f0c14a);
+}
+
+.pc-town .pc-rally-strip,
+.pc-road .pc-rally-strip {
+  width: min(calc(100% - 24px), 560px);
+  margin: 8px auto 0;
+}
+
+.pc-rally-sheet {
+  width: min(100%, 380px);
+}
+
+.pc-rally-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pc-rally-kicker {
+  margin: 0;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pc-town-muted, var(--color-pc-muted));
+}
+
+.pc-rally-title {
+  margin: 2px 0 0;
+  font-family: var(--font-display, inherit);
+  font-size: 1.35rem;
+  line-height: 1.2;
+}
+
+.pc-rally-count,
+.pc-rally-how,
+.pc-rally-miles {
+  margin: 6px 0 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.pc-rally-how {
+  color: var(--pc-town-muted, var(--color-pc-muted));
+}
+
+.pc-rally-miles {
+  font-weight: 800;
+}
+
+.pc-rally-bar {
+  position: relative;
+  height: 10px;
+  margin: 14px 8px 8px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--color-pc-accent) 18%, white);
+}
+
+.pc-rally-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #c4844a;
+}
+
+.pc-rally-mark {
+  position: absolute;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  border: 2px solid #8a5a22;
+  border-radius: 999px;
+  background: #fff4d8;
+  transform: translate(-50%, -50%);
+}
+
+.pc-rally-mark[data-earned] {
+  background: #c4844a;
+}
+
+.pc-rally-tiers {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pc-rally-tiers li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 10px;
+  border: 1.5px solid color-mix(in oklab, var(--color-pc-accent) 28%, transparent);
+  border-radius: 12px;
+  background: color-mix(in oklab, white 70%, var(--color-pc-tray));
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.pc-rally-tiers li[data-earned] {
+  background: color-mix(in oklab, #f0c14a 28%, white);
+}
+
+.pc-rally-tier-name {
+  font-weight: 800;
+}
+
+.pc-rally-tier-state {
+  font-size: 0.75rem;
+  color: var(--color-pc-muted);
+}
+
+.pc-rally-tiers li[data-earned] .pc-rally-tier-state {
+  color: #5c3014;
+}
+
+.path-connect[data-style="cozy"] .pc-rally-callout {
+  top: 68px;
+  background: linear-gradient(180deg, #fff4d8, #f3d7a4);
+  color: #5c3014;
+}
+
+.path-connect[data-style="cozy"] .pc-rally-win-badge,
+.pc-daily-result .pc-rally-win-badge {
+  display: inline;
+  font-weight: 800;
+  color: #8a5410;
+}
+
+.path-connect[data-style="cozy"] .pc-hint-tag.pc-hint-bank {
+  min-width: 1.15rem;
+  text-align: center;
+}
+
+.pc-surge .pc-rally-strip {
+  margin-bottom: 6px;
+}
+
+.pc-surge-summary .pc-rally-strip {
+  width: 100%;
+  margin: 8px 0;
+}
+
+.pc-daily-result .pc-rally-strip {
+  width: 100%;
+  margin: 0 0 8px;
+}

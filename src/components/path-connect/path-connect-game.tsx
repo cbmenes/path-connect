@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type ReactNode,
   type RefObject,
 } from "react";
 import { Link } from "@tanstack/react-router";
@@ -123,6 +124,21 @@ import {
   type StreakReward,
   type SurgeDiscovery,
 } from "@/lib/path-connect/streak";
+import {
+  EMPTY_RALLY,
+  awardCampaignRally,
+  awardDailyRally,
+  awardSurgeBoardRally,
+  hintBankButtonCopy,
+  rallyIsActive,
+  rallyPreviewFromSearch,
+  readRally,
+  settleRally,
+  writeRally,
+  type RallyAwardResult,
+  type WeekendRally,
+} from "@/lib/path-connect/rally";
+import { RallyCallouts, RallyModal, RallyStrip } from "@/components/path-connect/rally-ui";
 import { interstitialAds } from "@/lib/path-connect/interstitial-ad";
 import { interstitialStep, shouldShowInterstitial } from "@/lib/path-connect/interstitial";
 import { ALL_LEVELS_OPEN, captureDevUnlock, devUnlockAll, readProgress, writeProgress, type Progress } from "@/lib/path-connect/progress";
@@ -362,6 +378,15 @@ export function PathConnectGame() {
   const surgeDiscoveryRef = useRef(surgeDiscovery);
   surgeDiscoveryRef.current = surgeDiscovery;
   const [surgeRuns, setSurgeRuns] = useState(0);
+  const [rally, setRally] = useState<WeekendRally>(EMPTY_RALLY);
+  const rallyRef = useRef(rally);
+  rallyRef.current = rally;
+  const [rallyPreview, setRallyPreview] = useState(false);
+  const rallyPreviewRef = useRef(false);
+  rallyPreviewRef.current = rallyPreview;
+  const [rallyOpen, setRallyOpen] = useState(false);
+  const [rallyNow, setRallyNow] = useState(() => new Date());
+  const [rallyCallouts, setRallyCallouts] = useState<string[]>([]);
   const [adStep, setAdStep] = useState<"offer" | "playing" | null>(null);
   const [launched, setLaunched] = useState(false);
   const [lesson, setLesson] = useState<1 | 2 | null>(null);
@@ -443,6 +468,15 @@ export function PathConnectGame() {
   const baseOffer = hintOffer(hintsUsed, adsRemoved);
   const offer =
     mode === "levels" && baseOffer === "ad" && streak.hintBank > 0 ? "free" : baseOffer;
+  const nextHintUsesBank =
+    mode === "levels" && !adsRemoved && hintsUsed >= FREE_HINTS && streak.hintBank > 0 && offer === "free";
+  const hintCopy = hintBankButtonCopy({
+    hintBank: streak.hintBank,
+    boardFreeLeft: hintsUsed < FREE_HINTS,
+    nextUsesBank: nextHintUsesBank,
+    offer,
+  });
+  const rallyActive = launched && rallyIsActive(rallyNow, rallyPreview) && Boolean(rally.weekendKey);
   const sparkTrail = mode === "levels" && goldenSparkActive(streak);
   const showVoltagePill = mode === "levels" && voltageTier(streak.current) !== "hidden";
   const showSurgeDot = surgeDotVisible(surgeDiscovery, surgeRuns);
@@ -535,6 +569,24 @@ export function PathConnectGame() {
   useEffect(() => {
     setReminder(readReminderPrefs());
   }, []);
+
+  useEffect(() => {
+    if (!launched) return;
+    const tick = () => {
+      const now = new Date();
+      setRallyNow(now);
+      const preview = rallyPreviewFromSearch(window.location.search);
+      rallyPreviewRef.current = preview;
+      setRallyPreview(preview);
+      const next = settleRally(rallyRef.current, now, preview);
+      if (next !== rallyRef.current) saveRally(next);
+    };
+    tick();
+    const id = window.setInterval(tick, 30_000);
+    return () => window.clearInterval(id);
+    // saveRally is stable enough for this visit clock; rallyRef holds the live record.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [launched]);
 
   useEffect(() => installAudioUnlock(), []);
 
@@ -637,6 +689,15 @@ export function PathConnectGame() {
     const savedStreak = readStreak();
     streakRef.current = savedStreak;
     setStreak(savedStreak);
+    const preview = rallyPreviewFromSearch(window.location.search);
+    rallyPreviewRef.current = preview;
+    setRallyPreview(preview);
+    const now = new Date();
+    setRallyNow(now);
+    const savedRally = settleRally(readRally(), now, preview);
+    rallyRef.current = savedRally;
+    setRally(savedRally);
+    writeRally(savedRally);
     const runs = readSurgeStats().totalRuns;
     setSurgeRuns(runs);
     const discovery = settleSurgeDiscovery(readSurgeDiscovery(), runs);
@@ -858,6 +919,7 @@ export function PathConnectGame() {
     closeAd();
     setHint(null);
     setStreakReward(null);
+    setRallyCallouts([]);
     setVoltageTip(false);
     setTapFx(null);
     setEnergizeFx(null);
@@ -927,6 +989,27 @@ export function PathConnectGame() {
     streakRef.current = next;
     setStreak(next);
     writeStreak(next);
+  }
+
+  function saveRally(next: WeekendRally) {
+    rallyRef.current = next;
+    setRally(next);
+    writeRally(next);
+  }
+
+  function applyRallyAward(result: RallyAwardResult) {
+    saveRally(result.state);
+    if (result.hintsGranted > 0) {
+      saveStreak({ ...streakRef.current, hintBank: streakRef.current.hintBank + result.hintsGranted });
+    }
+    if (result.claims.length > 0) setRallyCallouts(result.claims.map((claim) => claim.callout));
+    return result.claims.map((claim) => claim.callout);
+  }
+
+  function awardSurgeRallyBoard(): string[] {
+    const now = new Date();
+    setRallyNow(now);
+    return applyRallyAward(awardSurgeBoardRally(rallyRef.current, { now, preview: rallyPreviewRef.current }));
   }
 
   function saveSurgeDiscovery(next: SurgeDiscovery) {
@@ -1262,6 +1345,7 @@ export function PathConnectGame() {
     }
     if (!network.complete) return;
     setHint(null);
+    setRallyCallouts([]);
     if (modeRef.current === "daily") {
       const seconds = Math.floor((performance.now() - startedRef.current) / 1000);
       const kept = finishWithFreeze(
@@ -1280,6 +1364,16 @@ export function PathConnectGame() {
       setStats(finish.stats);
       setElapsed(seconds);
       setResult(finish);
+      const now = new Date();
+      setRallyNow(now);
+      applyRallyAward(
+        awardDailyRally(rallyRef.current, {
+          dateKey: todayKey,
+          counted: finish.counted,
+          now,
+          preview: rallyPreviewRef.current,
+        }),
+      );
       if (shouldOfferReminder({ supported: reminderSupported(), counted: finish.counted, prefs: reminderRef.current })) {
         // After the win effect and the result panel have had a moment on screen.
         if (reminderOfferTimerRef.current !== null) window.clearTimeout(reminderOfferTimerRef.current);
@@ -1329,6 +1423,16 @@ export function PathConnectGame() {
       });
       saveStreak(solved.state);
       setStreakReward(solved.reward);
+      const now = new Date();
+      setRallyNow(now);
+      applyRallyAward(
+        awardCampaignRally(rallyRef.current, {
+          levelId,
+          firstClear: !plan.replay,
+          now,
+          preview: rallyPreviewRef.current,
+        }),
+      );
       scheduleInterstitial(levelId);
       recordPlayDay();
       queueReviewPrompt(levelId, Math.max(levelId, opened - 1));
@@ -1668,14 +1772,10 @@ export function PathConnectGame() {
   /** Jobs 1 to 7 of a building: the win bar offers the next job right away. */
   const jobWin = phase === "won" && mode === "levels" && levelId !== 1 && levelId % JOBS_PER_BUILDING !== 0;
   const canUndo = phase === "play" && undoStack.length > 0 && !adStep;
-  const hintLabel =
-    offer === "free"
-      ? streak.hintBank > 0 && hintsUsed >= FREE_HINTS && mode === "levels" && !adsRemoved
-        ? `Hint, ${streak.hintBank} streak ${streak.hintBank === 1 ? "reward" : "rewards"} left`
-        : "Hint, one free"
-      : offer === "ad"
-        ? "Hint, watch an ad for one more"
-        : "Hint, none left";
+  const hintLabel = hintCopy.aria;
+  const rallyStrip = rallyActive ? (
+    <RallyStrip rally={rally} now={rallyNow} onOpen={() => setRallyOpen(true)} />
+  ) : null;
 
   function leavePuzzle() {
     if (phaseRef.current === "won" && modeRef.current === "levels") continueAfterWin();
@@ -1727,6 +1827,8 @@ export function PathConnectGame() {
             onExit={exitSurge}
             onRemoveAds={() => setRemoveOffer(true)}
             backRef={surgeBackRef}
+            rallyStrip={rallyStrip}
+            onBoardCleared={awardSurgeRallyBoard}
           />
         </Suspense>
       )}
@@ -1754,6 +1856,7 @@ export function PathConnectGame() {
             setPickerOpen(false);
             setMenuOpen((open) => !open);
           }}
+          rallyStrip={rallyStrip}
         />
       )}
       {!surgeOpen && screen === "road" && (
@@ -1763,6 +1866,7 @@ export function PathConnectGame() {
           onOpenTown={(town) => openTown(town)}
           onBack={() => openTown(hubTown)}
           onNextJob={playNextJob}
+          rallyStrip={rallyStrip}
         />
       )}
       {!surgeOpen && screen === "puzzle" && (
@@ -1968,6 +2072,7 @@ export function PathConnectGame() {
           </div>
           {gameMenu}
         </header>
+        {rallyStrip}
 
         <div ref={stageRef} className="pc-stage">
         <div className="pc-scene pc-board-wrap" data-room={theme.id}>
@@ -2132,6 +2237,7 @@ export function PathConnectGame() {
                 {streakWinCallout(streakReward)}
               </span>
             )}
+            {phase === "won" && <RallyCallouts lines={rallyCallouts} />}
             {phase === "won" && (
               <>
                 <span className="pc-flash" aria-hidden="true" />
@@ -2163,10 +2269,9 @@ export function PathConnectGame() {
             <Lightbulb aria-hidden="true" />
             Hint
             {offer === "ad" && <span className="pc-hint-tag">Ad</span>}
-            {offer === "free" && mode === "levels" && streak.hintBank > 0 && hintsUsed >= FREE_HINTS && !adsRemoved && (
-              <span className="pc-hint-tag">+{streak.hintBank}</span>
-            )}
-            {offer === "none" && <span className="pc-hint-tag">0 left</span>}
+            {hintCopy.showFree && hintCopy.bankCount !== null && <span className="pc-hint-tag">Free</span>}
+            {hintCopy.bankCount !== null && <span className="pc-hint-tag pc-hint-bank">{hintCopy.bankCount}</span>}
+            {offer === "none" && hintCopy.bankCount === null && <span className="pc-hint-tag">0 left</span>}
           </button>
         </nav>
 
@@ -2207,6 +2312,8 @@ export function PathConnectGame() {
               result={result}
               stats={stats}
               freezeNews={freezeNews}
+              rallyStrip={rallyStrip}
+              rallyCallouts={rallyCallouts}
               onShare={onShareDaily}
               onCalendar={() => setCalendarOpen(true)}
             />
@@ -2221,6 +2328,9 @@ export function PathConnectGame() {
                   </span>
                   {streakReward && mode === "levels" ? (
                     <span className="pc-streak-win-badge">{streakWinCallout(streakReward)} </span>
+                  ) : null}
+                  {phase === "won" && rallyCallouts.length > 0 ? (
+                    <span className="pc-rally-win-badge">{rallyCallouts.join(" ")} </span>
                   ) : null}
                   <span className="text-pc-muted">{status}</span>
                 </>
@@ -2251,10 +2361,9 @@ export function PathConnectGame() {
               <Lightbulb />
               Hint
               {offer === "ad" && <span className="pc-hint-tag">Ad</span>}
-              {offer === "free" && mode === "levels" && streak.hintBank > 0 && hintsUsed >= FREE_HINTS && !adsRemoved && (
-                <span className="pc-hint-tag">+{streak.hintBank}</span>
-              )}
-              {offer === "none" && <span className="pc-hint-tag">0 left</span>}
+              {hintCopy.showFree && hintCopy.bankCount !== null && <span className="pc-hint-tag">Free</span>}
+              {hintCopy.bankCount !== null && <span className="pc-hint-tag pc-hint-bank">{hintCopy.bankCount}</span>}
+              {offer === "none" && hintCopy.bankCount === null && <span className="pc-hint-tag">0 left</span>}
             </Button>
             <Button
               type="button"
@@ -2329,6 +2438,9 @@ export function PathConnectGame() {
       )}
       {intro === "welcome" && <WelcomeCard onStart={() => finishIntro(false)} onSkip={() => finishIntro(true)} />}
       {intro === "full" && <OpeningIntro onDone={finishIntro} />}
+      {rallyOpen && rallyActive && (
+        <RallyModal rally={rally} now={rallyNow} onClose={() => setRallyOpen(false)} />
+      )}
       {calendarOpen && (
         <DailyCalendar
           stats={stats}
@@ -2998,12 +3110,16 @@ function DailyResult({
   result,
   stats,
   freezeNews,
+  rallyStrip,
+  rallyCallouts,
   onShare,
   onCalendar,
 }: {
   result: DailyFinish;
   stats: DailyStats;
   freezeNews: "earned" | "protected" | null;
+  rallyStrip?: ReactNode;
+  rallyCallouts?: readonly string[];
   onShare: () => void;
   onCalendar: () => void;
 }) {
@@ -3028,6 +3144,10 @@ function DailyResult({
   ];
   return (
     <section className="pc-daily-result" aria-label="Daily result">
+      {rallyStrip}
+      {rallyCallouts && rallyCallouts.length > 0 && (
+        <p className="pc-rally-win-badge">{rallyCallouts.join(" ")}</p>
+      )}
       {cells.map((cell) => (
         <div key={cell.label} className="pc-daily-stat" data-new={cell.isNew || undefined}>
           <span className="pc-daily-label">{cell.label}</span>
