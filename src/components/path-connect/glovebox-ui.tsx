@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Check, Lock, X } from "lucide-react";
 import { Sheet } from "@/components/path-connect/town-meta/town-ui";
+import { FinishTrim } from "@/components/path-connect/finish-trim";
 import { GloveboxIcon } from "@/components/path-connect/glovebox-button";
 import { RALLY_GOAL_MILES, type RallyStamp } from "@/lib/path-connect/rally";
 import {
@@ -356,13 +357,25 @@ function BadgeCard({ badge, unlocked, fresh, tier }: { badge: Badge; unlocked: b
   );
 }
 
-/** A 3×3 corner of a board in the finish, with copper campaign pipe so the contrast reads true. */
+const SWATCH_PIPES = ["elbow-se", "straight-h", "elbow-sw", "straight-v", "fixture", "straight-v", "elbow-ne", "straight-h", "elbow-nw"];
+/** The top of the loop is powered, so the card shows both the energized and the resting well. */
+const SWATCH_CHARGED = new Set([0, 1, 2, 5]);
+
+/**
+ * A 3×3 corner of a board in the finish, with its bezel hardware and copper campaign pipe so
+ * the contrast reads true.
+ */
 export function FinishSwatch({ finish, size = "md" }: { finish: FinishId; size?: "sm" | "md" }) {
-  const pipes = ["elbow-se", "straight-h", "elbow-sw", "straight-v", "fixture", "straight-v", "elbow-ne", "straight-h", "elbow-nw"];
   return (
     <div className="pc-finish-swatch" data-finish={finish} data-size={size} aria-hidden="true">
-      {pipes.map((kind, i) => (
-        <span key={i} className="pc-finish-swatch-tile">
+      {size === "md" && <FinishTrim finish={finish} mini />}
+      {SWATCH_PIPES.map((kind, i) => (
+        <span
+          key={i}
+          className="pc-finish-swatch-tile"
+          data-charged={SWATCH_CHARGED.has(i) || undefined}
+          data-node={kind === "fixture" || undefined}
+        >
           <SwatchPipe kind={kind} />
         </span>
       ))}
@@ -372,16 +385,16 @@ export function FinishSwatch({ finish, size = "md" }: { finish: FinishId; size?:
 
 function SwatchPipe({ kind }: { kind: string }) {
   const paths: Record<string, string> = {
-    "elbow-se": "M50 100 V72 Q50 50 72 50 H100",
-    "elbow-sw": "M0 50 H28 Q50 50 50 72 V100",
-    "elbow-ne": "M50 0 V28 Q50 50 72 50 H100",
-    "elbow-nw": "M0 50 H28 Q50 50 50 28 V0",
-    "straight-h": "M0 50 H100",
-    "straight-v": "M50 0 V100",
-    fixture: "M50 0 V100",
+    "elbow-se": "M50 114 V72 Q50 50 72 50 H114",
+    "elbow-sw": "M-14 50 H28 Q50 50 50 72 V114",
+    "elbow-ne": "M50 -14 V28 Q50 50 72 50 H114",
+    "elbow-nw": "M-14 50 H28 Q50 50 50 28 V-14",
+    "straight-h": "M-14 50 H114",
+    "straight-v": "M50 -14 V114",
+    fixture: "M50 -14 V114",
   };
   return (
-    <svg viewBox="0 0 100 100">
+    <svg viewBox="0 0 100 100" overflow="visible">
       <path d={paths[kind]} fill="none" stroke="#5a4a2c" strokeWidth="22" strokeLinecap="butt" opacity="0.35" transform="translate(1.5 3)" />
       <path d={paths[kind]} fill="none" stroke="#c4793f" strokeWidth="20" />
       <path d={paths[kind]} fill="none" stroke="#f8cfa2" strokeWidth="5" opacity="0.9" transform="translate(-3 -3)" />
@@ -551,7 +564,7 @@ export function GloveboxSheet(props: GloveboxSheetProps) {
         ) : (
           <div role="tabpanel" id={`${tabsId}-fp`} aria-labelledby={`${tabsId}-f`} className="pc-glovebox-panel">
             <p className="pc-glovebox-note">
-              Finishes reskin the board tray, trim, and tile backing in Campaign, Daily, and Power Surge. Pipes and fixtures stay exactly as drawn.
+              Finishes reskin the board tray, its hardware, and the tile wells in Campaign, Daily, and Power Surge. Pipes and fixtures stay exactly as drawn.
             </p>
             <ul className="pc-finishes">
               {BOARD_FINISHES.map((finish) => {
