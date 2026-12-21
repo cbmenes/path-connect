@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { GloveboxButton } from "@/components/path-connect/glovebox-button";
 import {
   ArrowLeft,
   ArrowRight,
@@ -394,6 +395,8 @@ export interface TownHubProps {
   onDaily: () => void;
   onSurge: () => void;
   surgeDot?: boolean;
+  onGlovebox: () => void;
+  gloveboxDot?: boolean;
   onToggleSound: () => void;
   onToggleMenu: () => void;
   rallyStrip?: ReactNode;
@@ -438,16 +441,6 @@ export function TownHub(props: TownHubProps) {
         <div className="pc-town-tools">
           <button
             type="button"
-            className="pc-surge-pill"
-            aria-label={props.surgeDot ? "Power Surge arcade mode, new" : "Power Surge arcade mode"}
-            onClick={props.onSurge}
-          >
-            <Zap aria-hidden="true" />
-            Surge
-            {props.surgeDot && <span className="pc-surge-dot" aria-hidden="true" />}
-          </button>
-          <button
-            type="button"
             className="pc-icon-btn"
             aria-label={props.dailyDone ? "Daily puzzle, done today" : "Daily puzzle"}
             onClick={props.onDaily}
@@ -457,7 +450,18 @@ export function TownHub(props: TownHubProps) {
           </button>
           <button
             type="button"
-            className="pc-icon-btn"
+            className="pc-surge-pill"
+            aria-label={props.surgeDot ? "Power Surge arcade mode, new" : "Power Surge arcade mode"}
+            onClick={props.onSurge}
+          >
+            <Zap aria-hidden="true" />
+            Surge
+            {props.surgeDot && <span className="pc-surge-dot" aria-hidden="true" />}
+          </button>
+          <GloveboxButton unread={props.gloveboxDot ?? false} onOpen={props.onGlovebox} />
+          <button
+            type="button"
+            className="pc-icon-btn pc-town-sound"
             aria-label={props.muted ? "Unmute sound" : "Mute sound"}
             aria-pressed={props.muted}
             onClick={props.onToggleSound}

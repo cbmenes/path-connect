@@ -139,6 +139,25 @@ import {
   type WeekendRally,
 } from "@/lib/path-connect/rally";
 import { RallyCallouts, RallyModal, RallyStrip } from "@/components/path-connect/rally-ui";
+import {
+  DEFAULT_FINISH,
+  EMPTY_GLOVEBOX,
+  demoGlovebox,
+  equipFinish,
+  gloveboxDemoFromSearch,
+  hasUnread,
+  markAllSeen,
+  readGlovebox,
+  settleGlovebox,
+  unlockToast,
+  unreadIds,
+  writeGlovebox,
+  type FinishId,
+  type GloveboxSnapshot,
+  type GloveboxState,
+  type UnlockToast,
+} from "@/lib/path-connect/glovebox";
+import { GloveboxSheet, GloveboxToast, type GloveboxTab } from "@/components/path-connect/glovebox-ui";
 import { interstitialAds } from "@/lib/path-connect/interstitial-ad";
 import { interstitialStep, shouldShowInterstitial } from "@/lib/path-connect/interstitial";
 import { ALL_LEVELS_OPEN, captureDevUnlock, devUnlockAll, readProgress, writeProgress, type Progress } from "@/lib/path-connect/progress";
@@ -387,6 +406,18 @@ export function PathConnectGame() {
   const [rallyOpen, setRallyOpen] = useState(false);
   const [rallyNow, setRallyNow] = useState(() => new Date());
   const [rallyCallouts, setRallyCallouts] = useState<string[]>([]);
+  const [glovebox, setGlovebox] = useState<GloveboxState>(EMPTY_GLOVEBOX);
+  const gloveboxRef = useRef(glovebox);
+  gloveboxRef.current = glovebox;
+  /** `?glovebox=demo`: everything unlocked in memory, nothing written. */
+  const [gloveboxDemo, setGloveboxDemo] = useState(false);
+  const [demoFinish, setDemoFinish] = useState<FinishId>(DEFAULT_FINISH);
+  const [demoSeen, setDemoSeen] = useState(false);
+  const [gloveboxOpen, setGloveboxOpen] = useState<{ tab: GloveboxTab; fresh: ReadonlySet<string> } | null>(null);
+  const [gloveboxSnap, setGloveboxSnap] = useState<GloveboxSnapshot | null>(null);
+  const [gloveboxToast, setGloveboxToast] = useState<(UnlockToast & { done?: boolean }) | null>(null);
+  const gloveboxToastTimerRef = useRef<number | null>(null);
+  const gloveboxDemoRef = useRef(false);
   const [adStep, setAdStep] = useState<"offer" | "playing" | null>(null);
   const [launched, setLaunched] = useState(false);
   const [lesson, setLesson] = useState<1 | 2 | null>(null);
@@ -704,6 +735,13 @@ export function PathConnectGame() {
     surgeDiscoveryRef.current = discovery;
     setSurgeDiscovery(discovery);
     if (discovery.opened) writeSurgeDiscovery(discovery);
+    const savedGlovebox = readGlovebox();
+    gloveboxRef.current = savedGlovebox;
+    setGlovebox(savedGlovebox);
+    setDemoFinish(savedGlovebox.finish);
+    const demo = gloveboxDemoFromSearch(window.location.search);
+    gloveboxDemoRef.current = demo;
+    setGloveboxDemo(demo);
     const removed = readAdsRemoved();
     adsRemovedRef.current = removed;
     setAdsRemoved(removed);
@@ -719,6 +757,7 @@ export function PathConnectGame() {
       trackTown("town_intro_shown");
     } else if (first === "town") setScreen("town");
     setSourceTip(needsSourceTip());
+    syncGlovebox(false);
     setLaunched(true);
     // Read once after mount, so the server render and the first client render match.
     // A layout effect, so the saved level is on screen at the first paint and level 1 never flashes.
@@ -997,6 +1036,68 @@ export function PathConnectGame() {
     writeRally(next);
   }
 
+  function saveGlovebox(next: GloveboxState) {
+    gloveboxRef.current = next;
+    setGlovebox(next);
+    if (!gloveboxDemoRef.current) writeGlovebox(next);
+  }
+
+  function gloveboxSnapshot(): GloveboxSnapshot {
+    const surge = readSurgeStats();
+    const streakNow = streakRef.current;
+    return {
+      completed: completedLevels(progressRef.current.unlocked, townFlagsRef.current.routeCompleteSeen),
+      dailyDays: Object.keys(readStats().days).length,
+      surgeBest: surge.bestScore,
+      surgeRuns: surge.totalRuns,
+      bestStreak: streakNow.bestStreak,
+      hintBank: streakNow.hintBank,
+      rally: rallyRef.current,
+    };
+  }
+
+  /** Picks up anything newly earned. After a clear, a new finish or keepsake gets a toast. */
+  function syncGlovebox(announce: boolean, delay = WIN_FEEDBACK_MS + 900) {
+    const settled = settleGlovebox(gloveboxRef.current, gloveboxSnapshot());
+    if (settled.newly.length === 0) return;
+    saveGlovebox(settled.state);
+    const toast = announce ? unlockToast(settled.newly) : null;
+    if (!toast) return;
+    if (gloveboxToastTimerRef.current !== null) window.clearTimeout(gloveboxToastTimerRef.current);
+    gloveboxToastTimerRef.current = window.setTimeout(() => {
+      gloveboxToastTimerRef.current = null;
+      setGloveboxToast(toast);
+    }, delay);
+  }
+
+  function openGlovebox(tab: GloveboxTab = "keepsakes") {
+    closeTownPanels();
+    setGloveboxToast(null);
+    setGloveboxSnap(gloveboxSnapshot());
+    setGloveboxOpen({ tab, fresh: new Set(unreadIds(gloveboxRef.current)) });
+    if (gloveboxDemoRef.current) setDemoSeen(true);
+    else saveGlovebox(markAllSeen(gloveboxRef.current));
+  }
+
+  function equipBoardFinish(id: FinishId) {
+    if (gloveboxDemoRef.current) {
+      setDemoFinish(id);
+      return;
+    }
+    saveGlovebox(equipFinish(gloveboxRef.current, id));
+  }
+
+  function onGloveboxToastAction() {
+    const toast = gloveboxToast;
+    if (!toast) return;
+    if (toast.finish) {
+      equipBoardFinish(toast.finish);
+      setGloveboxToast({ ...toast, done: true });
+      return;
+    }
+    openGlovebox("keepsakes");
+  }
+
   function applyRallyAward(result: RallyAwardResult) {
     saveRally(result.state);
     if (result.hintsGranted > 0) {
@@ -1153,6 +1254,7 @@ export function PathConnectGame() {
     setSurgeRuns(runs);
     const discovery = settleSurgeDiscovery(surgeDiscoveryRef.current, runs);
     if (discovery !== surgeDiscoveryRef.current) saveSurgeDiscovery(discovery);
+    syncGlovebox(true, 500);
     if (to === "road") {
       openRoad();
       return;
@@ -1374,6 +1476,7 @@ export function PathConnectGame() {
           preview: rallyPreviewRef.current,
         }),
       );
+      syncGlovebox(true);
       if (shouldOfferReminder({ supported: reminderSupported(), counted: finish.counted, prefs: reminderRef.current })) {
         // After the win effect and the result panel have had a moment on screen.
         if (reminderOfferTimerRef.current !== null) window.clearTimeout(reminderOfferTimerRef.current);
@@ -1433,6 +1536,7 @@ export function PathConnectGame() {
           preview: rallyPreviewRef.current,
         }),
       );
+      syncGlovebox(true);
       scheduleInterstitial(levelId);
       recordPlayDay();
       queueReviewPrompt(levelId, Math.max(levelId, opened - 1));
@@ -1629,6 +1733,10 @@ export function PathConnectGame() {
         else surgeBackRef.current?.();
         return true;
       }
+      if (gloveboxOpen) {
+        setGloveboxOpen(null);
+        return true;
+      }
       const action = androidBackAction({
         exitConfirm,
         removeOffer,
@@ -1700,6 +1808,7 @@ export function PathConnectGame() {
     return () => setAndroidBackHandler(null);
   }, [
     surgeOpen,
+    gloveboxOpen,
     exitConfirm,
     removeOffer,
     interstitialLevel,
@@ -1807,12 +1916,19 @@ export function PathConnectGame() {
     />
   );
 
+  const gloveboxView = gloveboxDemo
+    ? demoGlovebox({ ...glovebox, finish: demoFinish }, rally.stamps)
+    : { state: glovebox, stamps: rally.stamps };
+  const boardFinish = gloveboxView.state.finish;
+  const gloveboxUnread = gloveboxDemo ? !demoSeen : hasUnread(glovebox);
+
   return (
     <div
       className="path-connect min-h-dvh"
       data-style="cozy"
       data-theme={theme.id}
       data-screen={screen}
+      data-finish={boardFinish === DEFAULT_FINISH ? undefined : boardFinish}
       data-banner={(BOTTOM_BANNER_ACTIVE && !adsRemoved) || undefined}
     >
       {surgeOpen && (
@@ -1829,6 +1945,7 @@ export function PathConnectGame() {
             backRef={surgeBackRef}
             rallyStrip={rallyStrip}
             onBoardCleared={awardSurgeRallyBoard}
+            finish={boardFinish}
           />
         </Suspense>
       )}
@@ -1851,6 +1968,8 @@ export function PathConnectGame() {
           onDaily={openDaily}
           onSurge={openSurge}
           surgeDot={showSurgeDot}
+          onGlovebox={() => openGlovebox()}
+          gloveboxDot={gloveboxUnread}
           onToggleSound={() => setMuted((value) => !value)}
           onToggleMenu={() => {
             setPickerOpen(false);
@@ -2440,6 +2559,21 @@ export function PathConnectGame() {
       {intro === "full" && <OpeningIntro onDone={finishIntro} />}
       {rallyOpen && rallyActive && (
         <RallyModal rally={rally} now={rallyNow} onClose={() => setRallyOpen(false)} />
+      )}
+      {gloveboxOpen && !surgeOpen && (
+        <GloveboxSheet
+          state={gloveboxView.state}
+          stamps={gloveboxView.stamps}
+          snapshot={gloveboxSnap ?? gloveboxSnapshot()}
+          fresh={gloveboxOpen.fresh}
+          demo={gloveboxDemo}
+          initialTab={gloveboxOpen.tab}
+          onEquip={equipBoardFinish}
+          onClose={() => setGloveboxOpen(null)}
+        />
+      )}
+      {gloveboxToast && !gloveboxOpen && !surgeOpen && !moment && !intro && qaArrival === null && (
+        <GloveboxToast toast={gloveboxToast} onAction={onGloveboxToastAction} onClose={() => setGloveboxToast(null)} />
       )}
       {calendarOpen && (
         <DailyCalendar

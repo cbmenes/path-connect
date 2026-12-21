@@ -48,6 +48,7 @@ import {
   type SurgeStats,
 } from "@/lib/path-connect/surge";
 import { generateSurgeBoard, type SurgeBoard } from "@/lib/path-connect/surge-generator";
+import { DEFAULT_FINISH, type FinishId } from "@/lib/path-connect/glovebox";
 
 type SurgePhase = "intro" | "play" | "overtime" | "ad" | "summary" | "break";
 type ExitTarget = "campaign" | "road";
@@ -100,6 +101,8 @@ export interface SurgeModeProps {
   rallyStrip?: ReactNode;
   /** Awards Rally Miles for a cleared Surge board and returns any tier callouts. */
   onBoardCleared?: () => string[];
+  /** The Glovebox board finish. Classic Diner is the plain tray. */
+  finish?: FinishId;
 }
 
 const CALLOUT_MS = 1250;
@@ -445,6 +448,7 @@ export default function SurgeMode(props: SurgeModeProps) {
       className="path-connect pc-surge min-h-dvh"
       data-style="cozy"
       data-theme={theme}
+      data-finish={props.finish && props.finish !== DEFAULT_FINISH ? props.finish : undefined}
       data-phase={phase}
       data-urgent={urgent || undefined}
       data-qa-seed={import.meta.env.DEV ? run?.seed : undefined}
