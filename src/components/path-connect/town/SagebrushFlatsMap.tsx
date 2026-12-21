@@ -1,6 +1,7 @@
 import { type ComponentType, type ReactNode, type SVGProps } from "react";
 import { Bunting } from "./bluebird-lake-kit";
 import { WorkTruck } from "./kit";
+import { RestoredAmbient } from "./ambient";
 import { buildingJobs } from "./maple-falls";
 import { FreightHouse } from "./FreightHouse";
 import { FireStationNo1 } from "./FireStationNo1";
@@ -403,6 +404,14 @@ export function SagebrushFlatsMap({ completedLevels, ...svg }: SagebrushFlatsMap
             fill="rgb(80 48 28 / 0.22)"
           />
           <Art completedJobs={jobs} x={left} y={top} width={slot.width} height={h} />
+          <RestoredAmbient
+            buildingId={building.id}
+            jobs={jobs}
+            cx={slot.cx}
+            top={top}
+            width={slot.width}
+            height={h}
+          />
         </g>
       ),
     });

@@ -2,6 +2,7 @@ import { type ComponentType, type ReactNode, type SVGProps } from "react";
 import { Bunting, Ripples, Sparkles } from "./bluebird-lake-kit";
 import { ScrubTuft } from "./cedar-hollow-kit";
 import { LampPost, Sedan, WorkTruck } from "./kit";
+import { RestoredAmbient } from "./ambient";
 import { buildingJobs } from "./maple-falls";
 import {
   GLOW,
@@ -397,6 +398,14 @@ export function RivertonMap({ completedLevels, ...svg }: RivertonMapProps) {
             />
           )}
           <Art completedJobs={jobs} x={left} y={top} width={slot.width} height={h} />
+          <RestoredAmbient
+            buildingId={building.id}
+            jobs={jobs}
+            cx={slot.cx}
+            top={top}
+            width={slot.width}
+            height={h}
+          />
         </g>
       ),
     });

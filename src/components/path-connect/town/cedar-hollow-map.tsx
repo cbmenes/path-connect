@@ -1,4 +1,5 @@
 import { useId, type ComponentType, type ReactNode, type SVGProps } from "react";
+import { RestoredAmbient } from "./ambient";
 import {
   CEDAR,
   CEDAR_DARK,
@@ -1573,6 +1574,14 @@ export function CedarHollowMap({ completedLevels, ...svg }: CedarHollowMapProps)
             completedJobs={jobs}
             x={slot.cx - slot.width / 2}
             y={top}
+            width={slot.width}
+            height={h}
+          />
+          <RestoredAmbient
+            buildingId={building.id}
+            jobs={jobs}
+            cx={slot.cx}
+            top={top}
             width={slot.width}
             height={h}
           />

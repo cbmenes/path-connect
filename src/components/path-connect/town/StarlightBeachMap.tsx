@@ -2,6 +2,7 @@ import { type ComponentType, type ReactNode, type SVGProps } from "react";
 import { BeachUmbrella, Bunting, Piling, Ripples, Sailboat, Sparkles } from "./bluebird-lake-kit";
 import { PalmTree, PeriodSedan } from "./harmony-kit";
 import { WorkTruck } from "./kit";
+import { RestoredAmbient } from "./ambient";
 import { buildingJobs } from "./maple-falls";
 import { GLOW, GLOW_DEEP, GLOW_SOFT, GOLD, GRAY, mix, useMapSvgId } from "./palette";
 import { StringLights } from "./riverton-kit";
@@ -376,6 +377,14 @@ export function StarlightBeachMap({ completedLevels, ...svg }: StarlightBeachMap
           fill={slot.side > 0 ? "rgb(20 60 62 / 0.2)" : "rgb(80 56 36 / 0.2)"}
         />
         <Art completedJobs={jobs} x={left} y={top} width={slot.width} height={h} />
+        <RestoredAmbient
+          buildingId={building.id}
+          jobs={jobs}
+          cx={slot.cx}
+          top={top}
+          width={slot.width}
+          height={h}
+        />
       </g>,
     );
     add(
