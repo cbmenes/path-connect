@@ -97,6 +97,9 @@ export interface SurgeModeProps {
   onRemoveAds: () => void;
   /** Set to this screen's Android back action while it is open. */
   backRef: MutableRefObject<(() => void) | null>;
+  rallyStrip?: ReactNode;
+  /** Awards Rally Miles for a cleared Surge board and returns any tier callouts. */
+  onBoardCleared?: () => string[];
 }
 
 const CALLOUT_MS = 1250;
@@ -347,6 +350,8 @@ export default function SurgeMode(props: SurgeModeProps) {
     playSurgeChime(mutedRef.current, tier, board.spec.boss);
     if (golden) playGoldenBonus(mutedRef.current);
     if (!prefersReducedMotion()) setFlash((value) => value + 1);
+    const rallyLines = props.onBoardCleared?.() ?? [];
+    for (const line of rallyLines) callout(line, "info");
   }
 
   function onRotate(index: number) {
@@ -469,6 +474,7 @@ export default function SurgeMode(props: SurgeModeProps) {
           {muted ? <VolumeX aria-hidden="true" /> : <Volume2 aria-hidden="true" />}
         </button>
       </header>
+      {props.rallyStrip}
 
       {run && board && phase !== "intro" && (
         <main className="pc-surge-main">
@@ -536,6 +542,7 @@ export default function SurgeMode(props: SurgeModeProps) {
         <SurgeSummary
           finished={finished}
           stats={stats}
+          rallyStrip={props.rallyStrip}
           onPlayAgain={playAgain}
           onCampaign={() => props.onExit("campaign")}
           onRoad={() => props.onExit("road")}
@@ -932,6 +939,7 @@ function OvertimeOffer(props: {
 function SurgeSummary(props: {
   finished: Finished;
   stats: SurgeStats;
+  rallyStrip?: ReactNode;
   onPlayAgain: () => void;
   onCampaign: () => void;
   onRoad: () => void;
@@ -994,6 +1002,7 @@ function SurgeSummary(props: {
             )}
           </p>
         </div>
+        {props.rallyStrip}
         <p className="pc-surge-bests tabular">
           Best {points(props.stats.bestScore)} pts · {props.stats.bestBoards} boards
         </p>
