@@ -106,7 +106,7 @@ function growTree(spec: SurgeBoardSpec, rand: () => number, wantGolden: boolean)
     for (let step = 0; step < target; step++) {
       const open = DIRS.filter((dir) => free(at[0] + dir.dr, at[1] + dir.dc));
       if (open.length === 0) break;
-      const dir = heading && open.includes(heading) && rand() > 0.6 ? heading : pick(open);
+      const dir: (typeof DIRS)[number] = heading && open.includes(heading) && rand() > 0.6 ? heading : pick(open);
       const next: Coord = [at[0] + dir.dr, at[1] + dir.dc];
       const nextKey = keyOf(next[0], next[1]);
       const atKey = keyOf(at[0], at[1]);
