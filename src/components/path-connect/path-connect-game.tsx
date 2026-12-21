@@ -185,7 +185,7 @@ import {
 import { rewardedAds } from "@/lib/path-connect/rewarded-ad";
 import { pulseHaptic } from "@/lib/path-connect/haptics";
 import { energizedNewPower, newlyEnergizedIndices } from "@/lib/path-connect/pipe-feedback";
-import { playLock, playTurn, playWin } from "@/lib/path-connect/sound";
+import { installAudioUnlock, playLock, playTurn, playWin } from "@/lib/path-connect/sound";
 import { lessonCopy, themeById, type CircuitTheme, type ThemeId } from "@/lib/path-connect/styles";
 import { Surroundings } from "@/components/path-connect/surroundings";
 import { TileArt } from "@/components/path-connect/tile-art";
@@ -485,6 +485,8 @@ export function PathConnectGame() {
   useEffect(() => {
     setReminder(readReminderPrefs());
   }, []);
+
+  useEffect(() => installAudioUnlock(), []);
 
   // A WebView can stay alive past midnight. Pick up the new local date on resume or within a minute.
   useEffect(() => {

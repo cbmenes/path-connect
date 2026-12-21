@@ -4,6 +4,9 @@ import type { ThemeId } from "./styles.ts";
 
 let context: AudioContext | null = null;
 
+/** Scheduling a hair ahead of `currentTime` keeps WebKit from skipping the attack. */
+export const LOOKAHEAD = 0.005;
+
 function audio(): AudioContext | null {
   if (typeof window === "undefined") return null;
   const Ctx =
@@ -15,23 +18,56 @@ function audio(): AudioContext | null {
 }
 
 /**
- * Safari drops a short click if it is scheduled at `currentTime` while the
- * context is still suspended: `resume()` finishes after the click has elapsed.
- * Schedule immediately when the context is already running; otherwise wait.
+ * Returns the shared context, resumed and ready to schedule at the returned
+ * `now`. WebKit only unlocks audio when `resume()` is called synchronously
+ * inside the user gesture, so this must never be deferred behind a promise.
+ * Nodes scheduled while the context is still resuming play once it runs.
  */
-export function withRunningAudio(ctx: AudioContext, play: (now: number) => void): void {
-  const start = () => {
+export function readyAudio(): { ctx: AudioContext; now: number } | null {
+  const ctx = audio();
+  if (!ctx) return null;
+  if (ctx.state === "suspended") void ctx.resume().catch(() => {});
+  return { ctx, now: ctx.currentTime + LOOKAHEAD };
+}
+
+/**
+ * Unlocks the shared context on the first pointer, touch, or key press by
+ * resuming it and playing a one-sample silent buffer inside that gesture.
+ * Returns a function that removes the listeners.
+ */
+export function installAudioUnlock(
+  target: Pick<EventTarget, "addEventListener" | "removeEventListener"> | undefined = typeof window ===
+  "undefined"
+    ? undefined
+    : window,
+): () => void {
+  if (!target) return () => {};
+  const events = ["pointerdown", "touchstart", "keydown"] as const;
+  const options = { capture: true, passive: true } as const;
+  const unlock = () => {
+    remove();
     try {
-      play(ctx.currentTime);
+      const ready = readyAudio();
+      if (!ready) return;
+      const { ctx, now } = ready;
+      const src = ctx.createBufferSource();
+      src.buffer = ctx.createBuffer(1, 1, ctx.sampleRate);
+      src.connect(ctx.destination);
+      src.start(now);
     } catch {
-      // A closed context should not block the turn.
+      // Audio stays locked; each sound still resumes the context itself.
     }
   };
-  if (ctx.state === "suspended") {
-    void ctx.resume().then(start, () => {});
-    return;
-  }
-  start();
+  const remove = () => {
+    for (const type of events) target.removeEventListener(type, unlock, options);
+  };
+  for (const type of events) target.addEventListener(type, unlock, options);
+  return remove;
+}
+
+/** Test helper: forget the shared context. */
+export function resetAudio(): void {
+  context = null;
 }
 
 /** Nearby pitches so consecutive quarter-turns do not click on the same note. */
@@ -65,7 +101,14 @@ export function scheduleTurnSound(
   warmth.frequency.value = 5200;
   warmth.Q.value = 0.55;
   warmth.connect(destination);
-  const tick = hiss(ctx, warmth, { at: when, length: 0.026, peak: 0.15, filter: "highpass", freq: 1900 });
+  const tick = hiss(ctx, warmth, {
+    at: when,
+    length: 0.026,
+    peak: 0.15,
+    filter: "highpass",
+    freq: 1900,
+    attack: 0,
+  });
   const body = ping(ctx, warmth, {
     type: "triangle",
     freq: freq * 0.92,
@@ -88,10 +131,13 @@ export function scheduleTurnSound(
   return Math.max(tick, body, thump);
 }
 
+/** How far the lock chime's upper note trails the root, so the fifth is heard ascending. */
+export const LOCK_FIFTH_DELAY = 0.065;
+
 /**
- * A tight mechanical latch plus a warm harmonic fifth when a turn newly feeds
- * tiles or fixtures. Distinctly richer than the dry unpowered click, and short
- * enough for rapid tapping.
+ * A tight mechanical latch, then a warm two-note chime rising a fifth (G4 to
+ * D5) when a turn newly feeds tiles or fixtures. Distinctly richer than the
+ * dry unpowered click, and short enough for rapid tapping.
  */
 export function scheduleLockSound(ctx: BaseAudioContext, destination: AudioNode, when: number): number {
   const warmth = ctx.createBiquadFilter();
@@ -105,6 +151,7 @@ export function scheduleLockSound(ctx: BaseAudioContext, destination: AudioNode,
     peak: 0.17,
     filter: "highpass",
     freq: 1600,
+    attack: 0,
   });
   const seat = ping(ctx, warmth, {
     type: "triangle",
@@ -118,17 +165,17 @@ export function scheduleLockSound(ctx: BaseAudioContext, destination: AudioNode,
   });
   const chime = ping(ctx, warmth, {
     freq: 392,
-    at: when + 0.01,
+    at: when + 0.008,
     peak: 0.2,
-    decay: 0.16,
-    attack: 0.006,
+    decay: 0.13,
+    attack: 0.005,
   });
   const fifth = ping(ctx, warmth, {
     freq: 587.33,
-    at: when + 0.018,
-    peak: 0.16,
+    at: when + LOCK_FIFTH_DELAY,
+    peak: 0.18,
     decay: 0.15,
-    attack: 0.008,
+    attack: 0.005,
   });
   return Math.max(latch, seat, chime, fifth);
 }
@@ -136,10 +183,9 @@ export function scheduleLockSound(ctx: BaseAudioContext, destination: AudioNode,
 export function playTurn(muted: boolean) {
   if (muted) return;
   try {
-    const ctx = audio();
-    if (!ctx) return;
-    const freq = nextTurnPitch();
-    withRunningAudio(ctx, (now) => scheduleTurnSound(ctx, ctx.destination, now, freq));
+    const ready = readyAudio();
+    if (!ready) return;
+    scheduleTurnSound(ready.ctx, ready.ctx.destination, ready.now, nextTurnPitch());
   } catch {
     // Missing audio should not block a turn.
   }
@@ -148,9 +194,9 @@ export function playTurn(muted: boolean) {
 export function playLock(muted: boolean) {
   if (muted) return;
   try {
-    const ctx = audio();
-    if (!ctx) return;
-    withRunningAudio(ctx, (now) => scheduleLockSound(ctx, ctx.destination, now));
+    const ready = readyAudio();
+    if (!ready) return;
+    scheduleLockSound(ready.ctx, ready.ctx.destination, ready.now);
   } catch {
     // Missing audio should not block a connection.
   }
@@ -177,6 +223,21 @@ function noise(ctx: BaseAudioContext): AudioBuffer {
   return buffer;
 }
 
+/**
+ * Starts at `peak` (clicks) or rises linearly from zero (softer voices), then
+ * decays exponentially. WebKit mishandles exponential ramps that begin near
+ * zero over a few milliseconds, so the attack never uses one.
+ */
+function envelope(gain: AudioParam, at: number, attack: number, peak: number, end: number) {
+  if (attack <= 0.003) {
+    gain.setValueAtTime(peak, at);
+  } else {
+    gain.setValueAtTime(0, at);
+    gain.linearRampToValueAtTime(peak, at + attack);
+  }
+  gain.exponentialRampToValueAtTime(SILENT, end);
+}
+
 /** A struck or plucked voice: quick rise, then an exponential fade. */
 function ping(
   ctx: BaseAudioContext,
@@ -190,9 +251,7 @@ function ping(
   osc.type = opts.type ?? "sine";
   osc.frequency.setValueAtTime(opts.freq, opts.at);
   if (opts.glideTo) osc.frequency.exponentialRampToValueAtTime(opts.glideTo, opts.at + (opts.glide ?? 0.05));
-  amp.gain.setValueAtTime(SILENT, opts.at);
-  amp.gain.exponentialRampToValueAtTime(opts.peak, opts.at + attack);
-  amp.gain.exponentialRampToValueAtTime(SILENT, end);
+  envelope(amp.gain, opts.at, attack, opts.peak, end);
   osc.connect(amp);
   amp.connect(out);
   osc.start(opts.at);
@@ -225,9 +284,7 @@ function hiss(
   if (opts.sweepTo) filter.frequency.exponentialRampToValueAtTime(opts.sweepTo, opts.at + opts.length * 0.6);
   const amp = ctx.createGain();
   const attack = opts.attack ?? 0.004;
-  amp.gain.setValueAtTime(SILENT, opts.at);
-  amp.gain.exponentialRampToValueAtTime(opts.peak, opts.at + attack);
-  amp.gain.exponentialRampToValueAtTime(SILENT, end);
+  envelope(amp.gain, opts.at, attack, opts.peak, end);
   src.connect(filter);
   filter.connect(amp);
   amp.connect(out);
@@ -367,9 +424,9 @@ export function scheduleWinSound(ctx: BaseAudioContext, destination: AudioNode, 
 export function playWin(muted: boolean, theme: ThemeId) {
   if (muted) return;
   try {
-    const ctx = audio();
-    if (!ctx) return;
-    withRunningAudio(ctx, (now) => scheduleWinSound(ctx, ctx.destination, theme, now));
+    const ready = readyAudio();
+    if (!ready) return;
+    scheduleWinSound(ready.ctx, ready.ctx.destination, theme, ready.now);
   } catch {
     // Missing audio should not block the win state.
   }
