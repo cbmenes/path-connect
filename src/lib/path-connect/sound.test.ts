@@ -147,7 +147,7 @@ describe("pipe turn sounds", () => {
     assert.ok(stops.length > 0);
     assert.ok(end - start < 0.1, `click ends at ${end - start}s`);
     const peak = Math.max(...gains);
-    assert.ok(peak >= 0.12 && peak <= 0.16, `click peaks at ${peak}`);
+    assert.ok(peak >= 0.045 && peak <= 0.055, `click peaks at ${peak}`);
   });
 
   test("a live lock is warmer, louder, and longer than a dry click", () => {
@@ -160,7 +160,7 @@ describe("pipe turn sounds", () => {
     const clickPeak = Math.max(...click.gains);
     const lockPeak = Math.max(...lock.gains);
     assert.ok(lockPeak > clickPeak, `lock peak ${lockPeak} vs click peak ${clickPeak}`);
-    assert.ok(lockPeak >= 0.16 && lockPeak <= 0.22, `lock peaks at ${lockPeak}`);
+    assert.ok(lockPeak >= 0.065 && lockPeak <= 0.08, `lock peaks at ${lockPeak}`);
   });
 
   test("a live lock chimes two notes rising a fifth", () => {

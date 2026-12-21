@@ -104,7 +104,7 @@ export function scheduleTurnSound(
   const tick = hiss(ctx, warmth, {
     at: when,
     length: 0.026,
-    peak: 0.15,
+    peak: 0.052,
     filter: "highpass",
     freq: 1900,
     attack: 0,
@@ -115,7 +115,7 @@ export function scheduleTurnSound(
     glideTo: freq * 0.62,
     glide: 0.032,
     at: when,
-    peak: 0.13,
+    peak: 0.046,
     decay: 0.046,
     attack: 0.002,
   });
@@ -124,7 +124,7 @@ export function scheduleTurnSound(
     glideTo: 96,
     glide: 0.038,
     at: when,
-    peak: 0.09,
+    peak: 0.032,
     decay: 0.048,
     attack: 0.002,
   });
@@ -148,7 +148,7 @@ export function scheduleLockSound(ctx: BaseAudioContext, destination: AudioNode,
   const latch = hiss(ctx, warmth, {
     at: when,
     length: 0.028,
-    peak: 0.17,
+    peak: 0.06,
     filter: "highpass",
     freq: 1600,
     attack: 0,
@@ -159,21 +159,21 @@ export function scheduleLockSound(ctx: BaseAudioContext, destination: AudioNode,
     glideTo: 152,
     glide: 0.042,
     at: when,
-    peak: 0.15,
+    peak: 0.053,
     decay: 0.058,
     attack: 0.002,
   });
   const chime = ping(ctx, warmth, {
     freq: 392,
     at: when + 0.008,
-    peak: 0.2,
+    peak: 0.072,
     decay: 0.13,
     attack: 0.005,
   });
   const fifth = ping(ctx, warmth, {
     freq: 587.33,
     at: when + LOCK_FIFTH_DELAY,
-    peak: 0.18,
+    peak: 0.066,
     decay: 0.15,
     attack: 0.005,
   });
