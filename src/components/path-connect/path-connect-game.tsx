@@ -89,6 +89,7 @@ import {
   rowCol,
 } from "@/lib/path-connect/logic";
 import {
+  FREE_HINTS,
   hintOffer,
   keepUses,
   pickHint,
@@ -98,6 +99,30 @@ import {
   type Hint,
   type HintUses,
 } from "@/lib/path-connect/hint";
+import { readSurgeStats } from "@/lib/path-connect/surge";
+import {
+  EMPTY_STREAK,
+  EMPTY_SURGE_DISCOVERY,
+  goldenSparkActive,
+  markSurgeNudgeSeen,
+  markSurgeOpened,
+  readStreak,
+  readSurgeDiscovery,
+  recordCampaignSolve,
+  resetStreakOnHint,
+  settleSurgeDiscovery,
+  spendHintBank,
+  streakWinCallout,
+  surgeDotVisible,
+  surgeWinNudgeVisible,
+  voltagePillLabel,
+  voltageTier,
+  writeStreak,
+  writeSurgeDiscovery,
+  type CampaignStreak,
+  type StreakReward,
+  type SurgeDiscovery,
+} from "@/lib/path-connect/streak";
 import { interstitialAds } from "@/lib/path-connect/interstitial-ad";
 import { interstitialStep, shouldShowInterstitial } from "@/lib/path-connect/interstitial";
 import { ALL_LEVELS_OPEN, captureDevUnlock, devUnlockAll, readProgress, writeProgress, type Progress } from "@/lib/path-connect/progress";
@@ -328,6 +353,15 @@ export function PathConnectGame() {
   const [hintUses, setHintUses] = useState<HintUses>({});
   const hintUsesRef = useRef(hintUses);
   const [hint, setHint] = useState<Hint | null>(null);
+  const [streak, setStreak] = useState<CampaignStreak>(EMPTY_STREAK);
+  const streakRef = useRef(streak);
+  streakRef.current = streak;
+  const [streakReward, setStreakReward] = useState<StreakReward | null>(null);
+  const [voltageTip, setVoltageTip] = useState(false);
+  const [surgeDiscovery, setSurgeDiscovery] = useState<SurgeDiscovery>(EMPTY_SURGE_DISCOVERY);
+  const surgeDiscoveryRef = useRef(surgeDiscovery);
+  surgeDiscoveryRef.current = surgeDiscovery;
+  const [surgeRuns, setSurgeRuns] = useState(0);
   const [adStep, setAdStep] = useState<"offer" | "playing" | null>(null);
   const [launched, setLaunched] = useState(false);
   const [lesson, setLesson] = useState<1 | 2 | null>(null);
@@ -405,7 +439,17 @@ export function PathConnectGame() {
   // The pulse sweeps the whole path in about a third of a second on any board size.
   const waveStep = flowPath && flowPath.length > 1 ? Math.min(36, 320 / (flowPath.length - 1)) : 0;
   const boardKey = mode === "daily" ? `daily:${todayKey}` : `level:${levelId}`;
-  const offer = hintOffer(hintUses[boardKey] ?? 0, adsRemoved);
+  const hintsUsed = hintUses[boardKey] ?? 0;
+  const baseOffer = hintOffer(hintsUsed, adsRemoved);
+  const offer =
+    mode === "levels" && baseOffer === "ad" && streak.hintBank > 0 ? "free" : baseOffer;
+  const sparkTrail = mode === "levels" && goldenSparkActive(streak);
+  const showVoltagePill = mode === "levels" && voltageTier(streak.current) !== "hidden";
+  const showSurgeDot = surgeDotVisible(surgeDiscovery, surgeRuns);
+  const showSurgeWinNudge =
+    phase === "won" &&
+    mode === "levels" &&
+    surgeWinNudgeVisible({ levelId, discovery: surgeDiscovery, totalRuns: surgeRuns });
   const hintTile = hint && phase === "play" ? level.tiles[hint.index] : undefined;
   const hintLeft =
     hint && hintTile ? turnsToSolve(hintTile.kind, spins[hint.index] ?? hintTile.initial, hintTile.solution) : 0;
@@ -590,6 +634,15 @@ export function PathConnectGame() {
     setProgress(saved);
     hintUsesRef.current = readHintUses();
     setHintUses(hintUsesRef.current);
+    const savedStreak = readStreak();
+    streakRef.current = savedStreak;
+    setStreak(savedStreak);
+    const runs = readSurgeStats().totalRuns;
+    setSurgeRuns(runs);
+    const discovery = settleSurgeDiscovery(readSurgeDiscovery(), runs);
+    surgeDiscoveryRef.current = discovery;
+    setSurgeDiscovery(discovery);
+    if (discovery.opened) writeSurgeDiscovery(discovery);
     const removed = readAdsRemoved();
     adsRemovedRef.current = removed;
     setAdsRemoved(removed);
@@ -804,6 +857,8 @@ export function PathConnectGame() {
     setResult(null);
     closeAd();
     setHint(null);
+    setStreakReward(null);
+    setVoltageTip(false);
     setTapFx(null);
     setEnergizeFx(null);
     requestAnimationFrame(() => {
@@ -866,6 +921,24 @@ export function PathConnectGame() {
     hintUsesRef.current = kept;
     setHintUses(kept);
     writeHintUses(kept);
+  }
+
+  function saveStreak(next: CampaignStreak) {
+    streakRef.current = next;
+    setStreak(next);
+    writeStreak(next);
+  }
+
+  function saveSurgeDiscovery(next: SurgeDiscovery) {
+    surgeDiscoveryRef.current = next;
+    setSurgeDiscovery(next);
+    writeSurgeDiscovery(next);
+  }
+
+  function dismissSurgeWinNudge() {
+    if (modeRef.current !== "levels" || phaseRef.current !== "won") return;
+    if (levelId !== 3 || surgeDiscoveryRef.current.nudgeSeen) return;
+    saveSurgeDiscovery(markSurgeNudgeSeen(surgeDiscoveryRef.current));
   }
 
   function reset(nextId: number, { keepHints = false } = {}) {
@@ -953,6 +1026,7 @@ export function PathConnectGame() {
   }
 
   function playNextJob() {
+    dismissSurgeWinNudge();
     const next = nextJobLevel(completedLevels(progressRef.current.unlocked, townFlagsRef.current.routeCompleteSeen));
     if (next !== null) playLevel(next);
     else openRoad();
@@ -978,14 +1052,24 @@ export function PathConnectGame() {
     const open = () => {
       setMenuOpen(false);
       setCalendarOpen(false);
+      saveSurgeDiscovery(markSurgeOpened(surgeDiscoveryRef.current));
       setSurgeOpen(true);
     };
     if (holdForInterstitial(open)) return;
     open();
   }
 
+  function trySurgeFromWin() {
+    saveSurgeDiscovery(markSurgeOpened(surgeDiscoveryRef.current));
+    openSurge();
+  }
+
   function exitSurge(to: "campaign" | "road") {
     setSurgeOpen(false);
+    const runs = readSurgeStats().totalRuns;
+    setSurgeRuns(runs);
+    const discovery = settleSurgeDiscovery(surgeDiscoveryRef.current, runs);
+    if (discovery !== surgeDiscoveryRef.current) saveSurgeDiscovery(discovery);
     if (to === "road") {
       openRoad();
       return;
@@ -997,6 +1081,7 @@ export function PathConnectGame() {
 
   /** The win screen's Continue: the earned celebrations on a first solve, the building on a replay. */
   function continueAfterWin() {
+    dismissSurgeWinNudge();
     clearCelebrationTimer();
     const plan = winPlanRef.current;
     const open = () => {
@@ -1236,6 +1321,14 @@ export function PathConnectGame() {
         );
       }
       saveProgress({ level: levelId, unlocked: opened });
+      const usedHint = (hintUsesRef.current[`level:${levelId}`] ?? 0) > 0;
+      const solved = recordCampaignSolve(streakRef.current, {
+        levelId,
+        usedHint,
+        firstClear: !plan.replay,
+      });
+      saveStreak(solved.state);
+      setStreakReward(solved.reward);
       scheduleInterstitial(levelId);
       recordPlayDay();
       queueReviewPrompt(levelId, Math.max(levelId, opened - 1));
@@ -1258,7 +1351,16 @@ export function PathConnectGame() {
     const next = pickHint(level, spinsRef.current);
     if (!next) return;
     const uses = hintUsesRef.current;
-    saveHintUses({ ...uses, [boardKey]: (uses[boardKey] ?? 0) + 1 }, levelId);
+    const used = uses[boardKey] ?? 0;
+    saveHintUses({ ...uses, [boardKey]: used + 1 }, levelId);
+    if (modeRef.current === "levels") {
+      let nextStreak = resetStreakOnHint(streakRef.current);
+      if (!adsRemovedRef.current && used >= FREE_HINTS && nextStreak.hintBank > 0) {
+        nextStreak = spendHintBank(nextStreak);
+      }
+      saveStreak(nextStreak);
+      setVoltageTip(false);
+    }
     setHint(next);
     const tile = level.tiles[next.index]!;
     const what = (tile.role === "start" ? theme.source : tile.role === "end" ? theme.node : "pipe").toLowerCase();
@@ -1567,7 +1669,13 @@ export function PathConnectGame() {
   const jobWin = phase === "won" && mode === "levels" && levelId !== 1 && levelId % JOBS_PER_BUILDING !== 0;
   const canUndo = phase === "play" && undoStack.length > 0 && !adStep;
   const hintLabel =
-    offer === "free" ? "Hint, one free" : offer === "ad" ? "Hint, watch an ad for one more" : "Hint, none left";
+    offer === "free"
+      ? streak.hintBank > 0 && hintsUsed >= FREE_HINTS && mode === "levels" && !adsRemoved
+        ? `Hint, ${streak.hintBank} streak ${streak.hintBank === 1 ? "reward" : "rewards"} left`
+        : "Hint, one free"
+      : offer === "ad"
+        ? "Hint, watch an ad for one more"
+        : "Hint, none left";
 
   function leavePuzzle() {
     if (phaseRef.current === "won" && modeRef.current === "levels") continueAfterWin();
@@ -1640,6 +1748,7 @@ export function PathConnectGame() {
           onOpenRoad={openRoad}
           onDaily={openDaily}
           onSurge={openSurge}
+          surgeDot={showSurgeDot}
           onToggleSound={() => setMuted((value) => !value)}
           onToggleMenu={() => {
             setPickerOpen(false);
@@ -1665,6 +1774,7 @@ export function PathConnectGame() {
         data-size={level.size}
         data-rows={level.rows}
         data-celebrate={celebrate > 0 || undefined}
+        data-golden-spark={sparkTrail || undefined}
       >
         <h1 className="sr-only">Path Connect · {theme.title}</h1>
         <header
@@ -1723,9 +1833,15 @@ export function PathConnectGame() {
                 >
                   Daily
                 </button>
-                <button type="button" className="pc-surge-pill" aria-label="Power Surge arcade mode" onClick={openSurge}>
+                <button
+                  type="button"
+                  className="pc-surge-pill"
+                  aria-label={showSurgeDot ? "Power Surge arcade mode, new" : "Power Surge arcade mode"}
+                  onClick={openSurge}
+                >
                   <Zap aria-hidden="true" />
                   Surge
+                  {showSurgeDot && <span className="pc-surge-dot" aria-hidden="true" />}
                 </button>
               </div>
               {mode === "daily" ? (
@@ -1841,6 +1957,13 @@ export function PathConnectGame() {
               <span className="text-pc-muted">
                 {moves} {moves === 1 ? "turn" : "turns"}
               </span>
+              {showVoltagePill && (
+                <VoltagePill
+                  current={streak.current}
+                  tipOpen={voltageTip}
+                  onToggle={() => setVoltageTip((open) => !open)}
+                />
+              )}
             </p>
           </div>
           {gameMenu}
@@ -2003,6 +2126,12 @@ export function PathConnectGame() {
                 {callout.text}
               </span>
             )}
+            {phase === "won" && mode === "levels" && streakReward && (
+              <span className="pc-win-callout pc-streak-callout" data-tone="streak">
+                <Zap aria-hidden="true" />
+                {streakWinCallout(streakReward)}
+              </span>
+            )}
             {phase === "won" && (
               <>
                 <span className="pc-flash" aria-hidden="true" />
@@ -2034,6 +2163,9 @@ export function PathConnectGame() {
             <Lightbulb aria-hidden="true" />
             Hint
             {offer === "ad" && <span className="pc-hint-tag">Ad</span>}
+            {offer === "free" && mode === "levels" && streak.hintBank > 0 && hintsUsed >= FREE_HINTS && !adsRemoved && (
+              <span className="pc-hint-tag">+{streak.hintBank}</span>
+            )}
             {offer === "none" && <span className="pc-hint-tag">0 left</span>}
           </button>
         </nav>
@@ -2087,6 +2219,9 @@ export function PathConnectGame() {
                   <span className="font-semibold text-pc-flow">
                     {mode === "daily" ? "Challenge complete. " : `${callout?.text ?? "Level complete"}. `}
                   </span>
+                  {streakReward && mode === "levels" ? (
+                    <span className="pc-streak-win-badge">{streakWinCallout(streakReward)} </span>
+                  ) : null}
                   <span className="text-pc-muted">{status}</span>
                 </>
               ) : (
@@ -2116,6 +2251,9 @@ export function PathConnectGame() {
               <Lightbulb />
               Hint
               {offer === "ad" && <span className="pc-hint-tag">Ad</span>}
+              {offer === "free" && mode === "levels" && streak.hintBank > 0 && hintsUsed >= FREE_HINTS && !adsRemoved && (
+                <span className="pc-hint-tag">+{streak.hintBank}</span>
+              )}
               {offer === "none" && <span className="pc-hint-tag">0 left</span>}
             </Button>
             <Button
@@ -2151,6 +2289,17 @@ export function PathConnectGame() {
               <Button type="button" className="pc-next" data-action="continue" onClick={continueAfterWin}>
                 Continue
                 <ArrowRight />
+              </Button>
+            )}
+            {showSurgeWinNudge && (
+              <Button
+                type="button"
+                variant="ghost"
+                className="pc-next pc-next-alt pc-surge-nudge"
+                data-action="try-surge"
+                onClick={trySurgeFromWin}
+              >
+                ⚡ Try Power Surge — 60s Arcade Mode
               </Button>
             )}
             {phase === "won" && mode === "daily" && (
@@ -2792,6 +2941,40 @@ function sparkleCells(path: readonly number[]): number[] {
 
 function turnsLabel(turns: number): string {
   return `${turns} ${turns === 1 ? "turn" : "turns"}`;
+}
+
+function VoltagePill({
+  current,
+  tipOpen,
+  onToggle,
+}: {
+  current: number;
+  tipOpen: boolean;
+  onToggle: () => void;
+}) {
+  const tier = voltageTier(current);
+  const label = voltagePillLabel(current);
+  return (
+    <span className="pc-voltage-wrap">
+      <button
+        type="button"
+        className="pc-voltage-pill"
+        data-tier={tier}
+        aria-label={label}
+        title="Clean solves in a row · +1 Free Hint every 5"
+        aria-expanded={tipOpen}
+        onClick={onToggle}
+      >
+        <Zap aria-hidden="true" />
+        <span className="tabular">{current}</span>
+      </button>
+      {tipOpen && (
+        <span className="pc-voltage-tip" role="status">
+          Clean solves in a row · +1 Free Hint every 5
+        </span>
+      )}
+    </span>
+  );
 }
 
 function StreakWords({ current, longest, stacked = false }: { current: number; longest: number; stacked?: boolean }) {
