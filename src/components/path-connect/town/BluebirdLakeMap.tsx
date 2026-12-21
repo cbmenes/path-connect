@@ -1,4 +1,5 @@
 import { type ComponentType, type ReactNode, type SVGProps } from "react";
+import { RestoredAmbient } from "./ambient";
 import {
   BIRCH,
   BIRCH_SHADE,
@@ -616,6 +617,14 @@ export function BluebirdLakeMap({ completedLevels, ...svg }: BluebirdLakeMapProp
               height={h}
             />
           </g>
+          <RestoredAmbient
+            buildingId={building.id}
+            jobs={jobs}
+            cx={slot.cx}
+            top={top}
+            width={slot.width}
+            height={h}
+          />
           {onWater &&
             [0.08, 0.19, 0.3, 0.41, 0.52, 0.63, 0.74, 0.85, 0.94].map((f) => (
               <Piling

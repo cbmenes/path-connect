@@ -1,6 +1,7 @@
 import { type ComponentType, type ReactNode, type SVGProps } from "react";
 import { Bunting } from "./bluebird-lake-kit";
 import { WorkTruck } from "./kit";
+import { RestoredAmbient } from "./ambient";
 import { buildingJobs } from "./maple-falls";
 import { GLOW, GLOW_DEEP, GLOW_SOFT, GOLD, GRAY, mix, useMapSvgId } from "./palette";
 import { Boxcar, RailTrack } from "./riverton-kit";
@@ -371,6 +372,14 @@ export function HarmonyMap({ completedLevels, ...svg }: HarmonyMapProps) {
             fill="rgb(80 56 36 / 0.2)"
           />
           <Art completedJobs={jobs} x={left} y={top} width={slot.width} height={h} />
+          <RestoredAmbient
+            buildingId={building.id}
+            jobs={jobs}
+            cx={slot.cx}
+            top={top}
+            width={slot.width}
+            height={h}
+          />
         </g>
       ),
     });

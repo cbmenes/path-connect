@@ -52,6 +52,7 @@ import {
   type Route66Landmark,
   type Route66StopProgress,
 } from "./route-66";
+import { highwayShimmer, skylineAmbient, townStopAmbient } from "@/lib/path-connect/ambient";
 import { starPath } from "./route-66-geometry";
 
 const MAP_W = 390;
@@ -848,6 +849,7 @@ function StarlightBeachScene() {
 
 /** Pacific City's Art Deco skyline along the shore, lit when the city is restored. */
 function PacificCitySkyline({ lit }: { lit: boolean }) {
+  const alive = skylineAmbient(lit);
   const towers: [
     x: number,
     w: number,
@@ -864,7 +866,7 @@ function PacificCitySkyline({ lit }: { lit: boolean }) {
   ];
   const base = 176;
   return (
-    <g>
+    <g className={alive ? "pc-skyline-alive" : undefined}>
       <ellipse cx="292" cy={base} rx="48" ry="3" fill={SHADOW} />
       {towers.map(([x, w, h, wall, crown]) => {
         const top = base - h;
@@ -1336,6 +1338,18 @@ export function Route66RoadMap({
                   fill="none"
                 />
               )}
+              {highwayShimmer(f) && (
+                <path
+                  className="pc-highway-shimmer"
+                  d={segPath(seg)}
+                  pathLength={1}
+                  stroke={GLOW_SOFT}
+                  strokeWidth="3.2"
+                  strokeLinecap="round"
+                  strokeDasharray={dash}
+                  fill="none"
+                />
+              )}
             </g>
           );
         })}
@@ -1679,6 +1693,7 @@ function StopMarker({
       <g opacity={locked ? 0.62 : 1}>
         {!locked && (
           <rect
+            className={townStopAmbient(state) ? "pc-stop-alive" : undefined}
             x={px - 3}
             y={py - 3}
             width={w + 6}

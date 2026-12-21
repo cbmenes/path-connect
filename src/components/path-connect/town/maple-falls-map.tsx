@@ -3,6 +3,7 @@ import { CornerGrocery } from "./corner-grocery";
 import { HendersonCottage } from "./henderson-cottage";
 import { Curb, LampPost, MapleTree, Sedan, WorkTruck } from "./kit";
 import { MainStreetBakery } from "./main-street-bakery";
+import { RestoredAmbient } from "./ambient";
 import { buildingJobs, MAPLE_FALLS_BUILDINGS, MAPLE_FALLS_LEVELS } from "./maple-falls";
 import { MillerHouse } from "./miller-house";
 import { OakStreetHouse } from "./oak-street-house";
@@ -531,6 +532,14 @@ export function MapleFallsMap({ completedLevels, ...svg }: MapleFallsMapProps) {
             completedJobs={jobs}
             x={slot.cx - slot.width / 2}
             y={top}
+            width={slot.width}
+            height={h}
+          />
+          <RestoredAmbient
+            buildingId={building.id}
+            jobs={jobs}
+            cx={slot.cx}
+            top={top}
             width={slot.width}
             height={h}
           />
