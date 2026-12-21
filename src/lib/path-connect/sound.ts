@@ -247,6 +247,112 @@ export function scheduleWinSound(ctx: BaseAudioContext, destination: AudioNode, 
   return WIN_SOUNDS[theme](ctx, warmth, when);
 }
 
+/**
+ * Wakes audio from inside a tap. Safari keeps a new context suspended until it
+ * plays something during a user gesture, and the Surge clock ticks later from a
+ * timer, so Start Surge plays one silent frame here.
+ */
+export function unlockAudio() {
+  try {
+    const ctx = audio();
+    if (!ctx) return;
+    const src = ctx.createBufferSource();
+    src.buffer = ctx.createBuffer(1, 1, 22050);
+    src.connect(ctx.destination);
+    src.start(0);
+  } catch {
+    // Audio stays off; the run does not need it.
+  }
+}
+
+function warmOut(ctx: BaseAudioContext): AudioNode {
+  const warmth = ctx.createBiquadFilter();
+  warmth.type = "lowpass";
+  warmth.frequency.value = 5200;
+  warmth.Q.value = 0.5;
+  warmth.connect(ctx.destination);
+  return warmth;
+}
+
+/** Ratios of a major chord stacked upward, one more voice per Overdrive tier. */
+const CHIME_RATIOS = [1, 1.25, 1.5, 2, 2.5] as const;
+
+/** A Surge clear: an ascending harmonic chime, one voice per Overdrive tier (1–5). A Boss adds a bell. */
+export function playSurgeChime(muted: boolean, tier: number, boss = false) {
+  if (muted) return;
+  try {
+    const ctx = audio();
+    if (!ctx) return;
+    const out = warmOut(ctx);
+    const t = ctx.currentTime;
+    const voices = Math.max(1, Math.min(CHIME_RATIOS.length, Math.round(tier)));
+    const base = 523.25;
+    for (let i = 0; i < voices; i++) {
+      const at = t + i * 0.045;
+      ping(ctx, out, { freq: base * CHIME_RATIOS[i]!, at, peak: 0.03, decay: 0.32, attack: 0.006 });
+      ping(ctx, out, { type: "triangle", freq: base * CHIME_RATIOS[i]! * 2, at, peak: 0.006, decay: 0.18 });
+    }
+    if (boss) bell(ctx, out, t + voices * 0.045 + 0.04, 880, 0.03, 0.8);
+  } catch {
+    // Missing audio should not block the run.
+  }
+}
+
+/** One clean tick for each of the last ten seconds. */
+export function playSurgeTick(muted: boolean) {
+  if (muted) return;
+  try {
+    const ctx = audio();
+    if (!ctx) return;
+    ping(ctx, warmOut(ctx), { type: "triangle", freq: 1480, at: ctx.currentTime, peak: 0.014, decay: 0.035, attack: 0.002 });
+  } catch {
+    // Missing audio should not block the run.
+  }
+}
+
+/** Spark Lock: a short electric zap that rises into a click. */
+export function playSparkLock(muted: boolean) {
+  if (muted) return;
+  try {
+    const ctx = audio();
+    if (!ctx) return;
+    const out = warmOut(ctx);
+    const t = ctx.currentTime;
+    hiss(ctx, out, { at: t, length: 0.18, peak: 0.03, filter: "bandpass", freq: 3200, sweepTo: 900, q: 2.4 });
+    ping(ctx, out, { type: "square", freq: 660, glideTo: 1320, glide: 0.08, at: t, peak: 0.006, decay: 0.1 });
+    click(ctx, out, t + 0.14, 0.025);
+  } catch {
+    // Missing audio should not block the run.
+  }
+}
+
+/** Golden ⚡ bonus: two bright notes. */
+export function playGoldenBonus(muted: boolean) {
+  if (muted) return;
+  try {
+    const ctx = audio();
+    if (!ctx) return;
+    const out = warmOut(ctx);
+    const t = ctx.currentTime + 0.12;
+    ping(ctx, out, { freq: 1318.5, at: t, peak: 0.022, decay: 0.25 });
+    ping(ctx, out, { freq: 1760, at: t + 0.08, peak: 0.022, decay: 0.4 });
+  } catch {
+    // Missing audio should not block the run.
+  }
+}
+
+/** The clock ran out: a soft falling note. */
+export function playOutOfTime(muted: boolean) {
+  if (muted) return;
+  try {
+    const ctx = audio();
+    if (!ctx) return;
+    ping(ctx, warmOut(ctx), { freq: 440, glideTo: 196, glide: 0.4, at: ctx.currentTime, peak: 0.03, decay: 0.5, attack: 0.01 });
+  } catch {
+    // Missing audio should not block the run.
+  }
+}
+
 export function playWin(muted: boolean, theme: ThemeId) {
   if (muted) return;
   try {
