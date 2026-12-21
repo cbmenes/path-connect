@@ -1,0 +1,54 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import {
+  buildingAmbient,
+  highwayShimmer,
+  skylineAmbient,
+  townStopAmbient,
+} from "./ambient.ts";
+
+test("unrestored buildings stay still", () => {
+  assert.deepEqual(buildingAmbient("starlight-diner", 0), []);
+  assert.deepEqual(buildingAmbient("starlight-diner", 7), []);
+  assert.deepEqual(buildingAmbient("henderson-cottage", 3), []);
+});
+
+test("a restored diner glows, steams, and shimmers", () => {
+  assert.deepEqual(buildingAmbient("starlight-diner", 8), ["glow", "steam", "shimmer"]);
+});
+
+test("a restored cottage shimmers without a neon glow", () => {
+  assert.deepEqual(buildingAmbient("henderson-cottage", 8), ["shimmer"]);
+});
+
+test("a restored motel court breathes neon", () => {
+  assert.ok(buildingAmbient("starlight-motor-court", 8).includes("glow"));
+});
+
+test("highway shimmer follows lit road, never dormant road", () => {
+  assert.equal(highwayShimmer(0), false);
+  assert.equal(highwayShimmer(0.4), true);
+  assert.equal(highwayShimmer(1), true);
+});
+
+test("only finished Route 66 towns and a lit skyline come alive", () => {
+  assert.equal(townStopAmbient("locked"), false);
+  assert.equal(townStopAmbient("current"), false);
+  assert.equal(townStopAmbient("finished"), true);
+  assert.equal(skylineAmbient(false), false);
+  assert.equal(skylineAmbient(true), true);
+});
+
+test("ambient CSS is transform/opacity only and respects reduced motion", () => {
+  const css = readFileSync(new URL("../../styles.css", import.meta.url), "utf8");
+  assert.match(css, /@keyframes pc-ambient-glow/);
+  assert.match(css, /@keyframes pc-ambient-steam/);
+  assert.match(css, /@keyframes pc-highway-shimmer/);
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
+  assert.match(css, /\.pc-ambient-glow[\s\S]*animation:\s*none\s*!important/);
+  const steam = css.slice(css.indexOf("@keyframes pc-ambient-steam"), css.indexOf("@keyframes pc-highway-shimmer"));
+  assert.match(steam, /opacity:/);
+  assert.match(steam, /transform:/);
+  assert.doesNotMatch(steam, /(?:^|[^-])(top|left|width|height|filter):/m);
+});

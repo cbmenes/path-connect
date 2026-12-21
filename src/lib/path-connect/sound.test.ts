@@ -1,6 +1,16 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { WIN_SOUND_LIMIT, scheduleWinSound } from "./sound.ts";
+import {
+  TURN_PITCHES,
+  WIN_SOUND_LIMIT,
+  nextTurnPitch,
+  playLock,
+  playTurn,
+  resetTurnPitch,
+  scheduleLockSound,
+  scheduleTurnSound,
+  scheduleWinSound,
+} from "./sound.ts";
 import type { ThemeId } from "./styles.ts";
 
 /** Records what a sound schedules, without making any noise. */
@@ -85,5 +95,43 @@ describe("completion sounds", () => {
       return `${voices.join(",")}|${stops.map((stop) => stop.toFixed(3)).join(",")}`;
     });
     assert.equal(new Set(shapes).size, THEMES.length);
+  });
+});
+
+describe("pipe turn sounds", () => {
+  test("a dry click stays short and soft", () => {
+    const { ctx, stops, gains } = recorder();
+    const start = 4;
+    const end = scheduleTurnSound(ctx, {} as AudioNode, start, 440);
+    assert.ok(stops.length > 0);
+    assert.ok(end - start < 0.2, `click ends at ${end - start}s`);
+    assert.ok(Math.max(...gains) <= 0.05, `click peaks at ${Math.max(...gains)}`);
+  });
+
+  test("a live lock is deeper and longer than a dry click", () => {
+    const click = recorder();
+    const lock = recorder();
+    const clickEnd = scheduleTurnSound(click.ctx, {} as AudioNode, 0, 440);
+    const lockEnd = scheduleLockSound(lock.ctx, {} as AudioNode, 0);
+    assert.ok(lockEnd > clickEnd, `lock ${lockEnd}s vs click ${clickEnd}s`);
+    const clickShape = `${click.voices.join(",")}|${click.stops.map((stop) => stop.toFixed(3)).join(",")}`;
+    const lockShape = `${lock.voices.join(",")}|${lock.stops.map((stop) => stop.toFixed(3)).join(",")}`;
+    assert.notEqual(clickShape, lockShape);
+    assert.ok(Math.max(...lock.gains) <= 0.05, `lock peaks at ${Math.max(...lock.gains)}`);
+  });
+
+  test("consecutive clicks walk through nearby pitches", () => {
+    resetTurnPitch();
+    const heard = TURN_PITCHES.map(() => nextTurnPitch());
+    assert.deepEqual(heard, [...TURN_PITCHES]);
+    assert.equal(nextTurnPitch(), TURN_PITCHES[0]);
+    resetTurnPitch();
+  });
+
+  test("muted or missing audio never throws", () => {
+    assert.doesNotThrow(() => playTurn(true));
+    assert.doesNotThrow(() => playLock(true));
+    assert.doesNotThrow(() => playTurn(false));
+    assert.doesNotThrow(() => playLock(false));
   });
 });

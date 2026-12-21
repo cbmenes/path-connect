@@ -183,7 +183,9 @@ import {
   type SconceColor,
 } from "@/lib/path-connect/fixture-colors";
 import { rewardedAds } from "@/lib/path-connect/rewarded-ad";
-import { playTurn, playWin } from "@/lib/path-connect/sound";
+import { pulseHaptic } from "@/lib/path-connect/haptics";
+import { energizedNewPower } from "@/lib/path-connect/pipe-feedback";
+import { playLock, playTurn, playWin } from "@/lib/path-connect/sound";
 import { lessonCopy, themeById, type CircuitTheme, type ThemeId } from "@/lib/path-connect/styles";
 import { Surroundings } from "@/components/path-connect/surroundings";
 import { TileArt } from "@/components/path-connect/tile-art";
@@ -809,6 +811,7 @@ export function PathConnectGame() {
     setMoves(movesRef.current);
     setNote(null);
     playTurn(mutedRef.current);
+    pulseHaptic("click", mutedRef.current);
     const tile = level.tiles[step.index];
     if (hint && tile && hint.index === step.index && turnsToSolve(tile.kind, step.spins[step.index]!, tile.solution) > 0) {
       setNote("Your hint is still glowing on the board.");
@@ -1075,7 +1078,8 @@ export function PathConnectGame() {
       return;
     }
     if (sourceTip) dismissSourceTip();
-    const nextSpins = spinsRef.current.map((spin, i) => (i === index ? spin + 1 : spin));
+    const previousSpins = spinsRef.current;
+    const nextSpins = previousSpins.map((spin, i) => (i === index ? spin + 1 : spin));
     spinsRef.current = nextSpins;
     movesRef.current += 1;
     undoRef.current = pushTurn(undoRef.current, index);
@@ -1083,12 +1087,22 @@ export function PathConnectGame() {
     setSpins(nextSpins);
     setMoves(movesRef.current);
     setNote(null);
-    playTurn(mutedRef.current);
+    const nextCells = boardCells(level, nextSpins);
+    const network = reachTargets(nextCells, level.cols);
+    if (!network.complete) {
+      const connected = energizedNewPower(boardCells(level, previousSpins), nextCells, level.cols);
+      if (connected) {
+        playLock(mutedRef.current);
+        pulseHaptic("lock", mutedRef.current);
+      } else {
+        playTurn(mutedRef.current);
+        pulseHaptic("click", mutedRef.current);
+      }
+    }
     if (hint && hint.index === index && turnsToSolve(tile.kind, nextSpins[index]!, tile.solution) === 0) {
       setHint(null);
       setNote("That one is set. Keep going.");
     }
-    const network = reachTargets(boardCells(level, nextSpins), level.cols);
     if (!network.complete) return;
     setHint(null);
     if (modeRef.current === "daily") {
@@ -1161,6 +1175,7 @@ export function PathConnectGame() {
     phaseRef.current = "won";
     setPhase("won");
     playWin(mutedRef.current, theme.id);
+    pulseHaptic("win", mutedRef.current);
     if (!prefersReducedMotion()) {
       celebrateIdRef.current += 1;
       setCelebrate(celebrateIdRef.current);

@@ -4239,6 +4239,105 @@ html[data-native="ios"] .path-connect[data-style="cozy"] .pc-shell {
   height: auto;
 }
 
+/* Living town maps: restored buildings only. Transform + opacity, GPU-friendly. */
+.pc-ambient-glow {
+  opacity: 0.22;
+  animation: pc-ambient-glow 3.8s ease-in-out infinite;
+}
+
+.pc-ambient-shimmer {
+  opacity: 0.18;
+  animation: pc-ambient-shimmer 4.6s ease-in-out infinite;
+}
+
+.pc-ambient-shimmer-late {
+  animation-delay: 1.4s;
+}
+
+.pc-ambient-steam {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pc-ambient-steam 5.2s ease-in-out infinite;
+}
+
+.pc-ambient-steam-late {
+  animation-delay: 1.8s;
+}
+
+.pc-highway-shimmer {
+  opacity: 0.2;
+  animation: pc-highway-shimmer 3.4s ease-in-out infinite;
+}
+
+.pc-stop-alive {
+  animation: pc-ambient-glow 4.2s ease-in-out infinite;
+}
+
+.pc-skyline-alive rect {
+  animation: pc-ambient-shimmer 5s ease-in-out infinite;
+}
+
+@keyframes pc-ambient-glow {
+  0%,
+  100% {
+    opacity: 0.16;
+  }
+  50% {
+    opacity: 0.38;
+  }
+}
+
+@keyframes pc-ambient-shimmer {
+  0%,
+  100% {
+    opacity: 0.12;
+  }
+  50% {
+    opacity: 0.42;
+  }
+}
+
+@keyframes pc-ambient-steam {
+  0% {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  28% {
+    opacity: 0.38;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-9px);
+  }
+}
+
+@keyframes pc-highway-shimmer {
+  0%,
+  100% {
+    opacity: 0.12;
+  }
+  50% {
+    opacity: 0.48;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pc-ambient-glow,
+  .pc-ambient-shimmer,
+  .pc-ambient-steam,
+  .pc-highway-shimmer,
+  .pc-stop-alive,
+  .pc-skyline-alive rect {
+    animation: none !important;
+  }
+
+  .pc-ambient-steam {
+    opacity: 0.22;
+    transform: none;
+  }
+}
+
 .pc-hotspot {
   position: absolute;
   z-index: 2;
@@ -5760,6 +5859,12 @@ html[data-native="ios"] .path-connect[data-style="cozy"] .pc-shell {
   .pc-moment-copy,
   .pc-road-beacon,
   .pc-road-bulbs circle,
+  .pc-ambient-glow,
+  .pc-ambient-shimmer,
+  .pc-ambient-steam,
+  .pc-highway-shimmer,
+  .pc-stop-alive,
+  .pc-skyline-alive rect,
   .pc-burst-rays,
   .pc-burst-core,
   .pc-restored,

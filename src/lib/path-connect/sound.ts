@@ -1,4 +1,4 @@
-/** Short tones for a turn and a cleared board. Silent if audio is unavailable. */
+/** Pipe clicks, live-power locks, and completion sounds. Silent if audio is unavailable. */
 
 import type { ThemeId } from "./styles.ts";
 
@@ -15,17 +15,97 @@ function audio(): AudioContext | null {
   return context;
 }
 
-function tone(ctx: AudioContext, frequency: number, when: number, duration: number, gain: number) {
-  const osc = ctx.createOscillator();
-  const amp = ctx.createGain();
-  osc.type = "sine";
-  osc.frequency.setValueAtTime(frequency, when);
-  amp.gain.setValueAtTime(gain, when);
-  amp.gain.exponentialRampToValueAtTime(0.0001, when + duration);
-  osc.connect(amp);
-  amp.connect(ctx.destination);
-  osc.start(when);
-  osc.stop(when + duration);
+/** Nearby pitches so consecutive quarter-turns do not click on the same note. */
+export const TURN_PITCHES = [392, 415.3, 440, 466.16, 493.88] as const;
+
+let turnStep = 0;
+
+export function nextTurnPitch(): number {
+  const freq = TURN_PITCHES[turnStep % TURN_PITCHES.length]!;
+  turnStep += 1;
+  return freq;
+}
+
+/** Test helper: rewind the pitch cycle. */
+export function resetTurnPitch(): void {
+  turnStep = 0;
+}
+
+/**
+ * A dry mechanical click: a short noise tick over a pitched body that drops
+ * a little, like a brass fitting seating a quarter-turn.
+ */
+export function scheduleTurnSound(
+  ctx: BaseAudioContext,
+  destination: AudioNode,
+  when: number,
+  freq = 440,
+): number {
+  const warmth = ctx.createBiquadFilter();
+  warmth.type = "lowpass";
+  warmth.frequency.value = 3800;
+  warmth.Q.value = 0.6;
+  warmth.connect(destination);
+  const tick = hiss(ctx, warmth, { at: when, length: 0.028, peak: 0.034, filter: "highpass", freq: 2100 });
+  const body = ping(ctx, warmth, {
+    type: "triangle",
+    freq,
+    glideTo: freq * 0.72,
+    glide: 0.035,
+    at: when,
+    peak: 0.028,
+    decay: 0.048,
+    attack: 0.002,
+  });
+  const thump = ping(ctx, warmth, {
+    freq: 148,
+    glideTo: 92,
+    glide: 0.04,
+    at: when,
+    peak: 0.018,
+    decay: 0.05,
+    attack: 0.002,
+  });
+  return Math.max(tick, body, thump);
+}
+
+/**
+ * A deeper, warmer snap when a turn newly feeds tiles or fixtures from the
+ * source. Distinct from the dry unpowered click.
+ */
+export function scheduleLockSound(ctx: BaseAudioContext, destination: AudioNode, when: number): number {
+  const warmth = ctx.createBiquadFilter();
+  warmth.type = "lowpass";
+  warmth.frequency.value = 2400;
+  warmth.Q.value = 0.55;
+  warmth.connect(destination);
+  const snap = hiss(ctx, warmth, {
+    at: when,
+    length: 0.04,
+    peak: 0.03,
+    filter: "bandpass",
+    freq: 900,
+    sweepTo: 420,
+    q: 1.2,
+  });
+  const lock = ping(ctx, warmth, {
+    type: "triangle",
+    freq: 196,
+    glideTo: 146,
+    glide: 0.06,
+    at: when,
+    peak: 0.036,
+    decay: 0.11,
+    attack: 0.003,
+  });
+  const glow = ping(ctx, warmth, {
+    freq: 293.66,
+    at: when + 0.018,
+    peak: 0.016,
+    decay: 0.14,
+    attack: 0.008,
+  });
+  return Math.max(snap, lock, glow);
 }
 
 export function playTurn(muted: boolean) {
@@ -33,9 +113,20 @@ export function playTurn(muted: boolean) {
   try {
     const ctx = audio();
     if (!ctx) return;
-    tone(ctx, 440, ctx.currentTime, 0.045, 0.03);
+    scheduleTurnSound(ctx, ctx.destination, ctx.currentTime, nextTurnPitch());
   } catch {
     // Missing audio should not block a turn.
+  }
+}
+
+export function playLock(muted: boolean) {
+  if (muted) return;
+  try {
+    const ctx = audio();
+    if (!ctx) return;
+    scheduleLockSound(ctx, ctx.destination, ctx.currentTime);
+  } catch {
+    // Missing audio should not block a connection.
   }
 }
 
