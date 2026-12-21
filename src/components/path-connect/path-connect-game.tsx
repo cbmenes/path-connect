@@ -37,6 +37,7 @@ import {
   Undo2,
   Volume2,
   VolumeX,
+  Zap,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -188,6 +189,7 @@ import { lessonCopy, themeById, type CircuitTheme, type ThemeId } from "@/lib/pa
 import { Surroundings } from "@/components/path-connect/surroundings";
 import { TileArt } from "@/components/path-connect/tile-art";
 import { JobSparkleBurst } from "@/components/path-connect/town-meta/town-art";
+import type { SurgeNodeArgs } from "@/components/path-connect/surge-mode";
 
 type Phase = "play" | "won";
 type PlayMode = "levels" | "daily";
@@ -239,6 +241,7 @@ const WIDE_QUERY = "(min-width: 900px) and (orientation: landscape), (min-width:
 const BOTTOM_BANNER_ACTIVE = false;
 
 const QaSwitcher = import.meta.env.DEV ? lazy(() => import("./town-meta/qa-switcher")) : null;
+const SurgeMode = lazy(() => import("./surge-mode"));
 
 function useMediaQuery(query: string): boolean {
   const [matches, setMatches] = useState(false);
@@ -344,6 +347,9 @@ export function PathConnectGame() {
   const footerRef = useRef<HTMLElement>(null);
   const playLayoutRef = useRef<PlayLayout | null>(null);
   const [screen, setScreen] = useState<GameScreen>("puzzle");
+  /** Power Surge covers whichever screen opened it and returns there, or to the campaign or road map. */
+  const [surgeOpen, setSurgeOpen] = useState(false);
+  const surgeBackRef = useRef<(() => void) | null>(null);
   /** The first-launch welcome card, or the full three-scene intro replayed from Settings. */
   const [intro, setIntro] = useState<"welcome" | "full" | null>(null);
   const introOpen = intro !== null;
@@ -923,6 +929,32 @@ export function PathConnectGame() {
     if (modeRef.current !== "daily") switchMode("daily");
   }
 
+  function openSurge() {
+    closeTownPanels();
+    if (celebrationPending()) {
+      continueAfterWin();
+      return;
+    }
+    const open = () => {
+      setMenuOpen(false);
+      setCalendarOpen(false);
+      setSurgeOpen(true);
+    };
+    if (holdForInterstitial(open)) return;
+    open();
+  }
+
+  function exitSurge(to: "campaign" | "road") {
+    setSurgeOpen(false);
+    if (to === "road") {
+      openRoad();
+      return;
+    }
+    closeTownPanels();
+    setScreen("puzzle");
+    if (modeRef.current === "daily") switchMode("levels");
+  }
+
   /** The win screen's Continue: the earned celebrations on a first solve, the building on a replay. */
   function continueAfterWin() {
     clearCelebrationTimer();
@@ -1331,6 +1363,11 @@ export function PathConnectGame() {
   useEffect(() => {
     if (!isAndroidApp()) return;
     setAndroidBackHandler(() => {
+      if (surgeOpen) {
+        if (removeOffer) setRemoveOffer(false);
+        else surgeBackRef.current?.();
+        return true;
+      }
       const action = androidBackAction({
         exitConfirm,
         removeOffer,
@@ -1401,6 +1438,7 @@ export function PathConnectGame() {
     });
     return () => setAndroidBackHandler(null);
   }, [
+    surgeOpen,
     exitConfirm,
     removeOffer,
     interstitialLevel,
@@ -1514,7 +1552,22 @@ export function PathConnectGame() {
       data-screen={screen}
       data-banner={(BOTTOM_BANNER_ACTIVE && !adsRemoved) || undefined}
     >
-      {screen === "town" && (
+      {surgeOpen && (
+        <Suspense fallback={null}>
+          <SurgeMode
+            muted={muted}
+            adsRemoved={adsRemoved}
+            gauge={PIPE_GAUGE}
+            renderSource={(id) => <SourceGlyph theme={id} />}
+            renderNode={surgeNode}
+            onToggleSound={() => setMuted((value) => !value)}
+            onExit={exitSurge}
+            onRemoveAds={() => setRemoveOffer(true)}
+            backRef={surgeBackRef}
+          />
+        </Suspense>
+      )}
+      {!surgeOpen && screen === "town" && (
         <TownHub
           town={hubTown}
           completed={completed}
@@ -1531,6 +1584,7 @@ export function PathConnectGame() {
           onNextJob={playNextJob}
           onOpenRoad={openRoad}
           onDaily={openDaily}
+          onSurge={openSurge}
           onToggleSound={() => setMuted((value) => !value)}
           onToggleMenu={() => {
             setPickerOpen(false);
@@ -1538,7 +1592,7 @@ export function PathConnectGame() {
           }}
         />
       )}
-      {screen === "road" && (
+      {!surgeOpen && screen === "road" && (
         <RoadScreen
           completed={completed}
           town={hubTown}
@@ -1547,7 +1601,7 @@ export function PathConnectGame() {
           onNextJob={playNextJob}
         />
       )}
-      {screen === "puzzle" && (
+      {!surgeOpen && screen === "puzzle" && (
       <main
         className="pc-shell"
         data-phase={phase}
@@ -1613,6 +1667,10 @@ export function PathConnectGame() {
                   onClick={() => switchMode("daily")}
                 >
                   Daily
+                </button>
+                <button type="button" className="pc-surge-pill" aria-label="Power Surge arcade mode" onClick={openSurge}>
+                  <Zap aria-hidden="true" />
+                  Surge
                 </button>
               </div>
               {mode === "daily" ? (
@@ -2129,6 +2187,23 @@ export function PathConnectGame() {
         <ExitConfirm onCancel={() => setExitConfirm(false)} onExit={() => void exitAndroidApp()} />
       )}
     </div>
+  );
+}
+
+/** A Surge board's node, painted like the campaign's: the board number picks the pastels. */
+function surgeNode({ theme, on, fixture, levelId, total }: SurgeNodeArgs) {
+  const lamps = lampColors(levelId, Math.ceil(total / 5));
+  const sconces = sconceColors(levelId, Math.floor(total / 5), lamps.slice(0, Math.floor((total + 3) / 5)));
+  return (
+    <NodeGlyph
+      theme={theme}
+      on={on}
+      fixture={fixture}
+      color={fixtureColors(levelId, total)[fixture]}
+      phone={phoneColors(levelId, Math.ceil(total / 4))[Math.floor(fixture / 4)]}
+      lamp={lamps[Math.floor(fixture / 5)]}
+      sconce={sconces[Math.floor(fixture / 5)]}
+    />
   );
 }
 
