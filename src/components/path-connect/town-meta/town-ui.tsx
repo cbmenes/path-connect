@@ -393,6 +393,7 @@ export interface TownHubProps {
   onOpenRoad: () => void;
   onDaily: () => void;
   onSurge: () => void;
+  surgeDot?: boolean;
   onToggleSound: () => void;
   onToggleMenu: () => void;
 }
@@ -434,9 +435,15 @@ export function TownHub(props: TownHubProps) {
           <span>Route 66</span>
         </button>
         <div className="pc-town-tools">
-          <button type="button" className="pc-surge-pill" aria-label="Power Surge arcade mode" onClick={props.onSurge}>
+          <button
+            type="button"
+            className="pc-surge-pill"
+            aria-label={props.surgeDot ? "Power Surge arcade mode, new" : "Power Surge arcade mode"}
+            onClick={props.onSurge}
+          >
             <Zap aria-hidden="true" />
             Surge
+            {props.surgeDot && <span className="pc-surge-dot" aria-hidden="true" />}
           </button>
           <button
             type="button"

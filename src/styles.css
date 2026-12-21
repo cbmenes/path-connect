@@ -2146,6 +2146,7 @@ html[data-native="ios"] .path-connect[data-style="cozy"] .pc-shell {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
+  gap: 4px;
   margin: 0;
   font-size: 0.8125rem;
   font-weight: 600;
@@ -6769,6 +6770,7 @@ html[data-native="ios"] .path-connect[data-style="cozy"] .pc-shell {
 }
 
 .path-connect .pc-surge-pill {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -6785,6 +6787,18 @@ html[data-native="ios"] .path-connect[data-style="cozy"] .pc-shell {
     inset 0 1px 0 rgb(255 255 255 / 0.65),
     0 2px 0 var(--sg-amber-deep);
   transition: transform 120ms ease, filter 120ms ease;
+}
+
+.path-connect .pc-surge-dot {
+  position: absolute;
+  top: 3px;
+  right: 4px;
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid var(--sg-cream);
+  border-radius: 50%;
+  background: var(--sg-amber-deep);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--sg-amber) 40%, transparent);
 }
 
 .path-connect .pc-surge-pill svg {
@@ -7692,6 +7706,129 @@ html[data-native="ios"] .path-connect[data-style="cozy"] .pc-shell {
 
 @keyframes sg-urgent-edge {
   50% { outline-color: color-mix(in oklab, var(--sg-hot) 30%, transparent); }
+}
+
+/* ---- Campaign Voltage streak ---- */
+
+.path-connect[data-style="cozy"] .pc-voltage-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.path-connect[data-style="cozy"] .pc-voltage-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 28px;
+  padding: 0 8px 0 6px;
+  border: 1.5px solid color-mix(in oklab, var(--color-pc-accent) 55%, #8a5a22);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffe7b0, #f0b24a);
+  color: #5c3014;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.7),
+    0 1px 0 color-mix(in oklab, var(--color-pc-shade) 35%, transparent);
+}
+
+.path-connect[data-style="cozy"] .pc-voltage-pill svg {
+  width: 13px;
+  height: 13px;
+  fill: currentColor;
+}
+
+.path-connect[data-style="cozy"] .pc-voltage-pill[data-tier="gold"] {
+  border-color: #c9922a;
+  background: linear-gradient(180deg, #ffe9a0, #f0c14a);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.75),
+    0 0 12px color-mix(in oklab, #f0c14a 55%, transparent);
+}
+
+.path-connect[data-style="cozy"] .pc-voltage-pill[data-tier="spark"] {
+  border-color: #e0b03a;
+  background: linear-gradient(180deg, #fff3c4, #ffd56a);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.8),
+    0 0 0 2px color-mix(in oklab, #ffd56a 45%, transparent),
+    0 0 16px color-mix(in oklab, #ffd56a 70%, transparent);
+  animation: pc-voltage-spark 1.8s ease-in-out infinite;
+}
+
+.path-connect[data-style="cozy"] .pc-voltage-tip {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 8;
+  width: max-content;
+  max-width: min(240px, 70vw);
+  padding: 6px 10px;
+  border: 1.5px solid color-mix(in oklab, var(--color-pc-accent) 40%, transparent);
+  border-radius: 10px;
+  background: var(--color-pc-tray);
+  color: var(--color-pc-fg);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: normal;
+  box-shadow: 0 10px 22px -14px color-mix(in oklab, var(--color-pc-shade) 80%, transparent);
+}
+
+.path-connect[data-style="cozy"] .pc-streak-callout {
+  top: 40px;
+  background: linear-gradient(180deg, #ffe7b0, #f0b24a);
+  color: #5c3014;
+}
+
+.path-connect[data-style="cozy"] .pc-streak-win-badge {
+  display: inline;
+  font-weight: 800;
+  color: #8a5410;
+}
+
+.path-connect[data-style="cozy"] .pc-shell[data-golden-spark][data-phase="won"] .pc-board {
+  box-shadow:
+    0 0 0 2px color-mix(in oklab, #ffd56a 55%, transparent),
+    0 0 28px color-mix(in oklab, #ffd56a 45%, transparent);
+  animation: pc-golden-board 1.6s ease-in-out infinite;
+}
+
+.path-connect[data-style="cozy"] .pc-bottom .pc-actions:has(.pc-surge-nudge) {
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+}
+
+.path-connect[data-style="cozy"] .pc-bottom .pc-actions .pc-surge-nudge {
+  grid-column: 1 / -1;
+  min-height: 44px;
+  white-space: normal;
+  line-height: 1.25;
+}
+
+@keyframes pc-voltage-spark {
+  50% {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.85),
+      0 0 0 3px color-mix(in oklab, #ffd56a 35%, transparent),
+      0 0 22px color-mix(in oklab, #ffe9a0 80%, transparent);
+  }
+}
+
+@keyframes pc-golden-board {
+  50% {
+    box-shadow:
+      0 0 0 3px color-mix(in oklab, #ffe9a0 60%, transparent),
+      0 0 36px color-mix(in oklab, #ffd56a 60%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .path-connect[data-style="cozy"] .pc-voltage-pill[data-tier="spark"],
+  .path-connect[data-style="cozy"] .pc-shell[data-golden-spark][data-phase="won"] .pc-board {
+    animation: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
