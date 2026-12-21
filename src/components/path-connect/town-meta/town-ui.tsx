@@ -16,6 +16,7 @@ import {
   Volume2,
   VolumeX,
   X,
+  Zap,
 } from "lucide-react";
 import {
   buildingJobsDone,
@@ -391,6 +392,7 @@ export interface TownHubProps {
   onNextJob: () => void;
   onOpenRoad: () => void;
   onDaily: () => void;
+  onSurge: () => void;
   onToggleSound: () => void;
   onToggleMenu: () => void;
 }
@@ -432,6 +434,10 @@ export function TownHub(props: TownHubProps) {
           <span>Route 66</span>
         </button>
         <div className="pc-town-tools">
+          <button type="button" className="pc-surge-pill" aria-label="Power Surge arcade mode" onClick={props.onSurge}>
+            <Zap aria-hidden="true" />
+            Surge
+          </button>
           <button
             type="button"
             className="pc-icon-btn"

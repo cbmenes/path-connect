@@ -6755,3 +6755,960 @@ html[data-native="ios"] .path-connect[data-style="cozy"] .pc-shell {
     display: none;
   }
 }
+
+/* ---- Power Surge arcade mode ---- */
+
+.path-connect {
+  --sg-amber: #f2a51a;
+  --sg-amber-hi: #ffd469;
+  --sg-amber-deep: #b8700f;
+  --sg-gold: #ffd23f;
+  --sg-ink: #3b2408;
+  --sg-cream: #fffaf0;
+  --sg-hot: #d4482a;
+}
+
+.path-connect .pc-surge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 0 12px 0 9px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--sg-amber-hi), var(--sg-amber));
+  color: var(--sg-ink);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.65),
+    0 2px 0 var(--sg-amber-deep);
+  transition: transform 120ms ease, filter 120ms ease;
+}
+
+.path-connect .pc-surge-pill svg {
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+}
+
+.path-connect .pc-surge-pill:hover {
+  filter: brightness(1.05);
+}
+
+.path-connect .pc-surge-pill:active {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.2);
+}
+
+.pc-town-tools .pc-surge-pill {
+  min-height: 42px;
+  border: 1.5px solid var(--pc-town-ink);
+}
+
+/* The Surge screen. */
+
+.pc-surge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-x: hidden;
+}
+
+.pc-surge-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(100%, 560px);
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 4px;
+}
+
+.path-connect .pc-surge-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-pc-fg);
+}
+
+.pc-surge-title svg {
+  width: 18px;
+  height: 18px;
+  color: var(--sg-amber);
+  fill: currentColor;
+}
+
+.pc-surge-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: var(--color-pc-tray);
+  color: var(--color-pc-accent);
+  box-shadow:
+    inset 0 1px 0 white,
+    0 6px 12px -10px rgb(92 58 36 / 0.45);
+}
+
+.pc-surge-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.pc-surge-main {
+  --sg-board: min(500px, calc(100vw - 28px), max(300px, calc(100dvh - 250px)));
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 4px 14px calc(20px + env(safe-area-inset-bottom, 0px));
+}
+
+/* HUD: time with Overdrive, score with multiplier, board with Spark Lock. */
+
+.pc-surge-hud {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 8px;
+  width: var(--sg-board);
+}
+
+.pc-surge-hud > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 64px;
+  padding: 8px 10px;
+  border-radius: 18px;
+  background: var(--color-pc-tray);
+  box-shadow:
+    inset 0 1px 0 white,
+    0 8px 18px -14px rgb(92 58 36 / 0.45);
+}
+
+.pc-surge-hud-kicker {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-pc-muted);
+  white-space: nowrap;
+}
+
+.pc-surge-clock-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 1.375rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--color-pc-fg);
+}
+
+.pc-surge-clock-time svg {
+  width: 16px;
+  height: 16px;
+  color: var(--color-pc-accent);
+}
+
+.pc-surge-clock[data-urgent] {
+  background: color-mix(in oklab, var(--sg-hot) 12%, var(--color-pc-tray));
+  box-shadow:
+    inset 0 0 0 2px color-mix(in oklab, var(--sg-hot) 70%, var(--sg-amber)),
+    0 8px 18px -12px color-mix(in oklab, var(--sg-hot) 60%, transparent);
+  animation: sg-urgent-pill 1s ease-in-out infinite;
+}
+
+.pc-surge-clock[data-urgent] .pc-surge-clock-time,
+.pc-surge-clock[data-urgent] .pc-surge-clock-time svg {
+  color: var(--sg-hot);
+}
+
+.pc-surge-od {
+  position: relative;
+  display: block;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--color-pc-edge) 75%, white);
+}
+
+.pc-surge-od-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--sg-amber-hi), var(--sg-amber));
+  transition: width 120ms linear;
+}
+
+.pc-surge-hud[data-tier="4"] .pc-surge-od-fill,
+.pc-surge-hud[data-tier="5"] .pc-surge-od-fill {
+  background: linear-gradient(90deg, var(--sg-gold), #ff8a1e);
+  box-shadow: 0 0 8px var(--sg-gold);
+}
+
+.pc-surge-score-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.pc-surge-score-value {
+  overflow: hidden;
+  font-size: 1.375rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--color-pc-fg);
+  text-overflow: ellipsis;
+}
+
+.pc-surge-mult {
+  flex: none;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--color-pc-edge) 70%, white);
+  color: var(--color-pc-fg);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  transition: background 200ms ease, box-shadow 200ms ease;
+}
+
+.pc-surge-mult[data-tier="2"],
+.pc-surge-mult[data-tier="3"] {
+  background: linear-gradient(180deg, var(--sg-amber-hi), var(--sg-amber));
+  color: var(--sg-ink);
+}
+
+.pc-surge-mult[data-tier="4"],
+.pc-surge-mult[data-tier="5"] {
+  background: linear-gradient(180deg, #fff2a8, var(--sg-gold) 55%, #f39a12);
+  color: var(--sg-ink);
+  box-shadow: 0 0 12px color-mix(in oklab, var(--sg-gold) 80%, transparent);
+}
+
+.pc-surge-lock-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 34px;
+  padding: 0 26px 0 8px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--sg-amber-hi), var(--sg-amber));
+  color: var(--sg-ink);
+  font-size: 0.75rem;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.65),
+    0 2px 0 var(--sg-amber-deep);
+}
+
+.pc-surge-lock-btn svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  fill: currentColor;
+}
+
+.pc-surge-lock-btn[data-empty] {
+  background: color-mix(in oklab, var(--color-pc-edge) 70%, white);
+  color: var(--color-pc-muted);
+  box-shadow: inset 0 1px 0 white;
+}
+
+.pc-surge-lock-btn:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.2);
+}
+
+.pc-surge-badge {
+  position: absolute;
+  top: 50%;
+  right: 5px;
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--sg-ink);
+  color: #ffe9a8;
+  font-size: 0.6875rem;
+  transform: translateY(-50%);
+}
+
+@media (max-width: 400px) {
+  .pc-surge-hud > div {
+    padding: 8px 8px;
+  }
+
+  .pc-surge-lock-label {
+    font-size: 0.6875rem;
+  }
+
+  .pc-surge-clock-time,
+  .pc-surge-score-value {
+    font-size: 1.2rem;
+  }
+}
+
+/* The board frame: an Overdrive glow that grows with the tier, gold on a Boss, amber-red when time runs low. */
+
+.pc-surge-stage {
+  position: relative;
+  width: var(--sg-board);
+  --sg-od: 0;
+}
+
+.path-connect[data-style="cozy"] .pc-surge-tray {
+  padding: 12px;
+  box-shadow:
+    var(--pc-tray-lip),
+    var(--pc-tray-drop),
+    0 0 calc(var(--sg-od) * 10px) calc(var(--sg-od) * 1.5px) color-mix(in oklab, var(--sg-gold) calc(var(--sg-od) * 18%), transparent);
+  transition: box-shadow 300ms ease;
+}
+
+.path-connect[data-style="cozy"] .pc-surge-stage[data-size="6"] .pc-board {
+  gap: 7px;
+}
+
+.path-connect[data-style="cozy"] .pc-surge-stage[data-size="7"] .pc-board {
+  gap: 5px;
+}
+
+.path-connect[data-style="cozy"] .pc-surge-stage[data-size="7"] .pc-surge-tray {
+  padding: 10px;
+}
+
+.path-connect[data-style="cozy"] .pc-surge-stage[data-size="7"] .pc-tile {
+  border-radius: 12px;
+}
+
+.path-connect[data-style="cozy"] .pc-surge-stage[data-boss] .pc-surge-tray {
+  background: linear-gradient(160deg, #fff1b8, #f6c94a 45%, #e3a21c);
+  box-shadow:
+    inset 0 0 0 3px #fff7d1,
+    inset 0 0 0 6px #d38b10,
+    0 0 0 2px #7a4a00,
+    0 0 26px 6px color-mix(in oklab, var(--sg-gold) 70%, transparent),
+    0 18px 30px -16px rgb(92 58 36 / 0.6);
+}
+
+.pc-surge-stage[data-boss] .pc-surge-tray::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 34px;
+  pointer-events: none;
+  background: conic-gradient(from var(--sg-spin, 0deg), transparent 0 70%, rgb(255 250 210 / 0.95) 78%, transparent 86%);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  padding: 3px;
+  animation: sg-boss-spin 2.4s linear infinite;
+}
+
+@property --sg-spin {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.pc-surge-tray {
+  position: relative;
+}
+
+.pc-surge-boss-badge {
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #3b2408, #5a3510);
+  color: var(--sg-gold);
+  font-size: 0.75rem;
+  font-weight: 900;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  box-shadow:
+    0 0 0 2px var(--sg-gold),
+    0 0 16px color-mix(in oklab, var(--sg-gold) 80%, transparent);
+}
+
+.pc-surge-boss-badge svg {
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
+}
+
+.pc-surge-stage[data-urgent] .pc-surge-tray {
+  outline: 3px solid color-mix(in oklab, var(--sg-hot) 75%, var(--sg-amber));
+  outline-offset: 3px;
+  border-radius: 32px;
+  animation: sg-urgent-edge 1s ease-in-out infinite;
+}
+
+/* Tiles: the golden bonus node and Spark-locked tiles. */
+
+.path-connect[data-style="cozy"] .pc-tile[data-golden] {
+  box-shadow:
+    inset 0 0 0 2px color-mix(in oklab, var(--sg-gold) 85%, white),
+    inset 0 3px 0 color-mix(in oklab, white 86%, var(--color-pc-tile)),
+    0 2px 0 color-mix(in oklab, var(--color-pc-shade) 30%, var(--color-pc-edge)),
+    0 0 14px color-mix(in oklab, var(--sg-gold) 55%, transparent);
+}
+
+.pc-surge-golden {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 46%;
+  aspect-ratio: 1;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 30%, #fffbe0, #ffd23f 55%, #e39a0c);
+  color: #6b3c00;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  box-shadow:
+    0 0 0 2px #fff7d6,
+    0 2px 0 2px #b8700f,
+    0 0 10px #ffc93c;
+}
+
+.pc-surge-golden svg {
+  width: 60%;
+  height: 60%;
+  fill: currentColor;
+}
+
+.pc-tile[data-golden="off"] .pc-surge-golden {
+  filter: saturate(0.6) brightness(0.96);
+}
+
+.pc-tile[data-golden="on"] .pc-surge-golden {
+  box-shadow:
+    0 0 0 2px #fffbe8,
+    0 2px 0 2px #b8700f,
+    0 0 18px 4px #ffd23f;
+  animation: sg-golden 0.9s ease-in-out infinite alternate;
+}
+
+.path-connect[data-style="cozy"] .pc-tile[data-spark-locked] {
+  cursor: default;
+  box-shadow:
+    inset 0 0 0 2.5px var(--sg-amber),
+    inset 0 3px 0 color-mix(in oklab, white 86%, var(--color-pc-tile)),
+    0 2px 0 color-mix(in oklab, var(--color-pc-shade) 30%, var(--color-pc-edge)),
+    0 0 10px color-mix(in oklab, var(--sg-amber) 45%, transparent);
+}
+
+.pc-surge-locked {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--sg-ink);
+  color: var(--sg-gold);
+  pointer-events: none;
+}
+
+.pc-surge-locked svg {
+  width: 11px;
+  height: 11px;
+  fill: currentColor;
+}
+
+.pc-tile[data-sparked] {
+  animation: sg-spark 0.8s ease-out;
+}
+
+/* The ~0.45 s surge flash between boards. It never blocks taps. */
+
+.pc-surge-flash {
+  position: absolute;
+  inset: -12px;
+  z-index: 5;
+  border-radius: 30px;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(115deg, transparent 0 18px, rgb(255 246 196 / 0.55) 18px 21px, transparent 21px 44px),
+    radial-gradient(circle, rgb(255 244 180 / 0.9), rgb(255 200 60 / 0.4) 45%, transparent 72%);
+  animation: sg-flash 450ms ease-out forwards;
+}
+
+.pc-surge-callouts {
+  position: absolute;
+  top: 34%;
+  left: 50%;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.pc-surge-callout {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgb(59 36 8 / 0.88);
+  color: #ffe9a8;
+  font-size: 0.875rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  box-shadow: 0 6px 14px -8px rgb(0 0 0 / 0.5);
+  animation: sg-float 1.25s ease-out forwards;
+}
+
+.pc-surge-callout[data-tone="time"] {
+  background: rgb(36 84 52 / 0.92);
+  color: #e3ffd8;
+}
+
+.pc-surge-callout[data-tone="overflow"] {
+  background: linear-gradient(180deg, #ff9a3c, #d4562a);
+  color: white;
+}
+
+.pc-surge-callout[data-tone="golden"],
+.pc-surge-callout[data-tone="boss"] {
+  background: linear-gradient(180deg, #fff2a8, var(--sg-gold) 55%, #f39a12);
+  color: var(--sg-ink);
+  box-shadow: 0 0 16px color-mix(in oklab, var(--sg-gold) 70%, transparent);
+}
+
+.pc-surge-callout[data-tone="lock"] {
+  background: linear-gradient(180deg, var(--sg-amber-hi), var(--sg-amber));
+  color: var(--sg-ink);
+}
+
+.pc-surge-rule {
+  width: var(--sg-board);
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--color-pc-muted);
+}
+
+/* Start, Overtime, and End Run cards. */
+
+.pc-surge-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  background: color-mix(in oklab, var(--color-pc-shade) 36%, transparent);
+  backdrop-filter: blur(2px);
+}
+
+.pc-surge[data-phase="intro"] .pc-surge-scrim {
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 0%, rgb(255 214 120 / 0.55), transparent 70%),
+    linear-gradient(180deg, #fbf6ee, #f3e4cc);
+  backdrop-filter: none;
+}
+
+.pc-surge-card {
+  display: grid;
+  gap: 12px;
+  width: min(100%, 400px);
+  border-radius: 26px;
+  background: var(--sg-cream);
+  padding: 22px 20px 18px;
+  text-align: center;
+  color: var(--color-pc-fg);
+  box-shadow:
+    inset 0 0 0 4px var(--sg-cream),
+    inset 0 0 0 6px color-mix(in oklab, var(--sg-amber) 70%, white),
+    0 28px 56px -28px color-mix(in oklab, var(--color-pc-shade) 85%, transparent);
+}
+
+.pc-surge-kicker {
+  margin: 0;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-pc-accent);
+}
+
+.path-connect .pc-surge-card-title {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: -4px 0 0;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1.05;
+  color: #a9520c;
+}
+
+.pc-surge-card-title svg {
+  width: 26px;
+  height: 26px;
+  color: var(--sg-amber);
+  fill: currentColor;
+}
+
+.path-connect .pc-surge-oot {
+  color: var(--sg-hot);
+}
+
+.pc-surge-card-sub {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: var(--color-pc-muted);
+}
+
+.pc-surge-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.pc-surge-stats-4 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.pc-surge-stats > div {
+  padding: 8px 6px;
+  border-radius: 14px;
+  background: color-mix(in oklab, var(--color-pc-edge) 30%, white);
+}
+
+.pc-surge-stats dt {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-pc-muted);
+}
+
+.pc-surge-stats dd {
+  margin: 2px 0 0;
+  font-size: 1.125rem;
+  font-weight: 800;
+  color: var(--color-pc-fg);
+}
+
+.pc-surge-goal {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: color-mix(in oklab, var(--sg-amber-hi) 22%, white);
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--sg-amber) 45%, white);
+  text-align: left;
+}
+
+.pc-surge-goal[data-done] {
+  background: color-mix(in oklab, #6f8f73 18%, white);
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, #6f8f73 55%, white);
+}
+
+.pc-surge-goal-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+}
+
+.pc-surge-goal-state {
+  font-size: 0.8125rem;
+  font-weight: 800;
+  color: var(--color-pc-fg);
+}
+
+.pc-surge-goal-label {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-pc-fg);
+}
+
+.pc-surge-goal-track {
+  display: block;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--color-pc-edge) 60%, white);
+}
+
+.pc-surge-goal-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--sg-amber-hi), var(--sg-amber));
+}
+
+.pc-surge-goal[data-done] .pc-surge-goal-track span {
+  background: #6f8f73;
+}
+
+.pc-surge-ranks {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pc-surge-ranks li {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: 7px 2px;
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--color-pc-edge) 25%, white);
+  color: var(--color-pc-muted);
+  opacity: 0.75;
+}
+
+.pc-surge-ranks li[data-reached] {
+  opacity: 1;
+  color: var(--color-pc-fg);
+}
+
+.pc-surge-ranks li[data-current] {
+  background: linear-gradient(180deg, var(--sg-amber-hi), var(--sg-amber));
+  color: var(--sg-ink);
+  box-shadow: 0 2px 0 var(--sg-amber-deep);
+}
+
+.pc-surge-rank-name {
+  font-size: 0.6875rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.pc-surge-rank-min {
+  font-size: 0.625rem;
+  font-weight: 600;
+  opacity: 0.8;
+}
+
+.pc-surge-next,
+.pc-surge-bests {
+  margin: -4px 0 0;
+  font-size: 0.8125rem;
+  color: var(--color-pc-muted);
+}
+
+.pc-surge-howto {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  text-align: left;
+  color: var(--color-pc-muted);
+}
+
+.pc-surge-howto li {
+  position: relative;
+  padding-left: 16px;
+}
+
+.pc-surge-howto li::before {
+  content: "⚡";
+  position: absolute;
+  left: 0;
+  font-size: 0.75rem;
+}
+
+.path-connect .pc-surge-start {
+  min-height: 52px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, var(--sg-amber-hi), var(--sg-amber));
+  color: var(--sg-ink);
+  font-size: 1rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.65),
+    0 3px 0 var(--sg-amber-deep);
+}
+
+.path-connect .pc-surge-start:hover {
+  background: linear-gradient(180deg, #ffdd85, #f5ae2a);
+}
+
+.path-connect .pc-surge-start svg {
+  fill: currentColor;
+}
+
+.pc-surge-card-links {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: -4px;
+}
+
+.pc-surge-card-links button,
+.path-connect .pc-surge-end {
+  min-height: 44px;
+  font-weight: 700;
+  color: var(--color-pc-fg);
+}
+
+.pc-surge-upsell {
+  margin: -4px auto 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-pc-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.path-connect .pc-surge-final {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+  margin: -6px 0 0;
+  font-family: var(--font-display);
+  font-size: 2.75rem;
+  font-weight: 700;
+  line-height: 1;
+  color: #a9520c;
+}
+
+.pc-surge-final span {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-pc-muted);
+}
+
+.pc-surge-rank-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-self: center;
+  gap: 6px;
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--sg-amber-hi), var(--sg-amber));
+  color: var(--sg-ink);
+  font-size: 0.875rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: 0 2px 0 var(--sg-amber-deep);
+}
+
+.pc-surge-rank-badge[data-rank="high-voltage"],
+.pc-surge-rank-badge[data-rank="legend"] {
+  background: linear-gradient(180deg, #3b2408, #5a3510);
+  color: var(--sg-gold);
+  box-shadow:
+    0 0 0 2px var(--sg-gold),
+    0 0 18px color-mix(in oklab, var(--sg-gold) 70%, transparent);
+}
+
+.pc-surge-rank-badge svg {
+  width: 16px;
+  height: 16px;
+}
+
+.pc-surge-new-best {
+  margin: -4px 0 0;
+  font-size: 0.875rem;
+  font-weight: 800;
+  color: #2f6a46;
+}
+
+@keyframes sg-flash {
+  0% { opacity: 0; transform: scale(0.96); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.04); }
+}
+
+@keyframes sg-float {
+  0% { opacity: 0; transform: translateY(10px) scale(0.92); }
+  15% { opacity: 1; transform: translateY(0) scale(1); }
+  75% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-26px); }
+}
+
+@keyframes sg-spark {
+  0% { filter: brightness(1.6) drop-shadow(0 0 12px var(--sg-gold)); transform: scale(1.06); }
+  100% { filter: none; transform: none; }
+}
+
+@keyframes sg-golden {
+  from { transform: translate(-50%, -50%) scale(1); }
+  to { transform: translate(-50%, -50%) scale(1.08); }
+}
+
+@keyframes sg-boss-spin {
+  to { --sg-spin: 360deg; }
+}
+
+@keyframes sg-urgent-pill {
+  50% { box-shadow: inset 0 0 0 2px var(--sg-hot), 0 0 18px color-mix(in oklab, var(--sg-hot) 55%, transparent); }
+}
+
+@keyframes sg-urgent-edge {
+  50% { outline-color: color-mix(in oklab, var(--sg-hot) 30%, transparent); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pc-surge-clock[data-urgent],
+  .pc-surge-stage[data-urgent] .pc-surge-tray,
+  .pc-surge-stage[data-boss] .pc-surge-tray::after,
+  .pc-tile[data-golden="on"] .pc-surge-golden,
+  .pc-tile[data-sparked] {
+    animation: none;
+  }
+
+  .pc-surge-callout {
+    animation: none;
+  }
+
+  .pc-surge-od-fill,
+  .path-connect[data-style="cozy"] .pc-surge-tray {
+    transition: none;
+  }
+}
