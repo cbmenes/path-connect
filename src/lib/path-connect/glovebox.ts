@@ -36,25 +36,25 @@ export const BOARD_FINISHES: readonly BoardFinish[] = [
   {
     id: "brass",
     title: "Brass & Copper",
-    blurb: "Brushed-brass bezel, corner rivets, and parchment tiles.",
+    blurb: "Brushed-brass bezel, slotted copper screws, and machined slate wells that glow gold when powered.",
     unlock: `Restore ${storyBuilding(1).name}`,
   },
   {
     id: "blueprint",
     title: "Architect Blueprint",
-    blurb: "A drafting-table frame with a cyanotype border and hairline grid.",
+    blurb: "Cyanotype sheet with ruler ticks, registration marks, an approval stamp, and bracketed cells.",
     unlock: `Finish 1 Daily or reach Rally Tier 1 (${RALLY_TIERS[0].miles} mi)`,
   },
   {
     id: "neon",
     title: "1950s Neon",
-    blurb: "Twilight motel tray with a coral and turquoise neon rim.",
+    blurb: "Chrome-trimmed motel marquee with pink and turquoise neon tubes and dark velvet wells.",
     unlock: `Reach Hotwire in Power Surge (${rankMin("hotwire").toLocaleString("en-US")}+ pts)`,
   },
   {
     id: "midnight",
     title: "Midnight Highway",
-    blurb: "Midnight asphalt tray, chrome-bumper trim, dusk-ivory tiles.",
+    blurb: "Dashboard chrome, deco speed stripes, amber road dashes, and rain-slicked asphalt wells.",
     unlock: `Restore all of ${storyTown(1).name} or reach High Voltage (${rankMin("high-voltage").toLocaleString("en-US")}+ pts)`,
   },
 ];

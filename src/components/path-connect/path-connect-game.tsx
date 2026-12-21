@@ -157,6 +157,7 @@ import {
   type GloveboxState,
   type UnlockToast,
 } from "@/lib/path-connect/glovebox";
+import { FinishTrim } from "@/components/path-connect/finish-trim";
 import { GloveboxSheet, GloveboxToast, type GloveboxTab } from "@/components/path-connect/glovebox-ui";
 import { interstitialAds } from "@/lib/path-connect/interstitial-ad";
 import { interstitialStep, shouldShowInterstitial } from "@/lib/path-connect/interstitial";
@@ -2201,6 +2202,7 @@ export function PathConnectGame() {
             level={mode === "daily" ? 8 : levelId}
           />
           <div className="pc-tray">
+          <FinishTrim finish={boardFinish} />
           <div
             ref={boardRef}
             className="pc-board"

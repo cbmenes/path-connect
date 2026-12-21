@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type MutableRefObject, type ReactNode } from "react";
 import { Map as MapIcon, Play, RotateCcw, Timer, Trophy, Volume2, VolumeX, X, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { FinishTrim } from "@/components/path-connect/finish-trim";
 import { TileArt } from "@/components/path-connect/tile-art";
 import { dateKey } from "@/lib/path-connect/daily";
 import { interstitialAds } from "@/lib/path-connect/interstitial-ad";
@@ -502,6 +503,7 @@ export default function SurgeMode(props: SurgeModeProps) {
             urgent={urgent}
             playing={phase === "play"}
             gauge={props.gauge}
+            finish={props.finish}
             renderSource={props.renderSource}
             renderNode={props.renderNode}
             onRotate={onRotate}
@@ -631,6 +633,7 @@ function SurgeBoardView(props: {
   urgent: boolean;
   playing: boolean;
   gauge: number;
+  finish?: FinishId;
   renderSource: (theme: ThemeId) => ReactNode;
   renderNode: (args: SurgeNodeArgs) => ReactNode;
   onRotate: (index: number) => void;
@@ -664,6 +667,7 @@ function SurgeBoardView(props: {
         </p>
       )}
       <div className="pc-tray pc-surge-tray">
+        <FinishTrim finish={props.finish} />
         <div
           className="pc-board"
           role="group"
