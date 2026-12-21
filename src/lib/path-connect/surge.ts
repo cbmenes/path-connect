@@ -166,6 +166,12 @@ export const OVERDRIVE_MAX = 5;
 /** Heat a clear adds. One clear steps one tier; a Boss adds a little more. */
 export const OVERDRIVE_HEAT_PER_CLEAR = 1;
 export const OVERDRIVE_HEAT_PER_BOSS = 1.5;
+/**
+ * After a clear, heat sits this far into the new tier. Landing on the integer
+ * floor would drop the multiplier on the next cooling frame.
+ */
+export const OVERDRIVE_CLEAR_HEADROOM = 0.55;
+export const OVERDRIVE_BOSS_HEADROOM = 0.85;
 
 /** Heat runs 0–5. Each whole unit is one tier above 1×, capped at 5×. */
 export function overdriveMultiplier(heat: number): SurgeTier {
@@ -178,9 +184,9 @@ export function overdriveFill(heat: number): number {
   return Math.max(0, heat - Math.floor(heat));
 }
 
-/** Heat lost per second. Hotter tiers cool faster, so 5× has to be earned again and again. */
+/** Heat lost per second. Hotter tiers cool faster, but a brisk clear still holds the new tier. */
 export function overdriveCoolRate(heat: number): number {
-  return 0.1 + 0.025 * Math.floor(Math.max(0, heat));
+  return 0.055 + 0.015 * Math.floor(Math.max(0, heat));
 }
 
 export function coolOverdrive(heat: number, seconds: number): number {
@@ -189,7 +195,10 @@ export function coolOverdrive(heat: number, seconds: number): number {
 }
 
 export function heatOverdrive(heat: number, boss: boolean): number {
-  return Math.min(OVERDRIVE_MAX, Math.max(0, heat) + (boss ? OVERDRIVE_HEAT_PER_BOSS : OVERDRIVE_HEAT_PER_CLEAR));
+  const current = Math.max(0, heat);
+  const gained = current + (boss ? OVERDRIVE_HEAT_PER_BOSS : OVERDRIVE_HEAT_PER_CLEAR);
+  const landed = Math.floor(current) + 1 + (boss ? OVERDRIVE_BOSS_HEADROOM : OVERDRIVE_CLEAR_HEADROOM);
+  return Math.min(OVERDRIVE_MAX, Math.max(gained, landed));
 }
 
 // ---------------------------------------------------------------------------
@@ -374,10 +383,10 @@ export interface SurgeRank {
 
 export const SURGE_RANKS: readonly SurgeRank[] = [
   { id: "spark", title: "Spark", min: 0 },
-  { id: "lineman", title: "Lineman", min: 1500 },
-  { id: "hotwire", title: "Hotwire", min: 4000 },
-  { id: "high-voltage", title: "High Voltage", min: 8000 },
-  { id: "legend", title: "Route 66 Legend", min: 15000 },
+  { id: "lineman", title: "Lineman", min: 1200 },
+  { id: "hotwire", title: "Hotwire", min: 2800 },
+  { id: "high-voltage", title: "High Voltage", min: 5500 },
+  { id: "legend", title: "Route 66 Legend", min: 10000 },
 ];
 
 export function rankFor(score: number): SurgeRank {

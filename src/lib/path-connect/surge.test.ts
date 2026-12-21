@@ -293,6 +293,32 @@ describe("Overdrive", () => {
     assert.equal(coolOverdrive(0, 1), 0);
   });
 
+  it("holds 2× after the first clear instead of dropping on the next frame", () => {
+    let heat = heatOverdrive(0, false);
+    assert.equal(overdriveMultiplier(heat), 2);
+    // One animation frame must not knock the player back to 1×.
+    heat = coolOverdrive(heat, 1 / 60);
+    assert.equal(overdriveMultiplier(heat), 2);
+    // Several seconds of play still hold the tier a brisk clear just earned.
+    for (let frame = 0; frame < 5 * 60; frame++) heat = coolOverdrive(heat, 1 / 60);
+    assert.equal(overdriveMultiplier(heat), 2);
+    // Stalling still cools back down.
+    for (let frame = 0; frame < 12 * 60; frame++) heat = coolOverdrive(heat, 1 / 60);
+    assert.equal(overdriveMultiplier(heat), 1);
+  });
+
+  it("climbs through 4× and 5× when clears stay brisk", () => {
+    let heat = 0;
+    const tiers: number[] = [];
+    for (let clear = 0; clear < 4; clear++) {
+      heat = heatOverdrive(heat, false);
+      // A few seconds of solving the next board, still fast enough to stay hot.
+      for (let frame = 0; frame < 4 * 60; frame++) heat = coolOverdrive(heat, 1 / 60);
+      tiers.push(overdriveMultiplier(heat));
+    }
+    assert.deepEqual(tiers, [2, 3, 4, 5]);
+  });
+
   it("cools faster at higher tiers", () => {
     assert.ok(overdriveCoolRate(4.5) > overdriveCoolRate(0.5));
   });
@@ -390,13 +416,14 @@ describe("Ranks", () => {
       ["Spark", "Lineman", "Hotwire", "High Voltage", "Route 66 Legend"],
     );
     assert.equal(rankFor(0).title, "Spark");
-    assert.equal(rankFor(1499).title, "Spark");
-    assert.equal(rankFor(1500).title, "Lineman");
-    assert.equal(rankFor(3999).title, "Lineman");
-    assert.equal(rankFor(4000).title, "Hotwire");
-    assert.equal(rankFor(8000).title, "High Voltage");
-    assert.equal(rankFor(14999).title, "High Voltage");
-    assert.equal(rankFor(15000).title, "Route 66 Legend");
+    assert.equal(rankFor(1199).title, "Spark");
+    assert.equal(rankFor(1200).title, "Lineman");
+    assert.equal(rankFor(2799).title, "Lineman");
+    assert.equal(rankFor(2800).title, "Hotwire");
+    assert.equal(rankFor(5499).title, "Hotwire");
+    assert.equal(rankFor(5500).title, "High Voltage");
+    assert.equal(rankFor(9999).title, "High Voltage");
+    assert.equal(rankFor(10000).title, "Route 66 Legend");
     assert.equal(rankFor(999999).title, "Route 66 Legend");
   });
 });

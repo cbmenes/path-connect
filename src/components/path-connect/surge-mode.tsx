@@ -822,9 +822,9 @@ function SurgeIntro(props: {
           </p>
         )}
         <ul className="pc-surge-howto">
-          <li>Time past 1:00 pays +25 pts a second as Overflow.</li>
-          <li>Every 5th board is High Voltage: +12s, +500 pts, +1 Spark Lock.</li>
-          <li>Spark Lock solves two key tiles. You start with one.</li>
+          <li>Clock caps at 1:00 — any extra seconds convert into +25 bonus pts each.</li>
+          <li>Every 5th board is a High Voltage Boss: +12s, +500 pts, and +1 Spark Lock.</li>
+          <li>Stuck? Tap Spark Lock to auto-solve and lock 2 path tiles in place (you start with 1).</li>
         </ul>
         <Button autoFocus type="button" className="pc-surge-start" onClick={props.onStart}>
           <Play aria-hidden="true" />
