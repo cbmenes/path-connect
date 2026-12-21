@@ -23,12 +23,17 @@ test("a restored diner glows, steams, and shimmers", () => {
   assert.deepEqual(buildingAmbient("starlight-diner", 8), ["glow", "steam", "shimmer"]);
 });
 
-test("a restored cottage shimmers without a neon glow", () => {
-  assert.deepEqual(buildingAmbient("henderson-cottage", 8), ["shimmer"]);
+test("a restored cottage glows, steams, and shimmers", () => {
+  assert.deepEqual(buildingAmbient("henderson-cottage", 8), ["glow", "steam", "shimmer"]);
+  assert.deepEqual(buildingAmbient("miller-house", 8), ["glow", "steam", "shimmer"]);
+  assert.deepEqual(buildingAmbient("oak-street-house", 8), ["glow", "steam", "shimmer"]);
 });
 
-test("a restored motel court breathes neon", () => {
-  assert.ok(buildingAmbient("starlight-motor-court", 8).includes("glow"));
+test("every restored building gets a warm glow", () => {
+  for (const id of ["starlight-motor-court", "ferris-wheel-carousel", "county-museum", "henderson-cottage"]) {
+    assert.ok(buildingAmbient(id, 8).includes("glow"), `${id} stayed dark`);
+    assert.ok(buildingAmbient(id, 8).includes("shimmer"), `${id} had no window shimmer`);
+  }
 });
 
 test("highway shimmer follows lit road, never dormant road", () => {

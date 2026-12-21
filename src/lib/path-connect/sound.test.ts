@@ -10,6 +10,7 @@ import {
   scheduleLockSound,
   scheduleTurnSound,
   scheduleWinSound,
+  withRunningAudio,
 } from "./sound.ts";
 import type { ThemeId } from "./styles.ts";
 
@@ -99,13 +100,14 @@ describe("completion sounds", () => {
 });
 
 describe("pipe turn sounds", () => {
-  test("a dry click stays short and soft", () => {
+  test("a dry click stays short and clearly audible", () => {
     const { ctx, stops, gains } = recorder();
     const start = 4;
     const end = scheduleTurnSound(ctx, {} as AudioNode, start, 440);
     assert.ok(stops.length > 0);
     assert.ok(end - start < 0.2, `click ends at ${end - start}s`);
-    assert.ok(Math.max(...gains) <= 0.05, `click peaks at ${Math.max(...gains)}`);
+    const peak = Math.max(...gains);
+    assert.ok(peak >= 0.12 && peak <= 0.16, `click peaks at ${peak}`);
   });
 
   test("a live lock is warmer, louder, and longer than a dry click", () => {
@@ -121,8 +123,44 @@ describe("pipe turn sounds", () => {
     const clickPeak = Math.max(...click.gains);
     const lockPeak = Math.max(...lock.gains);
     assert.ok(lockPeak > clickPeak, `lock peak ${lockPeak} vs click peak ${clickPeak}`);
-    assert.ok(lockPeak <= 0.08, `lock peaks at ${lockPeak}`);
+    assert.ok(lockPeak >= 0.16 && lockPeak <= 0.22, `lock peaks at ${lockPeak}`);
     assert.ok(lock.voices.filter((voice) => voice !== "noise").length >= 3, "lock layers a latch with a harmonic chime");
+  });
+
+  test("a suspended context waits for resume before scheduling", async () => {
+    const heard: number[] = [];
+    let release: (() => void) | undefined;
+    const ctx = {
+      state: "suspended" as AudioContextState,
+      currentTime: 1,
+      resume() {
+        return new Promise<void>((resolve) => {
+          release = () => {
+            this.state = "running";
+            this.currentTime = 4.25;
+            resolve();
+          };
+        });
+      },
+    };
+    withRunningAudio(ctx as unknown as AudioContext, (now) => heard.push(now));
+    assert.deepEqual(heard, []);
+    release?.();
+    await Promise.resolve();
+    assert.deepEqual(heard, [4.25]);
+  });
+
+  test("a running context schedules immediately", () => {
+    const heard: number[] = [];
+    const ctx = {
+      state: "running" as AudioContextState,
+      currentTime: 2.5,
+      resume() {
+        throw new Error("running contexts should not resume");
+      },
+    };
+    withRunningAudio(ctx as unknown as AudioContext, (now) => heard.push(now));
+    assert.deepEqual(heard, [2.5]);
   });
 
   test("consecutive clicks walk through nearby pitches", () => {

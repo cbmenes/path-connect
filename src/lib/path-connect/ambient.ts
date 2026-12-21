@@ -11,49 +11,25 @@ export type AmbientEffect = "glow" | "steam" | "shimmer" | "spark";
 export type TownStopState = "locked" | "current" | "finished";
 
 const STEAM_IDS = new Set([
+  "henderson-cottage",
+  "miller-house",
+  "oak-street-house",
   "main-street-bakery",
   "corner-grocery",
   "starlight-diner",
   "corner-drugstore",
   "riverside-cafe",
+  "riverton-inn",
   "riverton-fish-market",
   "lakeside-swimming-pool",
   "cedar-hollow-school",
 ]);
 
-const GLOW_IDS = new Set([
-  "starlight-diner",
-  "riverside-cafe",
-  "riverton-inn",
-  "riverton-fish-market",
-  "riverton-steamboat-landing",
-  "riverton-depot",
-  "trailways-bus-station",
-  "starlight-motor-court",
-  "starlight-drive-in",
-  "khmy-radio-station",
-  "starlight-beach-ballroom",
-  "roller-rink",
-  "starlight-beach-arcade",
-  "ferris-wheel-carousel",
-  "boardwalk-grandstand",
-  "grand-hotel",
-  "bijou-picture-palace",
-  "civic-auditorium",
-  "pacific-city-town-square",
-  "lakeside-dance-pavilion",
-  "bluebird-lake-bandstand",
-  "county-fairgrounds",
-  "harmony-town-hall",
-  "freight-house",
-]);
-
-/** Ambient layers for one building. Empty at 0 jobs; spark while waking; full set at 8/8. */
+/** Ambient layers for one building. Empty at 0 jobs; spark while waking; glow + shimmer at 8/8. */
 export function buildingAmbient(buildingId: string, jobs: number): readonly AmbientEffect[] {
   if (jobs <= 0) return [];
   if (jobs < JOBS_TO_RESTORE) return ["spark"];
-  const effects: AmbientEffect[] = [];
-  if (GLOW_IDS.has(buildingId)) effects.push("glow");
+  const effects: AmbientEffect[] = ["glow"];
   if (STEAM_IDS.has(buildingId)) effects.push("steam");
   effects.push("shimmer");
   return effects;

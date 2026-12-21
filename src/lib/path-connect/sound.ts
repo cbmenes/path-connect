@@ -11,8 +11,27 @@ function audio(): AudioContext | null {
     (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!Ctx) return null;
   if (!context) context = new Ctx();
-  if (context.state === "suspended") void context.resume();
   return context;
+}
+
+/**
+ * Safari drops a short click if it is scheduled at `currentTime` while the
+ * context is still suspended: `resume()` finishes after the click has elapsed.
+ * Schedule immediately when the context is already running; otherwise wait.
+ */
+export function withRunningAudio(ctx: AudioContext, play: (now: number) => void): void {
+  const start = () => {
+    try {
+      play(ctx.currentTime);
+    } catch {
+      // A closed context should not block the turn.
+    }
+  };
+  if (ctx.state === "suspended") {
+    void ctx.resume().then(start, () => {});
+    return;
+  }
+  start();
 }
 
 /** Nearby pitches so consecutive quarter-turns do not click on the same note. */
@@ -32,8 +51,8 @@ export function resetTurnPitch(): void {
 }
 
 /**
- * A dry mechanical click: a short noise tick over a pitched body that drops
- * a little, like a brass fitting seating a quarter-turn.
+ * A dry woody click: a short noise tick over a pitched bakelite body that
+ * drops a little, like a fitting seating a quarter-turn.
  */
 export function scheduleTurnSound(
   ctx: BaseAudioContext,
@@ -43,27 +62,27 @@ export function scheduleTurnSound(
 ): number {
   const warmth = ctx.createBiquadFilter();
   warmth.type = "lowpass";
-  warmth.frequency.value = 3800;
-  warmth.Q.value = 0.6;
+  warmth.frequency.value = 5200;
+  warmth.Q.value = 0.55;
   warmth.connect(destination);
-  const tick = hiss(ctx, warmth, { at: when, length: 0.028, peak: 0.034, filter: "highpass", freq: 2100 });
+  const tick = hiss(ctx, warmth, { at: when, length: 0.026, peak: 0.15, filter: "highpass", freq: 1900 });
   const body = ping(ctx, warmth, {
     type: "triangle",
-    freq,
-    glideTo: freq * 0.72,
-    glide: 0.035,
+    freq: freq * 0.92,
+    glideTo: freq * 0.62,
+    glide: 0.032,
     at: when,
-    peak: 0.028,
-    decay: 0.048,
+    peak: 0.13,
+    decay: 0.046,
     attack: 0.002,
   });
   const thump = ping(ctx, warmth, {
-    freq: 148,
-    glideTo: 92,
-    glide: 0.04,
+    freq: 156,
+    glideTo: 96,
+    glide: 0.038,
     at: when,
-    peak: 0.018,
-    decay: 0.05,
+    peak: 0.09,
+    decay: 0.048,
     attack: 0.002,
   });
   return Math.max(tick, body, thump);
@@ -77,37 +96,37 @@ export function scheduleTurnSound(
 export function scheduleLockSound(ctx: BaseAudioContext, destination: AudioNode, when: number): number {
   const warmth = ctx.createBiquadFilter();
   warmth.type = "lowpass";
-  warmth.frequency.value = 3400;
+  warmth.frequency.value = 4600;
   warmth.Q.value = 0.5;
   warmth.connect(destination);
   const latch = hiss(ctx, warmth, {
     at: when,
-    length: 0.03,
-    peak: 0.044,
+    length: 0.028,
+    peak: 0.17,
     filter: "highpass",
-    freq: 1700,
+    freq: 1600,
   });
   const seat = ping(ctx, warmth, {
     type: "triangle",
-    freq: 208,
-    glideTo: 148,
-    glide: 0.045,
+    freq: 214,
+    glideTo: 152,
+    glide: 0.042,
     at: when,
-    peak: 0.042,
-    decay: 0.06,
+    peak: 0.15,
+    decay: 0.058,
     attack: 0.002,
   });
   const chime = ping(ctx, warmth, {
     freq: 392,
     at: when + 0.01,
-    peak: 0.05,
+    peak: 0.2,
     decay: 0.16,
     attack: 0.006,
   });
   const fifth = ping(ctx, warmth, {
     freq: 587.33,
-    at: when + 0.016,
-    peak: 0.034,
+    at: when + 0.018,
+    peak: 0.16,
     decay: 0.15,
     attack: 0.008,
   });
@@ -119,7 +138,8 @@ export function playTurn(muted: boolean) {
   try {
     const ctx = audio();
     if (!ctx) return;
-    scheduleTurnSound(ctx, ctx.destination, ctx.currentTime, nextTurnPitch());
+    const freq = nextTurnPitch();
+    withRunningAudio(ctx, (now) => scheduleTurnSound(ctx, ctx.destination, now, freq));
   } catch {
     // Missing audio should not block a turn.
   }
@@ -130,7 +150,7 @@ export function playLock(muted: boolean) {
   try {
     const ctx = audio();
     if (!ctx) return;
-    scheduleLockSound(ctx, ctx.destination, ctx.currentTime);
+    withRunningAudio(ctx, (now) => scheduleLockSound(ctx, ctx.destination, now));
   } catch {
     // Missing audio should not block a connection.
   }
@@ -349,7 +369,7 @@ export function playWin(muted: boolean, theme: ThemeId) {
   try {
     const ctx = audio();
     if (!ctx) return;
-    scheduleWinSound(ctx, ctx.destination, theme, ctx.currentTime);
+    withRunningAudio(ctx, (now) => scheduleWinSound(ctx, ctx.destination, theme, now));
   } catch {
     // Missing audio should not block the win state.
   }

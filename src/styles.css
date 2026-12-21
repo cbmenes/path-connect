@@ -4525,14 +4525,14 @@ html[data-native="ios"] .path-connect[data-style="cozy"] .pc-shell {
 @keyframes pc-ambient-steam {
   0% {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(6px);
   }
-  28% {
-    opacity: 0.56;
+  24% {
+    opacity: 0.72;
   }
   100% {
     opacity: 0;
-    transform: translateY(-12px);
+    transform: translateY(-22px);
   }
 }
 
