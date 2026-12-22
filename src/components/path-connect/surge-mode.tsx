@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type MutableRefObject, type ReactNode } from "react";
-import { Play, RotateCcw, Timer, Trophy, Zap } from "lucide-react";
+import { Lock, Play, RotateCcw, Timer, Trophy, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AppTopBar } from "@/components/path-connect/app-chrome";
 import { FinishTrim } from "@/components/path-connect/finish-trim";
@@ -808,22 +808,87 @@ function SurgeBoardView(props: {
   );
 }
 
+const STARBURST_POINTS = Array.from({ length: 24 }, (_, i) => {
+  const angle = (i / 24) * Math.PI * 2 - Math.PI / 2;
+  const radius = i % 2 === 0 ? 50 : 34;
+  return `${(50 + Math.cos(angle) * radius).toFixed(2)},${(50 + Math.sin(angle) * radius).toFixed(2)}`;
+}).join(" ");
+
+/** A twelve-point atomic-age starburst. */
+function Starburst({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+      <polygon points={STARBURST_POINTS} />
+    </svg>
+  );
+}
+
+/** A four-point twinkle, the little sparkle on a 1950s sign. */
+function Twinkle({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M12 0c.9 6.6 4.4 10.1 12 12-7.6 1.9-11.1 5.4-12 12-.9-6.6-4.4-10.1-12-12C7.6 10.1 11.1 6.6 12 0Z" />
+    </svg>
+  );
+}
+
+/** Two rings of marquee bulbs that take turns lighting up. */
+function Bulbs() {
+  return <span className="pc-sg50-bulbs" aria-hidden="true" />;
+}
+
+/** How far along the five-rank ladder a score sits, 0 to 1, with each step an equal share. */
+function ladderShare(score: number): number {
+  const steps = SURGE_RANKS.length - 1;
+  for (let i = 0; i < steps; i++) {
+    const low = SURGE_RANKS[i]!.min;
+    const high = SURGE_RANKS[i + 1]!.min;
+    if (score < high) return (i + Math.max(0, score - low) / (high - low)) / steps;
+  }
+  return 1;
+}
+
 function RankLadder({ score, highlight }: { score: number; highlight?: string }) {
   const current = rankFor(score);
   return (
-    <ol className="pc-surge-ranks" aria-label="Surge ranks">
-      {SURGE_RANKS.map((rank) => (
-        <li
-          key={rank.id}
-          data-rank={rank.id}
-          data-reached={score >= rank.min || undefined}
-          data-current={(highlight ?? current.id) === rank.id || undefined}
-        >
-          <span className="pc-surge-rank-name">{rank.title}</span>
-          <span className="pc-surge-rank-min tabular">{rank.min === 0 ? "Start" : points(rank.min)}</span>
-        </li>
-      ))}
-    </ol>
+    <div className="pc-sg50-ladder" style={{ "--sg50-share": ladderShare(score) } as CSSProperties}>
+      <span className="pc-sg50-ladder-track" aria-hidden="true">
+        <span className="pc-sg50-ladder-fill" />
+      </span>
+      <ol className="pc-surge-ranks" aria-label="Surge ranks">
+        {SURGE_RANKS.map((rank) => (
+          <li
+            key={rank.id}
+            data-rank={rank.id}
+            data-reached={score >= rank.min || undefined}
+            data-current={(highlight ?? current.id) === rank.id || undefined}
+          >
+            <span className="pc-sg50-ladder-bulb" aria-hidden="true" />
+            <span className="pc-surge-rank-name">{rank.title}</span>
+            <span className="pc-surge-rank-min tabular">{points(rank.min)}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+function RankEmblem(props: { rankId: string; title: string; caption: string; shimmer?: boolean; size?: "md" | "lg" }) {
+  return (
+    <div className="pc-sg50-emblem" data-rank={props.rankId} data-size={props.size ?? "md"} data-shimmer={props.shimmer || undefined}>
+      <span className="pc-sg50-emblem-medal" aria-hidden="true">
+        <Starburst className="pc-sg50-emblem-burst" />
+        <span className="pc-sg50-emblem-face">
+          <Trophy />
+        </span>
+      </span>
+      <span className="pc-sg50-emblem-text">
+        <span className="pc-sg50-emblem-caption">{props.caption}</span>
+        <span className="pc-surge-rank-badge pc-sg50-emblem-title" data-rank={props.rankId}>
+          {props.title}
+        </span>
+      </span>
+    </div>
   );
 }
 
@@ -831,7 +896,7 @@ function GoalLine({ goal }: { goal: ReturnType<typeof goalToday> | null }) {
   if (!goal) return null;
   const share = Math.min(1, goal.best / goal.goal.target);
   return (
-    <div className="pc-surge-goal" data-done={goal.done || undefined}>
+    <div className="pc-surge-goal pc-sg50-ticket" data-done={goal.done || undefined}>
       <p className="pc-surge-goal-head">
         <span className="pc-surge-kicker">Daily Surge Goal</span>
         <span className="pc-surge-goal-state tabular">
@@ -855,44 +920,72 @@ function SurgeIntro(props: {
 }) {
   const { stats } = props;
   const upcoming = nextRank(stats.bestScore);
+  const best = rankFor(stats.bestScore);
+  const fresh = stats.totalRuns === 0 && stats.bestScore === 0;
   return (
-    <div className="pc-surge-scrim">
-      <section className="pc-surge-card" role="dialog" aria-modal="true" aria-labelledby="pc-surge-intro-title">
-        <p className="pc-surge-kicker">Arcade mode</p>
-        <h2 id="pc-surge-intro-title" className="pc-surge-card-title">
-          <Zap aria-hidden="true" />
-          Power Surge
-        </h2>
-        <p className="pc-surge-card-sub">
-          60 seconds on the clock. Every board you wire adds time. Chain clears to heat up Overdrive.
-        </p>
-        <dl className="pc-surge-stats">
-          <div>
-            <dt>Best score</dt>
-            <dd className="tabular">{points(stats.bestScore)}</dd>
+    <div className="pc-surge-scrim pc-sg50-scrim">
+      <section className="pc-surge-card pc-sg50-card pc-sg50-intro" role="dialog" aria-modal="true" aria-labelledby="pc-surge-intro-title">
+        <header className="pc-sg50-marquee">
+          <Bulbs />
+          <Twinkle className="pc-sg50-twinkle pc-sg50-twinkle-a" />
+          <Twinkle className="pc-sg50-twinkle pc-sg50-twinkle-b" />
+          <h2 id="pc-surge-intro-title" className="pc-sg50-marquee-title">
+            <span className="pc-sg50-marquee-line">
+              <Zap aria-hidden="true" />
+              Power Surge
+              <Zap aria-hidden="true" />
+            </span>
+            <span className="pc-sg50-marquee-blast">Blast!</span>
+          </h2>
+          <p className="pc-sg50-ribbon">60-Second Arcade Challenge</p>
+        </header>
+
+        <section className="pc-sg50-plaque" aria-label={fresh ? "High score: no runs yet" : "Your high score"}>
+          <span className="pc-sg50-rivets" aria-hidden="true" />
+          <div className="pc-sg50-plaque-row">
+            <div className="pc-sg50-window">
+              <span className="pc-sg50-window-label">High score</span>
+              <span className="pc-sg50-window-digits tabular">{points(stats.bestScore)}</span>
+              <span className="pc-sg50-window-foot tabular">
+                {fresh
+                  ? "First run sets the mark"
+                  : `${stats.bestBoards} ${stats.bestBoards === 1 ? "board" : "boards"} best · ${stats.totalRuns} ${stats.totalRuns === 1 ? "run" : "runs"}`}
+              </span>
+            </div>
+            <RankEmblem rankId={best.id} title={best.title} caption={fresh ? "Starting rank" : "Best rank"} />
           </div>
-          <div>
-            <dt>Best boards</dt>
-            <dd className="tabular">{stats.bestBoards}</dd>
-          </div>
-          <div>
-            <dt>Runs</dt>
-            <dd className="tabular">{stats.totalRuns}</dd>
-          </div>
-        </dl>
+          <RankLadder score={stats.bestScore} />
+          {upcoming && (
+            <p className="pc-surge-next tabular">
+              Next rank: {upcoming.title} at {points(upcoming.min)} pts
+            </p>
+          )}
+        </section>
+
         <GoalLine goal={props.goal} />
-        <RankLadder score={stats.bestScore} />
-        {upcoming && (
-          <p className="pc-surge-next tabular">
-            Next rank: {upcoming.title} at {points(upcoming.min)} pts
-          </p>
-        )}
-        <ul className="pc-surge-howto">
-          <li>Clock caps at 1:00 — any extra seconds convert into +25 bonus pts each.</li>
-          <li>Every 5th board is a High Voltage Boss: +12s, +500 pts, and +1 Spark Lock.</li>
-          <li>Stuck? Tap Spark Lock to auto-solve and lock 2 path tiles in place (you start with 1).</li>
+
+        <ul className="pc-surge-howto pc-sg50-placards">
+          <li data-tone="teal">
+            <span className="pc-sg50-placard-icon" aria-hidden="true">
+              <Timer />
+            </span>
+            <span>Clock caps at 1:00 — any extra seconds convert into +25 bonus pts each.</span>
+          </li>
+          <li data-tone="cherry">
+            <span className="pc-sg50-placard-icon" aria-hidden="true">
+              <Zap />
+            </span>
+            <span>Every 5th board is a High Voltage Boss: +12s, +500 pts, and +1 Spark Lock.</span>
+          </li>
+          <li data-tone="amber">
+            <span className="pc-sg50-placard-icon" aria-hidden="true">
+              <Lock />
+            </span>
+            <span>Stuck? Tap Spark Lock to auto-solve and lock 2 path tiles in place (you start with 1).</span>
+          </li>
         </ul>
-        <Button autoFocus type="button" className="pc-surge-start" onClick={props.onStart}>
+
+        <Button autoFocus type="button" className="pc-surge-start pc-sg50-launch" onClick={props.onStart}>
           <Play aria-hidden="true" />
           Start Surge
         </Button>
@@ -931,8 +1024,20 @@ function OvertimeOffer(props: {
   }, [props.playing, props.seconds]);
 
   return (
-    <div className="pc-surge-scrim">
-      <section className="pc-surge-card pc-surge-overtime" role="dialog" aria-modal="true" aria-labelledby="pc-surge-ot-title">
+    <div className="pc-surge-scrim pc-sg50-dim">
+      <section
+        className="pc-surge-card pc-sg50-card pc-surge-overtime"
+        data-playing={props.playing || undefined}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="pc-surge-ot-title"
+      >
+        <Bulbs />
+        <p className="pc-sg50-buzzer" aria-hidden="true">
+          <Zap />
+          Low Voltage · Overtime!
+          <Zap />
+        </p>
         {props.playing ? (
           <>
             <h2 id="pc-surge-ot-title" className="pc-surge-card-title">
@@ -959,7 +1064,7 @@ function OvertimeOffer(props: {
           </>
         ) : (
           <>
-            <p className="pc-surge-kicker">0:00</p>
+            <p className="pc-surge-kicker pc-sg50-led tabular">0:00</p>
             <h2 id="pc-surge-ot-title" className="pc-surge-card-title pc-surge-oot">
               Out of time!
             </h2>
@@ -967,12 +1072,12 @@ function OvertimeOffer(props: {
               {points(props.score)} pts · {props.boards} {props.boards === 1 ? "board" : "boards"}. One Overtime per run.
             </p>
             {props.offer === "free" ? (
-              <Button autoFocus type="button" className="pc-surge-start" onClick={props.onFree}>
+              <Button autoFocus type="button" className="pc-surge-start pc-sg50-launch" onClick={props.onFree}>
                 <Zap aria-hidden="true" />
                 Free +{OVERTIME_FREE_SECONDS}s Overtime
               </Button>
             ) : (
-              <Button autoFocus type="button" className="pc-surge-start" onClick={props.onWatch}>
+              <Button autoFocus type="button" className="pc-surge-start pc-sg50-launch" onClick={props.onWatch}>
                 <Play aria-hidden="true" />
                 Watch ad for +{OVERTIME_AD_SECONDS}s
               </Button>
@@ -1003,24 +1108,40 @@ function SurgeSummary(props: {
   const { record, run } = props.finished;
   const overtime = run.overtime === "ad" ? `Ad +${OVERTIME_AD_SECONDS}s` : run.overtime === "free" ? `Free +${OVERTIME_FREE_SECONDS}s` : "Not used";
   return (
-    <div className="pc-surge-scrim">
-      <section className="pc-surge-card pc-surge-summary" role="dialog" aria-modal="true" aria-labelledby="pc-surge-sum-title">
-        <p className="pc-surge-kicker">Run complete</p>
-        <h2 id="pc-surge-sum-title" className="pc-surge-final tabular">
-          {points(run.score)}
-          <span>pts</span>
-        </h2>
-        <p className="pc-surge-rank-badge" data-rank={record.rank.id}>
-          <Trophy aria-hidden="true" />
-          {record.rank.title}
-        </p>
+    <div className="pc-surge-scrim pc-sg50-scrim">
+      <section
+        className="pc-surge-card pc-sg50-card pc-surge-summary"
+        data-new-best={record.newBestScore || undefined}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="pc-surge-sum-title"
+      >
+        <span className="pc-sg50-rivets" aria-hidden="true" />
+        <p className="pc-surge-kicker pc-sg50-ribbon">Run complete</p>
+        <div className="pc-sg50-window pc-sg50-final-window">
+          <Bulbs />
+          <span className="pc-sg50-window-label">Final score</span>
+          <h2 id="pc-surge-sum-title" className="pc-surge-final tabular">
+            {points(run.score)}
+            <span>pts</span>
+          </h2>
+        </div>
+        <RankEmblem
+          rankId={record.rank.id}
+          title={record.rank.title}
+          caption="Run rank"
+          shimmer={record.newBestScore}
+          size="lg"
+        />
         {(record.newBestScore || record.newBestBoards) && (
           <p className="pc-surge-new-best">
+            <Twinkle />
             {record.newBestScore && record.newBestBoards
               ? "New best score and board count!"
               : record.newBestScore
                 ? "New best score!"
                 : "New best board count!"}
+            <Twinkle />
           </p>
         )}
         <dl className="pc-surge-stats pc-surge-stats-4">
@@ -1041,7 +1162,7 @@ function SurgeSummary(props: {
             <dd className="tabular">{run.golden}</dd>
           </div>
         </dl>
-        <div className="pc-surge-goal" data-done={record.goalDone || undefined}>
+        <div className="pc-surge-goal pc-sg50-ticket" data-done={record.goalDone || undefined}>
           <p className="pc-surge-goal-head">
             <span className="pc-surge-kicker">Daily Surge Goal</span>
             <span className="pc-surge-goal-state">
@@ -1062,7 +1183,7 @@ function SurgeSummary(props: {
         <p className="pc-surge-bests tabular">
           Best {points(props.stats.bestScore)} pts · {props.stats.bestBoards} boards
         </p>
-        <Button autoFocus type="button" className="pc-surge-start" onClick={props.onPlayAgain}>
+        <Button autoFocus type="button" className="pc-surge-start pc-sg50-launch" onClick={props.onPlayAgain}>
           <RotateCcw aria-hidden="true" />
           Play Again
         </Button>
