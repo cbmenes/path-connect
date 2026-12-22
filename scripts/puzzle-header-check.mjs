@@ -151,7 +151,8 @@ for (const vp of VIEWPORTS) {
     page.on("pageerror", (e) => errors.push(e.message));
     await openPuzzle(page);
     if (mode === "daily") {
-      await page.locator(".pc-top .pc-modes button", { hasText: "Daily" }).click();
+      await page.getByRole("button", { name: "Settings" }).click();
+      await page.getByRole("menuitem", { name: "Play today's Daily" }).click();
       await page.waitForTimeout(400);
     }
     if (mode === "long") {

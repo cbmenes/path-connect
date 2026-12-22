@@ -36,10 +36,34 @@ test("back does not exit or skip a native interstitial", () => {
   assert.equal(androidBackAction({ ...clear, nativeAdOpen: true }), "ignore-native-ad");
 });
 
-test("back walks puzzle to town map to road map, then asks before exiting", () => {
-  assert.equal(androidBackAction({ ...clear, screen: "puzzle" }), "to-town-map");
+test("back walks puzzle off the board, then town map to road map, then asks before exiting", () => {
+  assert.equal(androidBackAction({ ...clear, screen: "puzzle" }), "leave-puzzle");
   assert.equal(androidBackAction({ ...clear, screen: "town" }), "to-road-map");
   assert.equal(androidBackAction({ ...clear, screen: "road" }), "confirm-exit");
+});
+
+test("back closes the Rally, streak calendar, and Daily reminder before navigating", () => {
+  assert.equal(androidBackAction({ ...clear, rallyOpen: true, screen: "town" }), "close-rally");
+  assert.equal(androidBackAction({ ...clear, calendarOpen: true, screen: "puzzle" }), "close-calendar");
+  assert.equal(androidBackAction({ ...clear, reminderOffer: true, screen: "road" }), "close-reminder");
+  assert.equal(
+    androidBackAction({ ...clear, reminderOffer: true, calendarOpen: true, rallyOpen: true, screen: "puzzle" }),
+    "close-reminder",
+  );
+  assert.equal(androidBackAction({ ...clear, calendarOpen: true, rallyOpen: true, menuOpen: true }), "close-calendar");
+  assert.equal(androidBackAction({ ...clear, rallyOpen: true, menuOpen: true, screen: "town" }), "close-rally");
+});
+
+test("back from Surge returns toward its origin, and a live run ends in place", () => {
+  assert.equal(androidBackAction({ ...clear, surgeOpen: true, screen: "town" }), "exit-surge");
+  assert.equal(androidBackAction({ ...clear, surgeOpen: true, screen: "road" }), "exit-surge");
+  assert.equal(androidBackAction({ ...clear, surgeOpen: true, screen: "puzzle" }), "exit-surge");
+  assert.equal(androidBackAction({ ...clear, surgeOpen: true, surgeInRun: true, screen: "puzzle" }), "end-surge-run");
+  assert.equal(
+    androidBackAction({ ...clear, surgeOpen: true, rallyOpen: true, calendarOpen: true, reminderOffer: true }),
+    "close-reminder",
+  );
+  assert.equal(androidBackAction({ ...clear, surgeOpen: true, surgeInRun: true, gloveboxOpen: true }), "close-glovebox");
 });
 
 test("back skips the intro, an arrival or a celebration first", () => {

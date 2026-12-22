@@ -36,22 +36,26 @@ async function measure(native) {
     await page.waitForTimeout(50);
   }
   const box = async (locator) => (await locator.boundingBox()) ?? { y: -1, height: 0 };
-  const daily = page.getByRole("button", { name: "Daily" });
-  const menu = page.getByRole("button", { name: "Game menu" });
+  const menu = page.getByRole("button", { name: "Settings" });
+  const back = page.getByRole("button", { name: /Back to/ });
   const topBar = await box(page.locator(".pc-top"));
-  const dailyBox = await box(daily);
   const menuBox = await box(menu);
-  await daily.tap();
+  const backBox = await box(back);
   await menu.tap();
+  const daily = page.getByRole("menuitem", { name: "Play today's Daily" });
+  const dailyBox = await box(daily);
+  const menuOpen = await page.evaluate(
+    () => document.querySelector(".pc-menu-button")?.getAttribute("aria-expanded") === "true",
+  );
+  await daily.tap();
   const state = await page.evaluate(() => ({
     native: document.documentElement.getAttribute("data-native"),
     mode: document.querySelector(".pc-shell")?.getAttribute("data-mode"),
-    menuOpen: document.querySelector(".pc-menu-button")?.getAttribute("aria-expanded") === "true",
     paddingTop: getComputedStyle(document.querySelector(".pc-shell")).paddingTop,
   }));
   if (shot && native) await page.screenshot({ path: shot });
   await page.close();
-  return { topBarY: topBar.y, dailyY: dailyBox.y, menuY: menuBox.y, ...state };
+  return { topBarY: topBar.y, dailyY: dailyBox.y, menuY: menuBox.y, backY: backBox.y, menuOpen, ...state };
 }
 
 const web = await measure(false);
@@ -60,7 +64,7 @@ await browser.close();
 const result = {
   web,
   ios,
-  clearsInset: ios.topBarY >= INSET && ios.dailyY >= INSET && ios.menuY >= INSET,
+  clearsInset: ios.topBarY >= INSET && ios.dailyY >= INSET && ios.menuY >= INSET && ios.backY >= INSET,
   webUnchanged: web.paddingTop === "10px" && web.native === null,
   errors,
 };

@@ -65,7 +65,7 @@ const phone = { width: 390, height: 844 };
 // 1. Desktop road map, mid-game.
 {
   const { context, page, errors } = await open({ level: 92, unlocked: 92 }, desktop, false);
-  await page.locator(".pc-town-route").click();
+  await page.getByRole("button", { name: "Back to Route 66" }).click();
   await page.locator(".pc-road svg.pc-road-map [data-town]").first().waitFor();
   await page.waitForTimeout(1400);
   const lit = await page.evaluate(() => {
@@ -130,7 +130,8 @@ const phone = { width: 390, height: 844 };
 {
   const { context, page, errors } = await open({ level: 12, unlocked: 12 }, phone, true, `(${seedDaily})();`);
   if (!(await page.locator(".pc-shell").count())) await page.locator(".pc-cta-next").click();
-  await page.locator(".pc-modes button", { hasText: "Daily" }).click();
+  await page.getByRole("button", { name: "Settings" }).click();
+  await page.getByRole("menuitem", { name: "Play today's Daily" }).click();
   await page.locator(".pc-streak-chip").click();
   await page.locator(".pc-cal-sheet").waitFor();
   await page.waitForTimeout(500);
