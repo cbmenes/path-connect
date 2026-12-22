@@ -1,23 +1,17 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
-import { GloveboxButton } from "@/components/path-connect/glovebox-button";
+import { AppTopBar, HubShortcuts } from "@/components/path-connect/app-chrome";
 import {
-  ArrowLeft,
   ArrowRight,
   BellRing,
-  CalendarDays,
   Check,
   Droplets,
   Lightbulb,
   Lock,
   Map as MapIcon,
   Megaphone,
-  MoreHorizontal,
   Play,
   RotateCcw,
-  Volume2,
-  VolumeX,
   X,
-  Zap,
 } from "lucide-react";
 import {
   buildingJobsDone,
@@ -383,7 +377,6 @@ export interface TownHubProps {
   openAll: boolean;
   wide: boolean;
   card: StoryBuilding | null;
-  muted: boolean;
   dailyDone: boolean;
   menuOpen: boolean;
   menu: ReactNode;
@@ -397,7 +390,6 @@ export interface TownHubProps {
   surgeDot?: boolean;
   onGlovebox: () => void;
   gloveboxDot?: boolean;
-  onToggleSound: () => void;
   onToggleMenu: () => void;
   rallyStrip?: ReactNode;
 }
@@ -434,61 +426,28 @@ export function TownHub(props: TownHubProps) {
   return (
     <div className="pc-town" data-wide={wide || undefined}>
       <header className="pc-town-bar">
-        <button type="button" className="pc-town-route" onClick={props.onOpenRoad} aria-label="Open the Route 66 road map">
-          <Route66Shield />
-          <span>Route 66</span>
-        </button>
-        <div className="pc-town-tools">
-          <button
-            type="button"
-            className="pc-icon-btn"
-            aria-label={props.dailyDone ? "Daily puzzle, done today" : "Daily puzzle"}
-            onClick={props.onDaily}
-          >
-            <CalendarDays />
-            {!props.dailyDone && <span className="pc-dot" aria-hidden="true" />}
-          </button>
-          <button
-            type="button"
-            className="pc-surge-pill"
-            aria-label={props.surgeDot ? "Power Surge arcade mode, new" : "Power Surge arcade mode"}
-            onClick={props.onSurge}
-          >
-            <Zap aria-hidden="true" />
-            Surge
-            {props.surgeDot && <span className="pc-surge-dot" aria-hidden="true" />}
-          </button>
-          <GloveboxButton unread={props.gloveboxDot ?? false} onOpen={props.onGlovebox} />
-          <button
-            type="button"
-            className="pc-icon-btn pc-town-sound"
-            aria-label={props.muted ? "Unmute sound" : "Mute sound"}
-            aria-pressed={props.muted}
-            onClick={props.onToggleSound}
-          >
-            {props.muted ? <VolumeX /> : <Volume2 />}
-          </button>
-          <button
-            type="button"
-            className="pc-icon-btn pc-menu-button"
-            aria-label="Settings"
-            aria-haspopup="menu"
-            aria-expanded={props.menuOpen}
-            onClick={props.onToggleMenu}
-          >
-            <MoreHorizontal />
-          </button>
-          {props.menu}
-        </div>
+        <AppTopBar
+          onBack={props.onOpenRoad}
+          backLabel="Back to Route 66"
+          title={<h2 className="pc-app-heading">{info.name}</h2>}
+          gloveboxUnread={props.gloveboxDot}
+          onGlovebox={props.onGlovebox}
+          menuOpen={props.menuOpen}
+          onToggleMenu={props.onToggleMenu}
+          menu={props.menu}
+        />
       </header>
+      <HubShortcuts
+        dailyDone={props.dailyDone}
+        onDaily={props.onDaily}
+        onSurge={props.onSurge}
+        surgeDot={props.surgeDot}
+      />
       {props.rallyStrip}
       <div className="pc-town-sub">
-        <div className="min-w-0">
-          <h2 className="pc-town-name">{info.name}</h2>
-          <p className="pc-town-region">
-            {state === "finished" ? "Restored" : state === "current" ? `Building ${focus.slot + 1} of 5` : "Locked"} · {info.region}
-          </p>
-        </div>
+        <p className="pc-town-region">
+          {state === "finished" ? "Restored" : state === "current" ? `Building ${focus.slot + 1} of 5` : "Locked"} · {info.region}
+        </p>
       </div>
 
       <div className="pc-town-body">
@@ -566,6 +525,15 @@ export function RoadScreen({
   onBack,
   onNextJob,
   rallyStrip,
+  dailyDone,
+  onDaily,
+  onSurge,
+  surgeDot,
+  onGlovebox,
+  gloveboxDot,
+  menuOpen,
+  onToggleMenu,
+  menu,
 }: {
   completed: number;
   town: number;
@@ -573,6 +541,15 @@ export function RoadScreen({
   onBack: () => void;
   onNextJob: () => void;
   rallyStrip?: ReactNode;
+  dailyDone: boolean;
+  onDaily: () => void;
+  onSurge: () => void;
+  surgeDot?: boolean;
+  onGlovebox: () => void;
+  gloveboxDot?: boolean;
+  menuOpen: boolean;
+  onToggleMenu: () => void;
+  menu?: ReactNode;
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
@@ -617,15 +594,22 @@ export function RoadScreen({
   return (
     <div className="pc-road">
       <header className="pc-town-bar">
-        <button type="button" className="pc-town-route" onClick={onBack}>
-          <ArrowLeft />
-          <span>{storyTown(town).name}</span>
-        </button>
-        <h2 className="pc-road-title">
-          <Route66Shield /> Route 66
-        </h2>
-        <span className="pc-road-spacer" aria-hidden="true" />
+        <AppTopBar
+          onBack={onBack}
+          backLabel={`Back to ${storyTown(town).name}`}
+          title={
+            <h2 className="pc-app-heading pc-road-title">
+              <Route66Shield /> Route 66
+            </h2>
+          }
+          gloveboxUnread={gloveboxDot}
+          onGlovebox={onGlovebox}
+          menuOpen={menuOpen}
+          onToggleMenu={onToggleMenu}
+          menu={menu}
+        />
       </header>
+      <HubShortcuts dailyDone={dailyDone} onDaily={onDaily} onSurge={onSurge} surgeDot={surgeDot} />
       {rallyStrip}
       <div ref={scrollRef} className="pc-road-scroll">
         <div className="pc-road-frame">

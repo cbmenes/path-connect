@@ -125,12 +125,12 @@ if (run("hub")) {
         inside: boxes.every((b) => b.r.left >= bar.left && b.r.right <= bar.right + 0.5),
         oneRow: tops.size === 1,
         labels: boxes.map((b) => b.label),
-        routeText: getComputedStyle(document.querySelector(".pc-town-route span")).display !== "none",
+        routeText: document.querySelector(".pc-town-bar .pc-app-back")?.getAttribute("aria-label") === "Back to Route 66",
         dot: Boolean(document.querySelector(".pc-glovebox-btn .pc-glovebox-dot")),
       };
     });
     check(!fit.overflow && fit.inside && fit.oneRow, `${width}px hub bar fits on one row: ${fit.labels.join(" · ")}`);
-    check(fit.routeText, `${width}px hub bar keeps the Route 66 label`);
+    check(fit.routeText, `${width}px hub bar keeps Back to Route 66`);
     check(fit.dot, `${width}px Glovebox dot lights after Building 1 is restored`);
     await shot(page, `hub-${width}`, { clip: { x: 0, y: 0, width, height: 140 } });
     check(errors.length === 0, `${width}px hub has no console errors ${errors.join(" | ")}`);
@@ -227,7 +227,7 @@ if (run("surge")) {
     const { context, page, errors } = await open({
       seed: { ...RICH, glovebox: { unlocked: ALL_FINISHES, seen: ALL_FINISHES, finish } },
     });
-    await page.locator(".pc-town-tools .pc-surge-pill").click();
+    await page.locator(".pc-hub-pill-surge").click();
     await page.waitForSelector(".pc-surge");
     const start = page.getByRole("button", { name: /start|play/i }).first();
     await start.click();

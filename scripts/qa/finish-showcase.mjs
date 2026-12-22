@@ -137,7 +137,7 @@ if (run("boards")) {
 if (run("daily")) {
   for (const finish of FINISHES.slice(1)) {
     const { context, page, errors } = await open({ level: 12, finish });
-    await page.getByRole("button", { name: /^Daily puzzle/ }).first().click();
+    await page.getByRole("button", { name: /Play today's Daily/ }).first().click();
     await page.waitForSelector(".pc-shell .pc-board");
     await page.waitForTimeout(800);
     const label = await page.locator(".pc-board").getAttribute("aria-label");
@@ -153,7 +153,7 @@ if (run("daily")) {
 if (run("surge")) {
   for (const finish of FINISHES.slice(1)) {
     const { context, page, errors } = await open({ level: 40, finish, rich: true });
-    await page.locator(".pc-town-tools .pc-surge-pill").click();
+    await page.locator(".pc-hub-pill-surge").click();
     await page.waitForSelector(".pc-surge");
     await page.getByRole("button", { name: /start|play/i }).first().click();
     await page.waitForSelector(".pc-surge-tray .pc-tile");

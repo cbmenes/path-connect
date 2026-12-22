@@ -85,7 +85,7 @@ async function solve(page) {
   const { context, page, errors } = await open({ level: 89, unlocked: 89 }, { width: 390, height: 844 });
   check((await page.locator(".pc-town").count()) === 1, "a returning player lands on the town map");
   check((await page.getByRole("button", { name: "All jobs list" }).count()) === 0, "the town map has no text-list picker");
-  await page.locator(".pc-town-route").click();
+  await page.getByRole("button", { name: "Back to Route 66" }).click();
   await page.locator(".pc-road svg.pc-road-map [data-town]").first().waitFor();
   await page.waitForTimeout(700);
   const states = await page.$$eval(".pc-road svg.pc-road-map [data-town]", (els) => els.map((e) => e.getAttribute("data-state")));
@@ -182,7 +182,7 @@ async function solve(page) {
 // 6. Desktop road map: the active town is centered, locked towns answer with a crew note.
 {
   const { context, page, errors } = await open({ level: 89, unlocked: 89 }, { width: 1280, height: 800 });
-  await page.locator(".pc-town-route").click();
+  await page.getByRole("button", { name: "Back to Route 66" }).click();
   await page.locator(".pc-road svg.pc-road-map [data-town]").first().waitFor();
   await page.waitForTimeout(1200);
   const placed = await page.evaluate(() => {
@@ -311,7 +311,8 @@ async function solve(page) {
   const { context, page, errors } = await open({ level: 12, unlocked: 12 });
   if (!(await page.locator(".pc-shell").count())) await page.locator(".pc-cta-next").click();
   await page.locator(".pc-shell").waitFor();
-  await page.locator(".pc-modes button", { hasText: "Daily" }).click();
+  await page.getByRole("button", { name: "Settings" }).click();
+  await page.getByRole("menuitem", { name: "Play today's Daily" }).click();
   await page.locator(".pc-streak-chip").click();
   const sheet = page.locator(".pc-cal-sheet");
   await sheet.waitFor();

@@ -5,8 +5,8 @@ export type GameScreen = "puzzle" | "town" | "road";
 
 /**
  * Surfaces that the Android back button can close, from the topmost overlay
- * down to the screens. Back walks Puzzle → Town Map → Route 66 Road Map, and
- * on the road map it asks before leaving.
+ * down to the screens. Back leaves the puzzle for its origin, then Town Map →
+ * Route 66 Road Map, and on the road map it asks before leaving.
  */
 export interface AndroidBackState {
   exitConfirm: boolean;
@@ -24,6 +24,18 @@ export interface AndroidBackState {
   buildingCard?: boolean;
   /** The Town → Building → Job list is open. */
   jobList?: boolean;
+  /** Weekend Road Rally sheet. */
+  rallyOpen?: boolean;
+  /** Daily streak calendar. */
+  calendarOpen?: boolean;
+  /** The one-time "remind me tomorrow" offer. */
+  reminderOffer?: boolean;
+  /** The Glovebox sheet. */
+  gloveboxOpen?: boolean;
+  /** Power Surge is covering the screen that opened it. */
+  surgeOpen?: boolean;
+  /** Surge clock, Overtime, or the Overtime ad — back ends the run instead of leaving. */
+  surgeInRun?: boolean;
   /** Omitted reads as the road map, the outermost screen. */
   screen?: GameScreen;
 }
@@ -41,24 +53,36 @@ export type AndroidBackAction =
   | "close-job-list"
   | "close-building-card"
   | "close-source-tip"
-  | "to-town-map"
+  | "close-rally"
+  | "close-calendar"
+  | "close-reminder"
+  | "close-glovebox"
+  | "end-surge-run"
+  | "exit-surge"
+  | "leave-puzzle"
   | "to-road-map"
   | "confirm-exit";
 
 export function androidBackAction(state: AndroidBackState): AndroidBackAction {
   if (state.exitConfirm) return "dismiss-exit";
   if (state.removeOffer) return "close-remove-ads";
+  if (state.reminderOffer) return "close-reminder";
   if (state.interstitialPlaceholder) return "close-interstitial";
   if (state.nativeAdOpen) return "ignore-native-ad";
   if (state.townMoment) return "skip-town-moment";
   if (state.hintAd) return "close-hint-ad";
   if (state.lesson) return "close-lesson";
+  if (state.calendarOpen) return "close-calendar";
+  if (state.gloveboxOpen) return "close-glovebox";
+  if (state.rallyOpen) return "close-rally";
   if (state.menuOpen) return "close-menu";
   if (state.pickerOpen) return "close-picker";
   if (state.jobList) return "close-job-list";
   if (state.buildingCard) return "close-building-card";
   if (state.sourceTip) return "close-source-tip";
-  if (state.screen === "puzzle") return "to-town-map";
+  if (state.surgeOpen && state.surgeInRun) return "end-surge-run";
+  if (state.surgeOpen) return "exit-surge";
+  if (state.screen === "puzzle") return "leave-puzzle";
   if (state.screen === "town") return "to-road-map";
   return "confirm-exit";
 }

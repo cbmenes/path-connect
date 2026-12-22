@@ -3331,9 +3331,10 @@ html[data-native="ios"] .path-connect[data-style="cozy"] .pc-shell {
 
 /* Game menu: Restart, Hint, sound, the guide, Rate and Share behind one top-bar button. Phones get everything; wider screens only the items without a button of their own. */
 .path-connect[data-style="cozy"] .pc-menu-button {
-  width: 38px;
-  height: 38px;
-  min-height: 38px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
   border-radius: 12px;
   background: transparent;
   color: var(--color-pc-accent);
@@ -3357,9 +3358,11 @@ html[data-native="ios"] .path-connect[data-style="cozy"] .pc-shell {
   z-index: 6;
   display: grid;
   gap: 2px;
-  width: min(100%, 230px);
+  width: min(100%, 280px);
+  max-height: min(70dvh, 560px);
+  overflow: auto;
   border-radius: 18px;
-  background: color-mix(in oklab, white 55%, var(--color-pc-tray));
+  background: color-mix(in oklab, white 94%, var(--color-pc-tray));
   padding: 6px;
   box-shadow:
     inset 0 1px 0 white,
@@ -3457,7 +3460,7 @@ html[data-native="ios"] .path-connect[data-style="cozy"] .pc-shell {
  */
 @media (min-width: 720px) {
   .path-connect[data-style="cozy"] .pc-menu {
-    width: 250px;
+    width: min(100%, 280px);
   }
 
   .path-connect[data-style="cozy"] .pc-menu .pc-menu-dup {
@@ -3935,8 +3938,10 @@ html[data-native="ios"] .path-connect[data-style="cozy"] .pc-shell {
 
 @media (max-width: 719px) {
   .path-connect[data-style="cozy"] .pc-back-map {
-    width: 36px;
-    height: 36px;
+    width: auto;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
   }
 
   .path-connect[data-style="cozy"] .pc-where .pc-mark-icon {
@@ -4102,8 +4107,10 @@ html[data-native="ios"] .path-connect[data-style="cozy"] .pc-shell {
   display: grid;
   place-items: center;
   flex: none;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
   border: 1.5px solid var(--pc-town-edge);
   border-radius: 13px;
   background: var(--pc-town-paper);
@@ -4331,6 +4338,216 @@ html[data-native="ios"] .path-connect[data-style="cozy"] .pc-shell {
     max(12px, env(safe-area-inset-left, 0px));
   background: var(--pc-town-paper);
   box-shadow: 0 1px 0 var(--pc-town-edge);
+}
+
+/* Shared Back · title · Glovebox · Settings bar. */
+.pc-app-bar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "back title tools";
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+}
+
+.path-connect[data-style="cozy"] .pc-app-bar .pc-app-back {
+  grid-area: back;
+}
+
+.path-connect[data-style="cozy"] .pc-app-bar .pc-app-title {
+  grid-area: title;
+  min-width: 0;
+}
+
+.path-connect[data-style="cozy"] .pc-app-bar .pc-app-tools {
+  grid-area: tools;
+}
+
+.path-connect[data-style="cozy"] .pc-app-tools .pc-menu {
+  width: min(280px, calc(100vw - 24px));
+  z-index: 30;
+  background: var(--pc-town-paper);
+}
+
+.pc-app-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 44px;
+  min-height: 44px;
+  height: 44px;
+  padding: 0 10px 0 6px;
+  border: 1.5px solid var(--pc-town-edge);
+  border-radius: 13px;
+  background: var(--pc-town-paper);
+  color: var(--pc-town-ink);
+  font-size: 0.875rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.pc-app-back svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.pc-app-title {
+  min-width: 0;
+}
+
+.pc-app-title-copy {
+  min-width: 0;
+}
+
+.pc-app-heading {
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pc-app-tools {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.path-connect[data-style="cozy"] .pc-app-bar .pc-app-tools {
+  display: flex;
+}
+
+.pc-app-tools-spacer {
+  width: 44px;
+  height: 44px;
+}
+
+.pc-hub-pills {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 8px max(12px, env(safe-area-inset-right, 0px)) 0 max(12px, env(safe-area-inset-left, 0px));
+}
+
+.pc-hub-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1.5px solid var(--pc-town-ink);
+  border-radius: 999px;
+  background: var(--pc-town-cream);
+  color: var(--pc-town-ink);
+  font-size: 0.9375rem;
+  font-weight: 800;
+}
+
+.pc-hub-pill svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.pc-hub-pill .pc-dot,
+.pc-hub-pill .pc-surge-dot {
+  top: 8px;
+  right: 14px;
+}
+
+.pc-hub-pill-surge {
+  border-color: var(--sg-amber-deep);
+  background: linear-gradient(180deg, var(--sg-amber-hi), var(--sg-amber));
+  color: var(--sg-ink);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.65);
+}
+
+.path-connect .pc-menu .pc-menu-dot,
+.path-connect .pc-menu .pc-dot,
+.path-connect .pc-menu .pc-surge-dot {
+  position: static;
+  top: auto;
+  right: auto;
+  margin-left: auto;
+  flex: none;
+}
+
+.path-connect[data-style="cozy"] .pc-top[data-chrome="shared"] {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.path-connect[data-style="cozy"] .pc-top[data-chrome="shared"] .pc-level-sub {
+  display: -webkit-box;
+}
+
+.path-connect[data-style="cozy"] .pc-top[data-chrome="shared"] .pc-level-name,
+.path-connect[data-style="cozy"] .pc-top[data-chrome="shared"] .pc-level-sub {
+  text-align: left;
+}
+
+.path-connect[data-style="cozy"] .pc-top[data-chrome="shared"] .pc-daily-go {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: none;
+  min-height: 44px;
+}
+
+.pc-road-title.pc-app-heading {
+  display: inline-flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.path-connect[data-style="cozy"] .pc-app-bar .pc-menu-button {
+  border-radius: 13px;
+  background: var(--pc-town-paper);
+  color: var(--pc-town-ink);
+}
+
+.path-connect[data-style="cozy"] .pc-app-bar .pc-app-back,
+.path-connect[data-style="cozy"] .pc-app-bar .pc-icon-btn,
+.path-connect[data-style="cozy"] .pc-app-bar .pc-menu-button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+}
+
+.pc-surge-top .pc-app-bar {
+  width: 100%;
+}
+
+.path-connect .pc-surge-top .pc-surge-title {
+  justify-content: center;
+  width: 100%;
+  font-size: 0.92rem;
+  letter-spacing: 0.06em;
+}
+
+.pc-surge-end-scrim {
+  z-index: 60;
 }
 
 .pc-town-route {
@@ -6831,11 +7048,14 @@ html[data-native="ios"] .path-connect[data-style="cozy"] .pc-shell {
 }
 
 .pc-surge-top {
+  position: relative;
+  z-index: 46;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  width: min(100%, 560px);
-  padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 4px;
+  width: min(100%, 640px);
+  padding: 0 12px 4px;
+  padding-top: calc(8px + max(var(--pc-native-top, 0px), env(safe-area-inset-top, 0px)));
 }
 
 .path-connect .pc-surge-title {
@@ -6860,8 +7080,10 @@ html[data-native="ios"] .path-connect[data-style="cozy"] .pc-shell {
 .pc-surge-icon {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
   border-radius: 999px;
   background: var(--color-pc-tray);
   color: var(--color-pc-accent);
@@ -7341,7 +7563,8 @@ html[data-native="ios"] .path-connect[data-style="cozy"] .pc-shell {
   display: grid;
   place-items: center;
   overflow-y: auto;
-  padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  padding: calc(76px + max(var(--pc-native-top, 0px), env(safe-area-inset-top, 0px))) 16px
+    calc(16px + env(safe-area-inset-bottom, 0px));
   background: color-mix(in oklab, var(--color-pc-shade) 36%, transparent);
   backdrop-filter: blur(2px);
 }
@@ -7360,6 +7583,7 @@ html[data-native="ios"] .path-connect[data-style="cozy"] .pc-shell {
   border-radius: 26px;
   background: var(--sg-cream);
   padding: 22px 20px 18px;
+  padding-top: calc(22px + max(var(--pc-native-top, 0px), env(safe-area-inset-top, 0px)));
   text-align: center;
   color: var(--color-pc-fg);
   box-shadow:
@@ -8091,8 +8315,10 @@ html[data-native="ios"] .path-connect[data-style="cozy"] .pc-shell {
   }
 
   .pc-town-bar .pc-icon-btn {
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
   }
 
   .pc-town-bar .pc-town-sound {
@@ -8101,7 +8327,7 @@ html[data-native="ios"] .path-connect[data-style="cozy"] .pc-shell {
 
   .pc-town-route {
     gap: 5px;
-    min-height: 40px;
+    min-height: 44px;
     padding: 0 11px 0 7px;
     font-size: 0.875rem;
   }
@@ -8924,7 +9150,7 @@ html[data-native="ios"] .path-connect[data-style="cozy"] .pc-shell {
   position: fixed;
   top: calc(var(--pc-town-safe-top) + 12px);
   left: 50%;
-  z-index: 58;
+  z-index: 45;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;

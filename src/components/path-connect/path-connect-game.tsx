@@ -1,6 +1,7 @@
 import {
   Suspense,
   lazy,
+  useCallback,
   useEffect,
   useId,
   useLayoutEffect,
@@ -23,8 +24,7 @@ import {
   CirclePlay,
   Flame,
   Lightbulb,
-  Map as MapIcon,
-  MoreHorizontal,
+  Play,
   RefreshCw,
   RotateCcw,
   Share2,
@@ -114,7 +114,6 @@ import {
   settleSurgeDiscovery,
   spendHintBank,
   streakWinCallout,
-  surgeDotVisible,
   surgeWinNudgeVisible,
   voltagePillLabel,
   voltageTier,
@@ -159,6 +158,7 @@ import {
 } from "@/lib/path-connect/glovebox";
 import { FinishTrim } from "@/components/path-connect/finish-trim";
 import { GloveboxSheet, GloveboxToast, type GloveboxTab } from "@/components/path-connect/glovebox-ui";
+import { AppTopBar } from "@/components/path-connect/app-chrome";
 import { interstitialAds } from "@/lib/path-connect/interstitial-ad";
 import { interstitialStep, shouldShowInterstitial } from "@/lib/path-connect/interstitial";
 import { ALL_LEVELS_OPEN, captureDevUnlock, devUnlockAll, readProgress, writeProgress, type Progress } from "@/lib/path-connect/progress";
@@ -227,6 +227,19 @@ import {
   setAndroidBackHandler,
   type GameScreen,
 } from "@/lib/path-connect/android-back";
+import {
+  captureOrigin,
+  destinationFor,
+  gloveboxBlockedBySurge,
+  originBackLabel,
+  puzzleReturnTarget,
+  rallyStripVisible,
+  surgeAmberDotVisible,
+  surgeInRun,
+  surgeReturnTarget,
+  type NavOrigin,
+  type SurgeVisitPhase,
+} from "@/lib/path-connect/navigation";
 import { REMOVE_ADS_PRICE, purchaseRemoveAds, readAdsRemoved, restoreRemoveAds } from "@/lib/path-connect/remove-ads";
 import {
   HINT_NUDGE_SECONDS,
@@ -358,6 +371,7 @@ export function PathConnectGame() {
   const movesRef = useRef(moves);
   const modeRef = useRef(mode);
   modeRef.current = mode;
+  const screenRef = useRef<GameScreen>("puzzle");
   const startedRef = useRef(0);
   const clockKeyRef = useRef(`${mode}:${levelId}`);
   const campaignRef = useRef<CampaignSnap | null>(null);
@@ -446,9 +460,17 @@ export function PathConnectGame() {
   const footerRef = useRef<HTMLElement>(null);
   const playLayoutRef = useRef<PlayLayout | null>(null);
   const [screen, setScreen] = useState<GameScreen>("puzzle");
-  /** Power Surge covers whichever screen opened it and returns there, or to the campaign or road map. */
+  screenRef.current = screen;
+  /** Power Surge covers whichever screen opened it and returns to that exact origin. */
   const [surgeOpen, setSurgeOpen] = useState(false);
+  const [surgePhase, setSurgePhase] = useState<SurgeVisitPhase | null>(null);
+  const [surgeOrigin, setSurgeOrigin] = useState<NavOrigin>("town");
+  const surgeOriginRef = useRef<NavOrigin>("town");
+  /** Where Daily was opened from. Campaign back ignores this and returns to Town. */
+  const [dailyOrigin, setDailyOrigin] = useState<NavOrigin>("town");
+  const dailyOriginRef = useRef<NavOrigin>("town");
   const surgeBackRef = useRef<(() => void) | null>(null);
+  const onSurgePhase = useCallback((phase: SurgeVisitPhase) => setSurgePhase(phase), []);
   /** The first-launch welcome card, or the full three-scene intro replayed from Settings. */
   const [intro, setIntro] = useState<"welcome" | "full" | null>(null);
   const introOpen = intro !== null;
@@ -511,7 +533,11 @@ export function PathConnectGame() {
   const rallyActive = launched && rallyIsActive(rallyNow, rallyPreview) && Boolean(rally.weekendKey);
   const sparkTrail = mode === "levels" && goldenSparkActive(streak);
   const showVoltagePill = mode === "levels" && voltageTier(streak.current) !== "hidden";
-  const showSurgeDot = surgeDotVisible(surgeDiscovery, surgeRuns);
+  const showSurgeDot = surgeAmberDotVisible({
+    discovery: surgeDiscovery,
+    totalRuns: surgeRuns,
+    completed,
+  });
   const showSurgeWinNudge =
     phase === "won" &&
     mode === "levels" &&
@@ -647,11 +673,11 @@ export function PathConnectGame() {
     void syncReminder(doneToday);
   }, [statsReady, reminder.enabled, doneToday, todayKey]);
 
-  const switchModeRef = useRef<(next: PlayMode) => void>(() => {});
+  const openDailyRef = useRef<() => void>(() => {});
   useEffect(
     () =>
       onReminderTapped(() => {
-        if (modeRef.current !== "daily" && !lessonRef.current) switchModeRef.current("daily");
+        openDailyRef.current();
       }),
     [],
   );
@@ -1071,8 +1097,18 @@ export function PathConnectGame() {
     }, delay);
   }
 
-  function openGlovebox(tab: GloveboxTab = "keepsakes") {
+  function dismissOverlays() {
     closeTownPanels();
+    setRallyOpen(false);
+    setCalendarOpen(false);
+    setReminderOffer(false);
+    setRemoveOffer(false);
+    setExitConfirm(false);
+  }
+
+  function openGlovebox(tab: GloveboxTab = "keepsakes") {
+    if (gloveboxBlockedBySurge(surgeOpen, surgePhase)) return;
+    dismissOverlays();
     setGloveboxToast(null);
     setGloveboxSnap(gloveboxSnapshot());
     setGloveboxOpen({ tab, fresh: new Set(unreadIds(gloveboxRef.current)) });
@@ -1217,6 +1253,32 @@ export function PathConnectGame() {
     else openRoad();
   }
 
+  function rememberDailyOrigin(from: NavOrigin) {
+    if (from === "daily") return;
+    dailyOriginRef.current = from;
+    setDailyOrigin(from);
+  }
+
+  /** Opens the Daily puzzle and remembers the screen it was opened from. */
+  function beginDaily(from: NavOrigin) {
+    if (lessonRef.current) return;
+    rememberDailyOrigin(from);
+    if (modeRef.current === "daily") {
+      setSurgeOpen(false);
+      setSurgePhase(null);
+      setScreen("puzzle");
+      return;
+    }
+    if (celebrationPending()) {
+      continueAfterWin();
+      return;
+    }
+    setSurgeOpen(false);
+    setSurgePhase(null);
+    setScreen("puzzle");
+    switchMode("daily");
+  }
+
   function openDaily() {
     closeTownPanels();
     if (celebrationPending()) {
@@ -1224,9 +1286,14 @@ export function PathConnectGame() {
       return;
     }
     if (winPlanRef.current && !winPlanRef.current.replay && winPlanRef.current.moments.length > 0) releaseWinPlan();
-    setScreen("puzzle");
-    if (modeRef.current !== "daily") switchMode("daily");
+    beginDaily(captureOrigin({ screen: screenRef.current, mode: modeRef.current }));
   }
+
+  openDailyRef.current = () => {
+    if (lessonRef.current) return;
+    releaseWinPlan();
+    beginDaily(captureOrigin({ screen: screenRef.current, mode: modeRef.current }));
+  };
 
   function openSurge() {
     closeTownPanels();
@@ -1234,9 +1301,13 @@ export function PathConnectGame() {
       continueAfterWin();
       return;
     }
+    const origin = captureOrigin({ screen: screenRef.current, mode: modeRef.current });
     const open = () => {
+      surgeOriginRef.current = origin;
+      setSurgeOrigin(origin);
       setMenuOpen(false);
       setCalendarOpen(false);
+      setRallyOpen(false);
       saveSurgeDiscovery(markSurgeOpened(surgeDiscoveryRef.current));
       setSurgeOpen(true);
     };
@@ -1249,20 +1320,27 @@ export function PathConnectGame() {
     openSurge();
   }
 
-  function exitSurge(to: "campaign" | "road") {
+  function goToOrigin(origin: NavOrigin) {
+    const dest = destinationFor(origin);
+    const onCampaignPuzzle = modeRef.current === "levels" && screenRef.current === "puzzle";
+    const town = origin === "town" && onCampaignPuzzle ? townOfLevel(levelId) : hubTown;
     setSurgeOpen(false);
+    setSurgePhase(null);
+    closeTownPanels();
+    if (dest.screen === "road") openRoad();
+    else if (dest.screen === "town") openTown(town);
+    else setScreen("puzzle");
+    if (dest.mode === "levels" && modeRef.current === "daily") switchMode("levels");
+    else if (dest.mode === "daily" && modeRef.current !== "daily") switchMode("daily");
+  }
+
+  function exitSurge() {
     const runs = readSurgeStats().totalRuns;
     setSurgeRuns(runs);
     const discovery = settleSurgeDiscovery(surgeDiscoveryRef.current, runs);
     if (discovery !== surgeDiscoveryRef.current) saveSurgeDiscovery(discovery);
     syncGlovebox(true, 500);
-    if (to === "road") {
-      openRoad();
-      return;
-    }
-    closeTownPanels();
-    setScreen("puzzle");
-    if (modeRef.current === "daily") switchMode("levels");
+    goToOrigin(surgeReturnTarget(surgeOriginRef.current));
   }
 
   /** The win screen's Continue: the earned celebrations on a first solve, the building on a replay. */
@@ -1399,8 +1477,6 @@ export function PathConnectGame() {
     closeAd();
     setHint(null);
   }
-
-  switchModeRef.current = switchMode;
 
   function dismissSourceTip() {
     setSourceTip(false);
@@ -1729,18 +1805,10 @@ export function PathConnectGame() {
   useEffect(() => {
     if (!isAndroidApp()) return;
     setAndroidBackHandler(() => {
-      if (surgeOpen) {
-        if (removeOffer) setRemoveOffer(false);
-        else surgeBackRef.current?.();
-        return true;
-      }
-      if (gloveboxOpen) {
-        setGloveboxOpen(null);
-        return true;
-      }
       const action = androidBackAction({
         exitConfirm,
         removeOffer,
+        reminderOffer,
         interstitialPlaceholder: interstitialLevel !== null,
         nativeAdOpen: interstitialLevelRef.current !== null && interstitialLevel === null,
         townMoment: townMomentOpen,
@@ -1751,12 +1819,16 @@ export function PathConnectGame() {
         jobList: pickerOpen,
         buildingCard: screen === "town" && cardBuilding !== null && !wide,
         sourceTip: showSourceTip,
+        rallyOpen,
+        calendarOpen,
+        gloveboxOpen: gloveboxOpen !== null,
+        surgeOpen,
+        surgeInRun: surgeOpen && surgeInRun(surgePhase),
         screen,
       });
       switch (action) {
         case "skip-town-moment":
           if (introOpen) finishIntro(true);
-          else if (calendarOpen) setCalendarOpen(false);
           else if (qaArrival !== null) setQaArrival(null);
           else skipMoment();
           return true;
@@ -1766,9 +1838,26 @@ export function PathConnectGame() {
         case "close-building-card":
           setCardBuilding(null);
           return true;
-        case "to-town-map":
-          if (phaseRef.current === "won" && modeRef.current === "levels") continueAfterWin();
-          else openTown(modeRef.current === "levels" ? townOfLevel(levelId) : hubTown);
+        case "close-rally":
+          setRallyOpen(false);
+          return true;
+        case "close-calendar":
+          setCalendarOpen(false);
+          return true;
+        case "close-reminder":
+          setReminderOffer(false);
+          return true;
+        case "close-glovebox":
+          setGloveboxOpen(null);
+          return true;
+        case "end-surge-run":
+          surgeBackRef.current?.();
+          return true;
+        case "exit-surge":
+          exitSurge();
+          return true;
+        case "leave-puzzle":
+          leavePuzzle();
           return true;
         case "to-road-map":
           openRoad();
@@ -1809,9 +1898,12 @@ export function PathConnectGame() {
     return () => setAndroidBackHandler(null);
   }, [
     surgeOpen,
+    surgePhase,
     gloveboxOpen,
     exitConfirm,
     removeOffer,
+    reminderOffer,
+    rallyOpen,
     interstitialLevel,
     adStep,
     lesson,
@@ -1830,6 +1922,13 @@ export function PathConnectGame() {
     levelId,
     hubTown,
   ]);
+
+  useEffect(() => {
+    if (surgeOpen && surgePhase === "play") {
+      setMenuOpen(false);
+      setGloveboxOpen(null);
+    }
+  }, [surgeOpen, surgePhase]);
 
   useEffect(() => {
     if (screen === "town" && !townMomentOpen) trackTown("map_opened", { town: hubTown });
@@ -1883,23 +1982,37 @@ export function PathConnectGame() {
   const jobWin = phase === "won" && mode === "levels" && levelId !== 1 && levelId % JOBS_PER_BUILDING !== 0;
   const canUndo = phase === "play" && undoStack.length > 0 && !adStep;
   const hintLabel = hintCopy.aria;
-  const rallyStrip = rallyActive ? (
+  const showRallyStrip =
+    launched &&
+    Boolean(rally.weekendKey) &&
+    rallyStripVisible({ active: rallyIsActive(rallyNow, false), preview: rallyPreview, completed });
+  const rallyStrip = showRallyStrip ? (
     <RallyStrip rally={rally} now={rallyNow} onOpen={() => setRallyOpen(true)} />
   ) : null;
 
   function leavePuzzle() {
     if (phaseRef.current === "won" && modeRef.current === "levels") continueAfterWin();
-    else openTown(modeRef.current === "levels" ? townOfLevel(levelId) : hubTown);
+    else goToOrigin(puzzleReturnTarget({ mode: modeRef.current, dailyOrigin: dailyOriginRef.current }));
   }
+
+  const puzzleTarget = puzzleReturnTarget({ mode, dailyOrigin });
+  const puzzleBackLabel =
+    puzzleTarget === "town"
+      ? `Back to ${storyTown(mode === "levels" ? townOfLevel(levelId) : hubTown).name}`
+      : originBackLabel(puzzleTarget);
 
   const gameMenu = menuOpen && (
     <GameMenu
       muted={muted}
-      guideOnPage={screen === "puzzle"}
+      dailyDone={doneToday}
+      surgeDot={showSurgeDot}
+      onDaily={() => beginDaily(captureOrigin({ screen: screenRef.current, mode: modeRef.current }))}
+      onSurge={openSurge}
       onToggleSound={() => setMuted((value) => !value)}
       onGuide={() => {
         setGuide(true);
         setLesson(1);
+        setSurgeOpen(false);
         setScreen("puzzle");
       }}
       onReplayIntro={replayIntro}
@@ -1916,6 +2029,24 @@ export function PathConnectGame() {
       onClose={() => setMenuOpen(false)}
     />
   );
+
+  const holdGloveboxToast =
+    menuOpen ||
+    rallyOpen ||
+    calendarOpen ||
+    reminderOffer ||
+    removeOffer ||
+    pickerOpen ||
+    (screen === "town" && cardBuilding !== null && !wide) ||
+    gloveboxOpen !== null ||
+    exitConfirm ||
+    adStep !== null ||
+    lesson !== null ||
+    intro !== null ||
+    Boolean(moment) ||
+    qaArrival !== null ||
+    interstitialLevel !== null ||
+    gloveboxBlockedBySurge(surgeOpen, surgePhase);
 
   const gloveboxView = gloveboxDemo
     ? demoGlovebox({ ...glovebox, finish: demoFinish }, rally.stamps)
@@ -1940,8 +2071,17 @@ export function PathConnectGame() {
             gauge={PIPE_GAUGE}
             renderSource={(id) => <SourceGlyph theme={id} />}
             renderNode={surgeNode}
-            onToggleSound={() => setMuted((value) => !value)}
             onExit={exitSurge}
+            backLabel={originBackLabel(surgeOrigin)}
+            onGlovebox={() => openGlovebox()}
+            gloveboxUnread={gloveboxUnread}
+            menuOpen={menuOpen}
+            onToggleMenu={() => {
+              setPickerOpen(false);
+              setMenuOpen((open) => !open);
+            }}
+            menu={gameMenu}
+            onPhase={onSurgePhase}
             onRemoveAds={() => setRemoveOffer(true)}
             backRef={surgeBackRef}
             rallyStrip={rallyStrip}
@@ -1957,7 +2097,6 @@ export function PathConnectGame() {
           openAll={openAll}
           wide={wide}
           card={cardBuilding !== null ? storyBuilding(cardBuilding) : null}
-          muted={muted}
           dailyDone={doneToday}
           menuOpen={menuOpen}
           menu={gameMenu}
@@ -1971,7 +2110,6 @@ export function PathConnectGame() {
           surgeDot={showSurgeDot}
           onGlovebox={() => openGlovebox()}
           gloveboxDot={gloveboxUnread}
-          onToggleSound={() => setMuted((value) => !value)}
           onToggleMenu={() => {
             setPickerOpen(false);
             setMenuOpen((open) => !open);
@@ -1987,6 +2125,18 @@ export function PathConnectGame() {
           onBack={() => openTown(hubTown)}
           onNextJob={playNextJob}
           rallyStrip={rallyStrip}
+          dailyDone={doneToday}
+          onDaily={openDaily}
+          onSurge={openSurge}
+          surgeDot={showSurgeDot}
+          onGlovebox={() => openGlovebox()}
+          gloveboxDot={gloveboxUnread}
+          menuOpen={menuOpen}
+          onToggleMenu={() => {
+            setPickerOpen(false);
+            setMenuOpen((open) => !open);
+          }}
+          menu={gameMenu}
         />
       )}
       {!surgeOpen && screen === "puzzle" && (
@@ -2001,145 +2151,62 @@ export function PathConnectGame() {
         data-golden-spark={sparkTrail || undefined}
       >
         <h1 className="sr-only">Path Connect · {theme.title}</h1>
-        <header
-          className="pc-top"
-          data-daily={mode === "daily" ? "streak" : showDailyReminder ? "go" : undefined}
-        >
-          <div className="pc-where">
-            <button
-              type="button"
-              className="pc-back-map"
-              aria-label={`Back to the ${storyTown(mode === "levels" ? townOfLevel(levelId) : hubTown).name} map`}
-              onClick={leavePuzzle}
-            >
-              <MapIcon aria-hidden="true" />
-            </button>
-            <ThemeMark theme={theme.id} />
-            <div className="min-w-0">
+        <header className="pc-top" data-chrome="shared" data-daily={showDailyReminder ? "go" : undefined}>
+          <AppTopBar
+            onBack={leavePuzzle}
+            backLabel={puzzleBackLabel}
+            mark={<ThemeMark theme={theme.id} />}
+            title={
               <h2 className="pc-level-name">
                 <span className="pc-level-title">
                   {mode === "daily" ? `Daily · ${formatDateKey(todayKey)}` : jobName(levelId)}
                 </span>
                 {mode === "levels" && levelUnlock && <span className="pc-new">New: {levelUnlock}</span>}
               </h2>
+            }
+            subtitle={
               <p className="pc-level-sub">
-                {mode === "daily" ? (
-                  <span className="pc-best">
-                    <StreakWords current={stats.streak} longest={stats.longest} />
-                    <span className="pc-best-rest">
-                      {stats.bestSeconds !== null && stats.bestTurns !== null
-                        ? `Best time ${formatClock(stats.bestSeconds)} · Best turns ${stats.bestTurns}`
-                        : "Same board for everyone today."}
-                    </span>
-                  </span>
-                ) : (
-                  `${storyBuilding(buildingOfLevel(levelId)).name} · ${storyTown(townOfLevel(levelId)).name}`
-                )}
+                {mode === "daily"
+                  ? stats.bestSeconds !== null && stats.bestTurns !== null
+                    ? `Best ${formatClock(stats.bestSeconds)} · ${stats.bestTurns} turns`
+                    : "Same board for everyone today."
+                  : `${storyBuilding(buildingOfLevel(levelId)).name} · ${storyTown(townOfLevel(levelId)).name}`}
               </p>
-            </div>
-          </div>
-          <div className="pc-top-tools">
-            <div className="pc-mode-wrap">
-              <div className="pc-styles pc-modes" role="group" aria-label="Play mode">
-                <button
-                  type="button"
-                  aria-pressed={mode === "levels"}
-                  className={mode === "levels" ? "is-on" : undefined}
-                  onClick={() => switchMode("levels")}
-                >
-                  Levels
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={mode === "daily"}
-                  className={mode === "daily" ? "is-on" : undefined}
-                  onClick={() => switchMode("daily")}
-                >
-                  Daily
-                </button>
-                <button
-                  type="button"
-                  className="pc-surge-pill"
-                  aria-label={showSurgeDot ? "Power Surge arcade mode, new" : "Power Surge arcade mode"}
-                  onClick={openSurge}
-                >
-                  <Zap aria-hidden="true" />
-                  Surge
-                  {showSurgeDot && <span className="pc-surge-dot" aria-hidden="true" />}
-                </button>
-              </div>
-              {mode === "daily" ? (
-                <button
-                  type="button"
-                  className="pc-daily-ready pc-streak-chip"
-                  data-milestone={streakMilestone(stats.streak) ? "" : undefined}
-                  aria-haspopup="dialog"
-                  aria-expanded={calendarOpen}
-                  aria-label={`Streak ${stats.streak}, longest ${stats.longest}. Open the streak calendar`}
-                  onClick={() => {
-                    setMenuOpen(false);
-                    setCalendarOpen(true);
-                  }}
-                >
-                  <StreakWords current={stats.streak} longest={stats.longest} stacked />
-                  {freeze.available > 0 && <Snowflake className="pc-streak-freeze" aria-hidden="true" />}
-                  <CalendarDays className="pc-streak-open" aria-hidden="true" />
-                </button>
+            }
+            gloveboxUnread={gloveboxUnread}
+            onGlovebox={() => openGlovebox()}
+            menuOpen={menuOpen}
+            onToggleMenu={() => {
+              setPickerOpen(false);
+              setMenuOpen((open) => !open);
+            }}
+            menu={gameMenu}
+          />
+          {showDailyReminder && (
+            <button
+              type="button"
+              className="pc-daily-ready pc-daily-go"
+              aria-label={
+                stats.streak > 0
+                  ? `Play today's Daily. Your streak is ${stats.streak} ${stats.streak === 1 ? "day" : "days"}.`
+                  : "Play today's Daily"
+              }
+              onClick={() => beginDaily("campaign")}
+            >
+              <span className="pc-daily-go-title">
+                Today's Daily is ready
+                <ArrowRight aria-hidden="true" />
+              </span>
+              {stats.streak > 0 ? (
+                <span className="pc-daily-go-streak">
+                  <Flame aria-hidden="true" />
+                  {stats.streak}-day streak · keep it going
+                </span>
               ) : (
-                showDailyReminder && (
-                  <button
-                    type="button"
-                    className="pc-daily-ready pc-daily-go"
-                    aria-label={
-                      stats.streak > 0
-                        ? `Play today's Daily. Your streak is ${stats.streak} ${stats.streak === 1 ? "day" : "days"}.`
-                        : "Play today's Daily"
-                    }
-                    onClick={() => switchMode("daily")}
-                  >
-                    <span className="pc-daily-go-title">
-                      Today's Daily is ready
-                      <ArrowRight aria-hidden="true" />
-                    </span>
-                    {stats.streak > 0 ? (
-                      <span className="pc-daily-go-streak">
-                        <Flame aria-hidden="true" />
-                        {stats.streak}-day streak · keep it going
-                      </span>
-                    ) : (
-                      <span className="pc-daily-go-streak">Tap to play · new board every day</span>
-                    )}
-                  </button>
-                )
+                <span className="pc-daily-go-streak">Tap to play · new board every day</span>
               )}
-            </div>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="pc-mute border-0 bg-transparent text-pc-accent hover:bg-transparent hover:text-pc-fg"
-              aria-label={muted ? "Unmute sound" : "Mute sound"}
-              aria-pressed={muted}
-              onClick={() => setMuted((value) => !value)}
-            >
-              {muted ? <VolumeX /> : <Volume2 />}
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="pc-menu-button border-0"
-              aria-label="Game menu"
-              aria-haspopup="menu"
-              aria-expanded={menuOpen}
-              onClick={() => {
-                setPickerOpen(false);
-                setMenuOpen((open) => !open);
-              }}
-            >
-              <MoreHorizontal />
-            </Button>
-          </div>
+            </button>
+          )}
           <div className="pc-hud">
             <div className="pc-meter" aria-label={`${fed.size} of ${nodeTotal} ${nodeWord} connected`}>
               <NodeGlyph theme={theme.id} on={fed.size > 0} />
@@ -2181,6 +2248,24 @@ export function PathConnectGame() {
               <span className="text-pc-muted">
                 {moves} {moves === 1 ? "turn" : "turns"}
               </span>
+              {mode === "daily" && (
+                <button
+                  type="button"
+                  className="pc-daily-ready pc-streak-chip"
+                  data-milestone={streakMilestone(stats.streak) ? "" : undefined}
+                  aria-haspopup="dialog"
+                  aria-expanded={calendarOpen}
+                  aria-label={`Streak ${stats.streak}, longest ${stats.longest}. Open the streak calendar`}
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setCalendarOpen(true);
+                  }}
+                >
+                  <StreakWords current={stats.streak} longest={stats.longest} />
+                  {freeze.available > 0 && <Snowflake className="pc-streak-freeze" aria-hidden="true" />}
+                  <CalendarDays className="pc-streak-open" aria-hidden="true" />
+                </button>
+              )}
               {showVoltagePill && (
                 <VoltagePill
                   current={streak.current}
@@ -2190,7 +2275,6 @@ export function PathConnectGame() {
               )}
             </p>
           </div>
-          {gameMenu}
         </header>
         {rallyStrip}
 
@@ -2207,7 +2291,7 @@ export function PathConnectGame() {
             ref={boardRef}
             className="pc-board"
             role="group"
-            aria-label={mode === "daily" ? "Daily board" : `Level ${levelId} board`}
+            aria-label={mode === "daily" ? "Daily board" : `Campaign board, ${jobName(levelId)}`}
             style={{ "--pc-cols": level.cols } as CSSProperties}
           >
             {level.tiles.map((tile, index) => {
@@ -2433,7 +2517,6 @@ export function PathConnectGame() {
               result={result}
               stats={stats}
               freezeNews={freezeNews}
-              rallyStrip={rallyStrip}
               rallyCallouts={rallyCallouts}
               onShare={onShareDaily}
               onCalendar={() => setCalendarOpen(true)}
@@ -2562,7 +2645,7 @@ export function PathConnectGame() {
       {rallyOpen && rallyActive && (
         <RallyModal rally={rally} now={rallyNow} onClose={() => setRallyOpen(false)} />
       )}
-      {gloveboxOpen && !surgeOpen && (
+      {gloveboxOpen && !gloveboxBlockedBySurge(surgeOpen, surgePhase) && (
         <GloveboxSheet
           state={gloveboxView.state}
           stamps={gloveboxView.stamps}
@@ -2574,7 +2657,7 @@ export function PathConnectGame() {
           onClose={() => setGloveboxOpen(null)}
         />
       )}
-      {gloveboxToast && !gloveboxOpen && !surgeOpen && !moment && !intro && qaArrival === null && (
+      {gloveboxToast && !holdGloveboxToast && (
         <GloveboxToast toast={gloveboxToast} onAction={onGloveboxToastAction} onClose={() => setGloveboxToast(null)} />
       )}
       {calendarOpen && (
@@ -2951,7 +3034,7 @@ function RemoveAdsOffer({
           Remove ads
         </h3>
         <p id="pc-remove-ads-body" className="pc-ad-body">
-          One time, {REMOVE_ADS_PRICE}. Breaks between levels stay off on this device.
+          One time, {REMOVE_ADS_PRICE}. Breaks between levels stay off on this device, and Power Surge includes a free Overtime on every run.
         </p>
         <div className="pc-ad-actions">
           <Button type="button" variant="ghost" onClick={onClose}>
@@ -3246,7 +3329,6 @@ function DailyResult({
   result,
   stats,
   freezeNews,
-  rallyStrip,
   rallyCallouts,
   onShare,
   onCalendar,
@@ -3254,7 +3336,6 @@ function DailyResult({
   result: DailyFinish;
   stats: DailyStats;
   freezeNews: "earned" | "protected" | null;
-  rallyStrip?: ReactNode;
   rallyCallouts?: readonly string[];
   onShare: () => void;
   onCalendar: () => void;
@@ -3280,7 +3361,6 @@ function DailyResult({
   ];
   return (
     <section className="pc-daily-result" aria-label="Daily result">
-      {rallyStrip}
       {rallyCallouts && rallyCallouts.length > 0 && (
         <p className="pc-rally-win-badge">{rallyCallouts.join(" ")}</p>
       )}
@@ -3366,7 +3446,10 @@ function ReminderOffer({ onAnswer }: { onAnswer: (accept: boolean) => void }) {
 
 function GameMenu({
   muted,
-  guideOnPage,
+  dailyDone,
+  surgeDot,
+  onDaily,
+  onSurge,
   onToggleSound,
   onGuide,
   onReplayIntro,
@@ -3381,8 +3464,10 @@ function GameMenu({
   onClose,
 }: {
   muted: boolean;
-  /** The puzzle footer has its own How to play on wide screens. */
-  guideOnPage: boolean;
+  dailyDone: boolean;
+  surgeDot?: boolean;
+  onDaily: () => void;
+  onSurge: () => void;
   onToggleSound: () => void;
   onGuide: () => void;
   onReplayIntro: () => void;
@@ -3443,18 +3528,26 @@ function GameMenu({
   };
 
   return (
-    <div ref={panelRef} className="pc-menu" role="menu" aria-label="Game menu">
-      <button
-        type="button"
-        role="menuitemcheckbox"
-        className="pc-menu-dup"
-        aria-checked={!muted}
-        onClick={pick(onToggleSound)}
-      >
+    <div ref={panelRef} className="pc-menu" role="menu" aria-label="Settings">
+      <button type="button" role="menuitem" onClick={pick(onDaily)}>
+        <Play aria-hidden="true" />
+        Play today's Daily
+        {!dailyDone && <span className="pc-dot pc-menu-dot" aria-hidden="true" />}
+      </button>
+      <button type="button" role="menuitem" onClick={pick(onSurge)}>
+        <Zap aria-hidden="true" />
+        Power Surge
+        {surgeDot && <span className="pc-surge-dot pc-menu-dot" aria-hidden="true" />}
+      </button>
+      <span className="pc-menu-rule" role="separator" />
+      <button type="button" role="menuitemcheckbox" aria-checked={!muted} onClick={pick(onToggleSound)}>
         {muted ? <VolumeX aria-hidden="true" /> : <Volume2 aria-hidden="true" />}
         {muted ? "Sound off" : "Sound on"}
       </button>
-      <span className="pc-menu-rule pc-menu-dup" role="separator" />
+      <button type="button" role="menuitem" onClick={pick(onGuide)}>
+        <CircleHelp aria-hidden="true" />
+        How to play
+      </button>
       {adsRemoved ? (
         <button type="button" role="menuitem" disabled>
           <Ban aria-hidden="true" />
@@ -3473,10 +3566,12 @@ function GameMenu({
           Restore purchases
         </button>
       )}
-      <button type="button" role="menuitem" className={guideOnPage ? "pc-menu-dup" : undefined} onClick={pick(onGuide)}>
-        <CircleHelp aria-hidden="true" />
-        How to play
-      </button>
+      {onToggleReminder && (
+        <button type="button" role="menuitemcheckbox" aria-checked={reminderOn} onClick={pick(onToggleReminder)}>
+          {reminderOn ? <Bell aria-hidden="true" /> : <BellOff aria-hidden="true" />}
+          {reminderOn ? "Daily reminder on" : "Daily reminder off"}
+        </button>
+      )}
       <button type="button" role="menuitem" onClick={pick(onReplayIntro)}>
         <CirclePlay aria-hidden="true" />
         Replay intro
@@ -3491,12 +3586,6 @@ function GameMenu({
         <Share2 aria-hidden="true" />
         Share Path Connect
       </button>
-      {onToggleReminder && (
-        <button type="button" role="menuitemcheckbox" aria-checked={reminderOn} onClick={pick(onToggleReminder)}>
-          {reminderOn ? <Bell aria-hidden="true" /> : <BellOff aria-hidden="true" />}
-          {reminderOn ? "Daily reminder on" : "Daily reminder off"}
-        </button>
-      )}
       <Link to="/privacy" role="menuitem" onClick={onClose}>
         <Shield aria-hidden="true" />
         Privacy Policy

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type MutableRefObject, type ReactNode } from "react";
-import { Map as MapIcon, Play, RotateCcw, Timer, Trophy, Volume2, VolumeX, X, Zap } from "lucide-react";
+import { Play, RotateCcw, Timer, Trophy, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { AppTopBar } from "@/components/path-connect/app-chrome";
 import { FinishTrim } from "@/components/path-connect/finish-trim";
 import { TileArt } from "@/components/path-connect/tile-art";
 import { dateKey } from "@/lib/path-connect/daily";
@@ -52,7 +53,6 @@ import { generateSurgeBoard, type SurgeBoard } from "@/lib/path-connect/surge-ge
 import { DEFAULT_FINISH, type FinishId } from "@/lib/path-connect/glovebox";
 
 type SurgePhase = "intro" | "play" | "overtime" | "ad" | "summary" | "break";
-type ExitTarget = "campaign" | "road";
 
 interface Callout {
   id: number;
@@ -94,8 +94,16 @@ export interface SurgeModeProps {
   gauge: number;
   renderSource: (theme: ThemeId) => ReactNode;
   renderNode: (args: SurgeNodeArgs) => ReactNode;
-  onToggleSound: () => void;
-  onExit: (to: ExitTarget) => void;
+  /** Intro and summary back, and the card's secondary exit. Returns to the recorded origin. */
+  onExit: () => void;
+  /** "Back to Town" / "Back to Route 66" / "Back to Campaign" / "Back to Daily". */
+  backLabel: string;
+  onGlovebox: () => void;
+  gloveboxUnread?: boolean;
+  menuOpen: boolean;
+  onToggleMenu: () => void;
+  menu?: ReactNode;
+  onPhase?: (phase: SurgePhase) => void;
   onRemoveAds: () => void;
   /** Set to this screen's Android back action while it is open. */
   backRef: MutableRefObject<(() => void) | null>;
@@ -148,6 +156,9 @@ export default function SurgeMode(props: SurgeModeProps) {
   const [today, setToday] = useState("");
   const [finished, setFinished] = useState<Finished | null>(null);
   const [offer, setOffer] = useState<OvertimeOffer>("none");
+  const [endConfirm, setEndConfirm] = useState(false);
+  const endConfirmRef = useRef(false);
+  endConfirmRef.current = endConfirm;
 
   const clockRef = useRef(SURGE_START_SECONDS);
   const heatRef = useRef(0);
@@ -171,6 +182,14 @@ export default function SurgeMode(props: SurgeModeProps) {
     setToday(dateKey(new Date()));
     return () => adAbortRef.current?.abort();
   }, []);
+
+  useEffect(() => {
+    props.onPhase?.(phase);
+  }, [phase, props.onPhase]);
+
+  useEffect(() => {
+    if (phase !== "play") setEndConfirm(false);
+  }, [phase]);
 
   useEffect(() => {
     if (nudged === null) return;
@@ -231,6 +250,7 @@ export default function SurgeMode(props: SurgeModeProps) {
   }
 
   function startRun() {
+    setEndConfirm(false);
     unlockAudio();
     adAbortRef.current?.abort();
     const next = freshRun();
@@ -428,13 +448,20 @@ export default function SurgeMode(props: SurgeModeProps) {
 
   props.backRef.current = () => {
     const now = phaseRef.current;
-    if (now === "play" || now === "overtime") finishRun();
+    if (now === "play" && endConfirmRef.current) {
+      setEndConfirm(false);
+      return;
+    }
+    if (now === "play") {
+      setEndConfirm(true);
+      return;
+    }
+    if (now === "overtime") finishRun();
     else if (now === "ad") {
       adAbortRef.current?.abort();
       adAbortRef.current = null;
       finishRun();
-    } else if (now === "break") startRun();
-    else props.onExit("campaign");
+    } else props.onExit();
   };
   useEffect(() => () => void (props.backRef.current = null), [props.backRef]);
 
@@ -443,6 +470,7 @@ export default function SurgeMode(props: SurgeModeProps) {
   const tier = overdriveMultiplier(heat);
   const urgent = phase === "play" && isUrgent(clock);
   const goal = today ? goalToday(stats, today) : null;
+  const inTimedRun = phase === "play" || phase === "overtime" || phase === "ad";
 
   return (
     <div
@@ -456,30 +484,28 @@ export default function SurgeMode(props: SurgeModeProps) {
       data-qa-board={import.meta.env.DEV ? run?.boardNumber : undefined}
     >
       <header className="pc-surge-top">
-        {phase === "play" ? (
-          <button type="button" className="pc-surge-icon" aria-label="End run" onClick={() => finishRun()}>
-            <X aria-hidden="true" />
-          </button>
-        ) : (
-          <button type="button" className="pc-surge-icon" aria-label="Back to the campaign" onClick={() => props.onExit("campaign")}>
-            <MapIcon aria-hidden="true" />
-          </button>
-        )}
-        <h1 className="pc-surge-title">
-          <Zap aria-hidden="true" />
-          Power Surge
-        </h1>
-        <button
-          type="button"
-          className="pc-surge-icon"
-          aria-label={muted ? "Unmute sound" : "Mute sound"}
-          aria-pressed={muted}
-          onClick={props.onToggleSound}
-        >
-          {muted ? <VolumeX aria-hidden="true" /> : <Volume2 aria-hidden="true" />}
-        </button>
+        <AppTopBar
+          backIcon={inTimedRun ? "end" : "back"}
+          backLabel={inTimedRun ? "End run" : props.backLabel}
+          onBack={() => {
+            if (phase === "play") setEndConfirm(true);
+            else if (inTimedRun) finishRun();
+            else props.onExit();
+          }}
+          title={
+            <h1 className="pc-surge-title pc-app-heading">
+              <Zap aria-hidden="true" />
+              Power Surge
+            </h1>
+          }
+          gloveboxUnread={props.gloveboxUnread}
+          onGlovebox={inTimedRun ? undefined : props.onGlovebox}
+          menuOpen={props.menuOpen}
+          onToggleMenu={inTimedRun ? undefined : props.onToggleMenu}
+          menu={inTimedRun ? undefined : props.menu}
+        />
       </header>
-      {props.rallyStrip}
+      {phase !== "summary" && props.rallyStrip}
 
       {run && board && phase !== "intro" && (
         <main className="pc-surge-main">
@@ -523,8 +549,8 @@ export default function SurgeMode(props: SurgeModeProps) {
           stats={stats}
           goal={goal}
           onStart={startRun}
-          onCampaign={() => props.onExit("campaign")}
-          onRoad={() => props.onExit("road")}
+          backLabel={props.backLabel}
+          onBack={props.onExit}
         />
       )}
 
@@ -550,12 +576,37 @@ export default function SurgeMode(props: SurgeModeProps) {
           stats={stats}
           rallyStrip={props.rallyStrip}
           onPlayAgain={playAgain}
-          onCampaign={() => props.onExit("campaign")}
-          onRoad={() => props.onExit("road")}
+          backLabel={props.backLabel}
+          onBack={props.onExit}
         />
       )}
 
       {phase === "break" && interstitialAds.placeholder && <SurgeBreak onClose={startRun} />}
+
+      {endConfirm && (
+        <div className="pc-surge-scrim pc-surge-end-scrim">
+          <section className="pc-surge-card" role="dialog" aria-modal="true" aria-labelledby="pc-surge-end-title">
+            <h2 id="pc-surge-end-title" className="pc-surge-card-title">
+              End this run?
+            </h2>
+            <p className="pc-surge-card-sub">The clock stops and this run is saved. You can play again from the summary.</p>
+            <Button autoFocus type="button" className="pc-surge-start" onClick={() => setEndConfirm(false)}>
+              Keep playing
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              className="pc-surge-end"
+              onClick={() => {
+                setEndConfirm(false);
+                finishRun();
+              }}
+            >
+              End run
+            </Button>
+          </section>
+        </div>
+      )}
     </div>
   );
 }
@@ -799,8 +850,8 @@ function SurgeIntro(props: {
   stats: SurgeStats;
   goal: ReturnType<typeof goalToday> | null;
   onStart: () => void;
-  onCampaign: () => void;
-  onRoad: () => void;
+  backLabel: string;
+  onBack: () => void;
 }) {
   const { stats } = props;
   const upcoming = nextRank(stats.bestScore);
@@ -846,11 +897,8 @@ function SurgeIntro(props: {
           Start Surge
         </Button>
         <div className="pc-surge-card-links">
-          <Button type="button" variant="ghost" onClick={props.onCampaign}>
-            Campaign
-          </Button>
-          <Button type="button" variant="ghost" onClick={props.onRoad}>
-            Route 66
+          <Button type="button" variant="ghost" onClick={props.onBack}>
+            {props.backLabel}
           </Button>
         </div>
       </section>
@@ -949,8 +997,8 @@ function SurgeSummary(props: {
   stats: SurgeStats;
   rallyStrip?: ReactNode;
   onPlayAgain: () => void;
-  onCampaign: () => void;
-  onRoad: () => void;
+  backLabel: string;
+  onBack: () => void;
 }) {
   const { record, run } = props.finished;
   const overtime = run.overtime === "ad" ? `Ad +${OVERTIME_AD_SECONDS}s` : run.overtime === "free" ? `Free +${OVERTIME_FREE_SECONDS}s` : "Not used";
@@ -1019,11 +1067,8 @@ function SurgeSummary(props: {
           Play Again
         </Button>
         <div className="pc-surge-card-links">
-          <Button type="button" variant="ghost" onClick={props.onCampaign}>
-            Campaign
-          </Button>
-          <Button type="button" variant="ghost" onClick={props.onRoad}>
-            Route 66
+          <Button type="button" variant="ghost" onClick={props.onBack}>
+            {props.backLabel}
           </Button>
         </div>
       </section>
